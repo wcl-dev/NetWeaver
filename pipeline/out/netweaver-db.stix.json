@@ -3258,6 +3258,10 @@
         {
           "quote": "CCTV’s most recent stance has been to demand that Mbappé “mend his ways” (痛改前非) and said it would “listen to his [future] words and watch his [future] actions” (听其言更观其行) (CCTV, October 27).",
           "source_url": "https://jamestown.org/beijing-uses-mbappe-controversy-to-export-censorship/"
+        },
+        {
+          "quote": "The leaks show that in February 2026, Chinese state-owned media enterprise China Media Group started using Dougan to develop the Czech-based website GNews.cz to spread Chinese propaganda.",
+          "source_url": "https://www.newsguardrealitycheck.com/p/dougans-shift-to-china"
         }
       ],
       "extensions": {
@@ -7654,17 +7658,17 @@
     {
       "type": "campaign",
       "spec_version": "2.1",
-      "id": "campaign--bf14e3bf-70c1-5cc1-bc2e-b8b62553f689",
+      "id": "campaign--186806c6-2647-527d-bdec-69fa786ee764",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "name": "TikTok「廈金大橋」女性專家人設同講稿影片（FactLink 2026）",
+      "name": "TikTok「廈金大橋」女性專家人設近同講稿影片（FactLink 2026）",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ],
       "aliases": [
-        "'Female Expert' Personas Posting Identical-Script TikTok Videos on the Xiamen–Kinmen Bridge (FactLink, 2026)"
+        "'Female Expert' Personas Posting Near-Identical-Script TikTok Videos on the Xiamen–Kinmen Bridge (FactLink, 2026)"
       ],
-      "description": "FactLink（2026-11-18，與烏克蘭 OPORA 合作研究之一）蒐集 2023 年至 2026-09-01 以「廈金大橋」為主題的 112 支 TikTok 影片，發現 2025 年起 AI 生成畫面大量混入真實影像。FactLink 稱辨識出一個協同宣傳活動：不同的 AI 生成女主持人念出幾乎相同的講稿，共 12 個「女性專家」人設、23 支影片（其中 4 個人設以多個帳號經營；多數主持人自稱「財經專家」；FactLink 另以檢測工具與專家判定部分主持人「極可能」為 AI 生成），以「美國坐不住了」開場、讚揚中國造橋，結尾以日本作比較呼籲按讚；其中 21 支發布於 2026 年 7 月底至 8 月，帳號多於 2025 年底後建立，定位多在馬來西亞、新加坡、緬甸等東南亞國家，6 個在台灣、1 個在美國（FactLink 註明可能透過 VPN）。FactLink 以發布與建帳時間、相同講稿與畫面為據，認為這些影片「可能屬於同一協同行動」，但互動冷淡（多數僅數百讚）；另一支 AI 短劇影片兩個月僅 170 次分享。FactLink 將其歸為中國宣傳，但未指認操作者。",
+      "description": "FactLink（2026-11-18，與烏克蘭 OPORA 合作研究之一）蒐集 2023 年至 2026-09-01 以「廈金大橋」為主題的 112 支 TikTok 影片，發現 2025 年起 AI 生成畫面大量混入真實影像。FactLink 稱辨識出一個協同宣傳活動：不同的 AI 生成女主持人念出幾乎相同的講稿，共 12 個「女性專家」人設、23 支影片（其中 4 個人設以多個帳號經營；多數主持人自稱「財經專家」；FactLink 另以檢測工具與專家判定部分主持人「極可能」為 AI 生成），以「美國坐不住了」開場、讚揚中國造橋，結尾以日本作比較呼籲按讚；其中 21 支發布於 2026 年 7 月底至 8 月，多數帳號於 2025 年底後建立（僅一個建於 2023 年），定位多在馬來西亞、新加坡、緬甸等東南亞國家，6 個在台灣、1 個在美國（FactLink 註明可能透過 VPN）。FactLink 以發布與建帳時間、相同講稿與畫面為據，認為這些影片「可能屬於同一協同行動」，但互動冷淡（多數僅數百讚）；另一支 AI 短劇影片兩個月僅 170 次分享。FactLink 將其歸為中國宣傳，但未指認操作者。",
       "first_seen": "2026-08-01T00:00:00.000Z",
       "confidence": 60
     },
@@ -13393,7 +13397,7 @@
       "name": "A Bridge Built in the Clouds: AI-Generated Propaganda Promoting Taiwan–China Reunification on TikTok",
       "published": "2026-11-18T00:00:00.000Z",
       "object_refs": [
-        "campaign--bf14e3bf-70c1-5cc1-bc2e-b8b62553f689"
+        "campaign--186806c6-2647-527d-bdec-69fa786ee764"
       ],
       "external_references": [
         {
@@ -13449,6 +13453,28 @@
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ],
       "x_netweaver_license": "cite-with-attribution"
+    },
+    {
+      "type": "report",
+      "spec_version": "2.1",
+      "id": "report--ad81c3c1-3a66-5541-8f35-1915a37b8eed",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "name": "Dougan's Shift to China (Anatomy of a Disinfo Op: How A Disgruntled Russian Propagandist Turned to China)",
+      "published": "2026-11-20T00:00:00.000Z",
+      "object_refs": [
+        "x-dad-channel--8d56e9bd-1733-53f0-9084-0c177411434b"
+      ],
+      "external_references": [
+        {
+          "source_name": "NewsGuard Reality Check",
+          "url": "https://www.newsguardrealitycheck.com/p/dougans-shift-to-china"
+        }
+      ],
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ],
+      "x_netweaver_license": "all-rights-reserved"
     },
     {
       "type": "extension-definition",

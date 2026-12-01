@@ -4419,7 +4419,8 @@ window.NETWEAVER_DB = {
         "src-iorg-38",
         "src-iorg-41",
         "src-jamestown-js2024b",
-        "src-jamestown-mbappe-censorship"
+        "src-jamestown-mbappe-censorship",
+        "src-newsguard-dougan-china"
       ],
       "confidence": "high",
       "claims": [
@@ -4682,6 +4683,11 @@ window.NETWEAVER_DB = {
           "text": "CCTV’s most recent stance has been to demand that Mbappé “mend his ways” (痛改前非) and said it would “listen to his [future] words and watch his [future] actions” (听其言更观其行) (CCTV, October 27).",
           "source_id": "src-jamestown-mbappe-censorship",
           "about": "CCTV"
+        },
+        {
+          "text": "The leaks show that in February 2026, Chinese state-owned media enterprise China Media Group started using Dougan to develop the Czech-based website GNews.cz to spread Chinese propaganda.",
+          "source_id": "src-newsguard-dougan-china",
+          "about": "China Media Group"
         }
       ]
     },
@@ -8812,12 +8818,12 @@ window.NETWEAVER_DB = {
     },
     {
       "id": "xiamen-kinmen-bridge-ai-2026",
-      "name_zh": "TikTok「廈金大橋」女性專家人設同講稿影片（FactLink 2026）",
-      "name_en": "'Female Expert' Personas Posting Identical-Script TikTok Videos on the Xiamen–Kinmen Bridge (FactLink, 2026)",
+      "name_zh": "TikTok「廈金大橋」女性專家人設近同講稿影片（FactLink 2026）",
+      "name_en": "'Female Expert' Personas Posting Near-Identical-Script TikTok Videos on the Xiamen–Kinmen Bridge (FactLink, 2026)",
       "date": "2026-08",
       "period": "2026-03 至 2026-08",
       "type": "narrative-campaign",
-      "summary_zh": "FactLink（2026-11-18，與烏克蘭 OPORA 合作研究之一）蒐集 2023 年至 2026-09-01 以「廈金大橋」為主題的 112 支 TikTok 影片，發現 2025 年起 AI 生成畫面大量混入真實影像。FactLink 稱辨識出一個協同宣傳活動：不同的 AI 生成女主持人念出幾乎相同的講稿，共 12 個「女性專家」人設、23 支影片（其中 4 個人設以多個帳號經營；多數主持人自稱「財經專家」；FactLink 另以檢測工具與專家判定部分主持人「極可能」為 AI 生成），以「美國坐不住了」開場、讚揚中國造橋，結尾以日本作比較呼籲按讚；其中 21 支發布於 2026 年 7 月底至 8 月，帳號多於 2025 年底後建立，定位多在馬來西亞、新加坡、緬甸等東南亞國家，6 個在台灣、1 個在美國（FactLink 註明可能透過 VPN）。FactLink 以發布與建帳時間、相同講稿與畫面為據，認為這些影片「可能屬於同一協同行動」，但互動冷淡（多數僅數百讚）；另一支 AI 短劇影片兩個月僅 170 次分享。FactLink 將其歸為中國宣傳，但未指認操作者。",
+      "summary_zh": "FactLink（2026-11-18，與烏克蘭 OPORA 合作研究之一）蒐集 2023 年至 2026-09-01 以「廈金大橋」為主題的 112 支 TikTok 影片，發現 2025 年起 AI 生成畫面大量混入真實影像。FactLink 稱辨識出一個協同宣傳活動：不同的 AI 生成女主持人念出幾乎相同的講稿，共 12 個「女性專家」人設、23 支影片（其中 4 個人設以多個帳號經營；多數主持人自稱「財經專家」；FactLink 另以檢測工具與專家判定部分主持人「極可能」為 AI 生成），以「美國坐不住了」開場、讚揚中國造橋，結尾以日本作比較呼籲按讚；其中 21 支發布於 2026 年 7 月底至 8 月，多數帳號於 2025 年底後建立（僅一個建於 2023 年），定位多在馬來西亞、新加坡、緬甸等東南亞國家，6 個在台灣、1 個在美國（FactLink 註明可能透過 VPN）。FactLink 以發布與建帳時間、相同講稿與畫面為據，認為這些影片「可能屬於同一協同行動」，但互動冷淡（多數僅數百讚）；另一支 AI 短劇影片兩個月僅 170 次分享。FactLink 將其歸為中國宣傳，但未指認操作者。",
       "narratives": [],
       "participant_ids": [],
       "source_ids": [
@@ -9627,6 +9633,15 @@ window.NETWEAVER_DB = {
       "date": "2026-11-25",
       "type": "ngo-report",
       "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-newsguard-dougan-china",
+      "title": "Dougan's Shift to China (Anatomy of a Disinfo Op: How A Disgruntled Russian Propagandist Turned to China)",
+      "org": "NewsGuard Reality Check",
+      "url": "https://www.newsguardrealitycheck.com/p/dougans-shift-to-china",
+      "date": "2026-11-20",
+      "type": "news",
+      "license": "all-rights-reserved"
     }
   ],
   "narratives": [

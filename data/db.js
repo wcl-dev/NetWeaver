@@ -393,7 +393,8 @@ window.NETWEAVER_DB = {
       ],
       "event_ids": [
         "democracy-failure-campaign",
-        "joint-sword-2024"
+        "joint-sword-2024",
+        "taipei-mayoral-2026"
       ],
       "source_ids": [
         "src-aspi-2024",
@@ -403,7 +404,8 @@ window.NETWEAVER_DB = {
         "src-iorg-118",
         "src-iorg-131",
         "src-jamestown-js2024b",
-        "src-nsb-2026"
+        "src-nsb-2026",
+        "src-aspi-taipei-mayoral-2026"
       ],
       "confidence": "high",
       "claims": [
@@ -541,6 +543,16 @@ window.NETWEAVER_DB = {
           "text": "中国海警在中国海域开展执法巡查，是为了维护相关海域作业秩序，维护包括台湾渔民在内的中国渔民生命财产安全和合法正当权益)” (TAO, October 16).",
           "source_id": "src-jamestown-js2024b",
           "about": "TAO"
+        },
+        {
+          "text": "Its Taiwan Affairs Office said Shen was ‘in no position to talk about cross-strait exchanges and cooperation’.",
+          "source_id": "src-aspi-taipei-mayoral-2026",
+          "about": "Taiwan Affairs Office"
+        },
+        {
+          "text": "The next day, the Taiwan Affairs Office repeated the allegation and sanctioned the firm.",
+          "source_id": "src-aspi-taipei-mayoral-2026",
+          "about": "Taiwan Affairs Office"
         }
       ]
     },
@@ -8778,6 +8790,40 @@ window.NETWEAVER_DB = {
         "src-graphika-americans"
       ],
       "confidence": "medium"
+    },
+    {
+      "id": "taipei-mayoral-2026",
+      "name_zh": "2026 台北市長選舉：沈伯洋遭施壓與疑似境外資訊操弄",
+      "name_en": "2026 Taipei Mayoral Election: Pressure and Suspected Foreign Information Manipulation Targeting Puma Shen",
+      "date": "2026-11-28",
+      "period": "2026-06 至 2026-11",
+      "type": "election-op",
+      "summary_zh": "ASPI（2026-11-23）指中國「似乎」在干預 11 月 28 日的台北市長選舉，對民進黨候選人沈伯洋進行假訊息攻擊，並「似乎」採取步驟支持現任市長蔣萬安，但也強調中國在部分干預中的角色仍未證實。公開施壓方面：北京回絕沈伯洋有條件出席台北上海雙城論壇的提議，國台辦稱他「沒有資格談兩岸交流合作」；10 月 13 日兩家香港官辦報紙指控其父以另一家公司規避中國制裁，隔日國台辦重複此指控並制裁該公司，陸委會稱此為選舉干預；出席沈伯洋競選活動的電視主持人蔡康永遭多家中國企業切割，解放軍關聯媒體帳號「鈞正平」未點名地批評。隱蔽手法方面：6 月一個臉書粉專散布沈伯洋吸毒的變造圖片，沃草查出該粉專至少一名管理員在中國，製作者不明；一段指沈伯洋收賄的音檔經調查局確認為合成，張貼者為桃園一名男子，相關帳號尚未被公開連結到北京；FactLink 另查證一支約 23 秒的「吸毒」影片係盜用中國網友影片後換臉（RFA 2026-11-08 報導）。ASPI 另記錄 9 月至少六個臉書粉專（數個由香港管理員經營）發布同情蔣萬安的貼文，並稱尚未證實與蔣陣營有關，蔣萬安也公開反對境外影響；10 月 22 個 Threads 帳號（數個連結香港電話號碼）發布歸功國民黨打開中國市場的圖卡。國安局記錄 2026 年前九個月約 250 萬則爭議訊息（ASPI、Jamestown 引述）；Jamestown 另記錄針對沈伯洋的通緝令與懸賞。",
+      "narratives": [],
+      "participant_ids": [
+        "tao"
+      ],
+      "source_ids": [
+        "src-aspi-taipei-mayoral-2026",
+        "src-factlink-rfa-shen-deepfake",
+        "src-jamestown-local-elections-2026"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "xiamen-kinmen-bridge-ai-2026",
+      "name_zh": "TikTok「廈金大橋」AI 財經女主播宣傳（FactLink 2026）",
+      "name_en": "AI 'Female Finance Expert' TikTok Videos Promoting the Xiamen–Kinmen Bridge (FactLink, 2026)",
+      "date": "2026-08",
+      "period": "2026-03 至 2026-08",
+      "type": "narrative-campaign",
+      "summary_zh": "FactLink（2026-11-18，與烏克蘭 OPORA 合作研究之一）蒐集 2023 年至 2026-09-01 以「廈金大橋」為主題的 112 支 TikTok 影片，發現 2025 年起 AI 生成畫面大量混入真實影像。FactLink 稱辨識出一個協同宣傳活動：12 個自稱「財經專家」的 AI 女性主持人設（其中 4 個以多個帳號經營）發布 23 支講稿幾乎相同的影片，以「美國坐不住了」開場、讚揚中國造橋，結尾以日本作比較呼籲按讚；其中 21 支發布於 2026 年 7 月底至 8 月，帳號多於 2025 年底後建立，定位多在馬來西亞、新加坡、緬甸等東南亞國家，6 個在台灣、1 個在美國（FactLink 註明可能透過 VPN）。FactLink 以發布與建帳時間、相同講稿與畫面為據，認為這些影片「可能屬於同一協同行動」，但互動冷淡（多數僅數百讚）；另一支 AI 短劇影片兩個月僅 170 次分享。FactLink 將其歸為中國宣傳，但未指認操作者。",
+      "narratives": [],
+      "participant_ids": [],
+      "source_ids": [
+        "src-factlink-xiamen-kinmen-bridge"
+      ],
+      "confidence": "medium"
     }
   ],
   "sources": [
@@ -9545,6 +9591,42 @@ window.NETWEAVER_DB = {
       "date": "2025-10-07",
       "type": "platform-report",
       "license": "all-rights-reserved"
+    },
+    {
+      "id": "src-aspi-taipei-mayoral-2026",
+      "title": "China targets a candidate for Taipei's mayoral election",
+      "org": "ASPI The Strategist",
+      "url": "https://www.aspistrategist.org.au/china-targets-a-candidate-for-taipeis-mayoral-election/",
+      "date": "2026-11-23",
+      "type": "ngo-report",
+      "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-factlink-xiamen-kinmen-bridge",
+      "title": "A Bridge Built in the Clouds: AI-Generated Propaganda Promoting Taiwan–China Reunification on TikTok",
+      "org": "FactLink 數位素養實驗室",
+      "url": "https://www.factlink.tw/p/a-bridge-built-in-the-clouds-ai-generated",
+      "date": "2026-11-18",
+      "type": "ngo-report",
+      "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-factlink-rfa-shen-deepfake",
+      "title": "【RFA引述FactLink報導】台北市長選舉熱戰 FactLink揭AI深偽影片",
+      "org": "FactLink 數位素養實驗室",
+      "url": "https://www.factlink.tw/p/rfafactlink-factlinkai",
+      "date": "2026-11-13",
+      "type": "news",
+      "license": "all-rights-reserved"
+    },
+    {
+      "id": "src-jamestown-local-elections-2026",
+      "title": "Local Elections to set Stage for Taiwan's Next President",
+      "org": "Jamestown Foundation",
+      "url": "https://jamestown.org/local-elections-to-set-stage-for-taiwans-next-president/",
+      "date": "2026-11-25",
+      "type": "ngo-report",
+      "license": "cite-with-attribution"
     }
   ],
   "narratives": [

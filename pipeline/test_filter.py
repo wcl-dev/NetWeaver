@@ -20,6 +20,14 @@ CASES = [
     ("州媒常名·環球時報 op-ed（需佐證）", "环球時报發表社論 批评美国贸易政策", False),
     ("州媒+FIMI", "央視玉淵譚天被控散布假訊息進行認知作戰", True),
     ("簡體 generic·fimi+china", "中共透过网军协同散布假讯息干预台湾选举", True),
+    # 拉丁弱名（短縮寫）須整詞比對——子字串曾讓 cas/tao 誤命中（2026-12 實際誤判三篇）
+    ("cas 不可命中 Trans-Caspian", "The Trans-Caspian route connects the People's Republic of China to Europe", False),
+    ("cas 不可命中 case", "A China-linked threat actor attacked two universities and in one case found a zero-day", False),
+    ("cas 不可命中 podcast", "Live podcast: six groups discuss 資訊戰 in the local election", False),
+    ("cas 不可命中 broadcast", "Broadcast regulator in China fines a streaming platform", False),
+    ("tao 不可命中 Taoyuan", "Taoyuan airport adds new routes to China", False),
+    ("弱名縮寫整詞命中·CAS+佐證", "CAS institute signs research agreement with Beijing tech firms", True),
+    ("弱名縮寫整詞命中·TAO+佐證", "TAO spokesperson responds to Lai's speech, saying Beijing will act", True),
 ]
 
 # classify（title+summary 主政策；正文只認 fimi∧china 補救）：(說明, title+summary, body, 期望 relevant, 期望 on 含 body?)

@@ -31,7 +31,7 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 | 模組 | 行數 | 職責 | 可否碰模型 |
 |---|---|---|---|
 | `pipeline/ingest.py` | 169 | 抓 URL、存快照、`textextract` 抽正文、fail-closed 落地 manifest | 否 |
-| `pipeline/filter.py` | 134 | 詞表相關性閘（版本化 policy table，改動須附 golden） | 否 |
+| `pipeline/filter.py` | 141 | 詞表相關性閘（版本化 policy table，改動須附 golden）；拉丁弱名（短縮寫）整詞比對，與前端 nameHits 一致 | 否 |
 | `pipeline/extract.py` | 991 | **對 LLM 的所有交涉**：兩階段抽取、schema 強制、span-check、快取、重試、budget | **是（唯一）** |
 | `pipeline/derive.py` | 157 | **所有判斷**：述詞→關係、信心、歸因方向、category→kind。純函式、無 I/O | 否 |
 | `pipeline/pipeline.py` | 258 | `serialize`／`validate`／`project`／`stix_from_extraction` | 否 |

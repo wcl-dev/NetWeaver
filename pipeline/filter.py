@@ -74,13 +74,20 @@ def load(db=DB):
     return {"ents": ents, "fimi": {canon(x) for x in FIMI},
             "china": {canon(x) for x in CHINA}, "target": {canon(x) for x in TARGET}}
 
+def _weak_hit(t, T):
+    """弱名命中。拉丁弱名（短縮寫 CAS/TAO/MPS…）須整詞比對：子字串會讓 cas 命中 Caspian／case／podcast／broadcast、
+    mps 命中 jumps、tao 命中 Taoyuan。中文無詞界，維持子字串；強名不經此函式（如 xinhua 仍可命中 xinhuanet）。"""
+    if t.isascii():
+        return re.search(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", T) is not None
+    return t in T
+
 def decide(text, M):
     """→ (relevant, reason, detail)。規則：強名 OR (弱名 AND 佐證) OR (FIMI AND 中國)。"""
     T = canon(text)
     strong_hit, weak_hit, matched = set(), set(), []
     for e in M["ents"]:
         s = {t for t in e["strong"] if t and t in T}
-        w = {t for t in e["weak"] if t and t in T}
+        w = {t for t in e["weak"] if t and _weak_hit(t, T)}
         if s or w: matched.append(e)
         strong_hit |= s; weak_hit |= w
     fimi = {t for t in M["fimi"] if t and t in T}

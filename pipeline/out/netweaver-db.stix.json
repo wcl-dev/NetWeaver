@@ -6309,10 +6309,10 @@
     {
       "type": "intrusion-set",
       "spec_version": "2.1",
-      "id": "intrusion-set--664297ef-bcdd-5515-8d20-d51155e087c2",
+      "id": "intrusion-set--6c62e31b-90ac-5a8d-ba7d-cb62353fd89c",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "name": "WeTalk台灣假新聞網絡",
+      "name": "WeTalk台灣偽裝新聞網站網絡",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ],
@@ -6323,7 +6323,7 @@
         "wetalktw[.]com",
         "freedomguard[.]tw"
       ],
-      "description": "台灣民主實驗室（DTL）2026-12 記錄的小型網絡：自稱台灣新聞評論網站的 wetalktw、姊妹站 freedomguard 與臉書粉專「WeTalk台灣」。以台灣大學教授名義刊登促統專欄，並大量抄襲《中國時報》新聞作掩護。DTL 認為「非常可能」由中國操作（兩站同日註冊、共用會員系統、freedomguard 多數文章由北京 IP 發布、臉書管理員位於中國與越南）。臉書粉專經 DTL 檢舉後於 2026-11-18 移除。",
+      "description": "台灣民主實驗室（DTL）2026-12 記錄的小型網絡：自稱台灣新聞評論網站的 wetalktw、姊妹站 freedomguard 與臉書粉專「WeTalk台灣」。以台灣各大學教授的名義刊登促統專欄，並大量抄襲《中國時報》新聞作掩護。DTL 認為「非常可能」由中國操作（兩站同日註冊、共用會員系統、freedomguard 多數文章由北京 IP 發布、臉書管理員位於中國與越南）。臉書粉專經 DTL 檢舉後於 2026-11-18 移除。",
       "confidence": 85,
       "x_netweaver_evidence": [
         {
@@ -7761,8 +7761,8 @@
       "aliases": [
         "2026 Taiwan Local Elections: Suspected PRC Influence Operations Documented by Doublethink Lab"
       ],
-      "description": "台灣民主實驗室（DTL）2026-12-04 的初步聲明（完整報告預定一個月內發布）記錄四起疑似與中國有關、針對 2026 年台灣地方選舉的影響力行動，並追蹤無邊界集團。DTL 稱這些行為者大量使用 AI、擴及 Threads，多次爆紅、累計至少 3,500 萬次觀看，並指觀看數增加很可能與 Threads 演算法有關。四案為：(1) 243 個在 Threads 冒充台灣人的帳號（另列事件）；(2) AI 影片帳號 Noxparable，DTL「幾乎確定」由中國境內操作，以 AI 影片嘲諷民進黨，TikTok 與 Threads 合計逾千萬次觀看，其「鐵拳教育高雄版」短劇有三集被中天新聞重新上傳；(3) 假新聞網站 wetalktw、姊妹站 freedomguard 與臉書粉專 WeTalk台灣，DTL 認為「非常可能」由中國操作，以至少 14 名台灣大學教授的名義刊登專欄（經聯繫的三名教授均否認撰寫）；(4) 一名桃園市議員參選人遭起訴的中國「網軍」案（另列事件）。無邊界集團方面，DTL 稱在其追蹤的帳號與專頁中，該公司未明顯調整手法或內容以影響選舉；10 月至少 15 個臉書粉專同時發布相同政治內容，媒體引述未具名專家歸因於該集團。DTL 表示只報告可合理歸因於中國的案例，且未涵蓋本次選舉的全部中國影響力行動。",
-      "first_seen": "2026-11-28T00:00:00.000Z",
+      "description": "台灣民主實驗室（DTL）2026-12-04 的初步聲明（完整報告預定一個月內發布）記錄四起疑似與中國有關、針對 2026 年台灣地方選舉的影響力行動，並追蹤無邊界集團。DTL 稱這些行為者大量使用 AI、擴及 Threads，多次爆紅、累計至少 3,500 萬次觀看，並指觀看數增加很可能與 Threads 演算法有關。四案為：(1) 243 個在 Threads 冒充台灣人的帳號（另列事件）；(2) AI 影片帳號 Noxparable，DTL「幾乎確定」由中國境內操作，以 AI 影片嘲諷民進黨，TikTok 與 Threads 合計逾千萬次觀看，其「鐵拳教育高雄版」短劇有三集被中天新聞重新上傳；(3) 偽裝成新聞網站的 wetalktw、姊妹站 freedomguard 與臉書粉專 WeTalk台灣，DTL 認為「非常可能」由中國操作，以至少 14 名台灣各大學教授的名義刊登專欄（經聯繫的三名教授均否認撰寫）；(4) 一名桃園市議員參選人遭起訴的中國「網軍」案（另列事件）。無邊界集團方面，DTL 稱在其追蹤的帳號與專頁中，該公司未明顯調整手法或內容以影響選舉；10 月至少 15 個臉書粉專同時發布相同政治內容，媒體引述未具名專家歸因於該集團。DTL 表示只報告可合理歸因於中國的案例，且未涵蓋本次選舉的全部中國影響力行動。",
+      "first_seen": "2026-11-01T00:00:00.000Z",
       "confidence": 60
     },
     {
@@ -7795,7 +7795,7 @@
       "aliases": [
         "Indictment over a PRC 'Cyber Army' for a Taoyuan City Council Candidate (2026)"
       ],
-      "description": "2026-11-20 新北地檢署依《反滲透法》起訴一名桃園市議員參選人。依檢方指控，當事人 2025 年底三度赴廈門，經四海幫成員引介兩名中國官員，獲提供每月新台幣 30 萬元與免費的中國「網軍」團隊在臉書助選；該團隊索取台灣民眾照片與 2,000 份繁體中文人設資料，以 AI 工具建立 2 萬個假台灣人臉書帳號。當事人否認指控，尚未判決。DTL 在其臉書找出 217 個帳號（多建立於 2025-11-25 至 12-31、以 AI 生成勞工人設），「幾乎確定」屬檢方所述網軍；這些帳號主要按讚、分享、留言助勢，另在 2026 年 1 月出現與中國利益高度一致的美台關係內容。DTL 稱沒有證據顯示任何貼文因其支持而爆紅（breakout 1／6），帳號自 2026-06-11 後停止互動。",
+      "description": "2026-11-20 新北地檢署依《反滲透法》起訴一名桃園市議員參選人。依檢方指控，當事人 2025 年底三度赴廈門，經四海幫成員引介兩名中國官員，獲提供每月新台幣 30 萬元與免費的中國「網軍」團隊在臉書助選；該團隊索取台灣民眾照片與 2,000 份繁體中文人設資料，以 AI 工具建立 2 萬個假台灣人臉書帳號。當事人否認指控；本來源未述及後續判決。DTL 在其臉書找出 217 個帳號（多建立於 2025-11-25 至 12-31、以 AI 生成勞工人設），「幾乎確定」屬檢方所述網軍；這些帳號主要按讚、分享、留言助勢，另在 2026 年 1 月出現與中國利益高度一致的美台關係內容。DTL 稱沒有證據顯示任何貼文因其支持而爆紅（breakout 1／6），帳號自 2026-06-11 後停止互動。",
       "first_seen": "2026-11-20T00:00:00.000Z",
       "confidence": 60
     },
@@ -8850,11 +8850,11 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--1e1512bd-17ac-549c-adb4-4069a493c860",
+      "id": "relationship--e4a95774-d9e8-5d08-b21c-d2cdbd7d6a23",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
-      "source_ref": "intrusion-set--664297ef-bcdd-5515-8d20-d51155e087c2",
+      "source_ref": "intrusion-set--6c62e31b-90ac-5a8d-ba7d-cb62353fd89c",
       "target_ref": "intrusion-set--10999991-ff32-59e6-aa99-5636215166a6",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
@@ -11242,12 +11242,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--86f87a43-2fa4-53ef-a9f6-e5c4a81feaa8",
+      "id": "relationship--b7ffc3a7-0d1e-503b-adaa-a0801a517f65",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "related-to",
       "source_ref": "campaign--e64da471-4154-5655-9252-f8eff590d159",
-      "target_ref": "intrusion-set--664297ef-bcdd-5515-8d20-d51155e087c2",
+      "target_ref": "intrusion-set--6c62e31b-90ac-5a8d-ba7d-cb62353fd89c",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -13681,7 +13681,7 @@
         "campaign--d00840f2-e2bd-58c1-b3c0-c26c5b63d944",
         "campaign--e64da471-4154-5655-9252-f8eff590d159",
         "intrusion-set--10999991-ff32-59e6-aa99-5636215166a6",
-        "intrusion-set--664297ef-bcdd-5515-8d20-d51155e087c2",
+        "intrusion-set--6c62e31b-90ac-5a8d-ba7d-cb62353fd89c",
         "intrusion-set--8b4647b7-a0b9-5c7c-93b5-5d0f70f5745c",
         "x-dad-channel--1da917e4-88e4-55ef-9e6e-94c434f4ebfc"
       ],

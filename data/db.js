@@ -1177,7 +1177,8 @@ window.NETWEAVER_DB = {
         "src-dtl-borderless",
         "src-factlink-butterfly",
         "src-nsb-2026",
-        "src-storm-nsb-2026"
+        "src-storm-nsb-2026",
+        "src-dtl-local-elections-2026"
       ],
       "confidence": "medium",
       "claims": [
@@ -1325,6 +1326,16 @@ window.NETWEAVER_DB = {
           "text": "（二）內容農場及異常頻道：中共扶植中企「無邊界集團」\n公關公司，以「臉書」粉專創設內容農場，其管理者\n帳號多定位於香港，藉張貼煽動性文章吸引點閱及\n流量；另在 Threads 及 X 等平臺，設立軟性議題發\n文帳號，透由生活娛樂類型文章增加追蹤人數，並伺\n機傳散政治類貼文，試圖影響國人認知。",
           "source_id": "src-nsb-2026",
           "about": "無邊界集團"
+        },
+        {
+          "text": "The Borderless Group (無邊界集團) is a state-linked content farm from Qinhuangdao, PRC, with an office in Hong Kong.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "Borderless Group"
+        },
+        {
+          "text": "In October 2026, at least 15 Facebook pages on unrelated topics posted the same political content at the same time. Media reports citing unnamed experts attributed these Facebook pages to the Borderless Group. In the accounts and pages we track, the company did not significantly adjust its tactics or content to actively influence the elections.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "Borderless Group"
         }
       ]
     },
@@ -3518,7 +3529,8 @@ window.NETWEAVER_DB = {
         "src-iorg-11",
         "src-iorg-131",
         "src-iorg-38",
-        "src-iorg-41"
+        "src-iorg-41",
+        "src-dtl-local-elections-2026"
       ],
       "confidence": "high",
       "claims": [
@@ -3576,6 +3588,11 @@ window.NETWEAVER_DB = {
           "text": "另外，中天新聞網引用蔡正元的報導（12:43），也獲得旺中集團旗下節目「大新聞大爆卦」「無色覺醒」「頭條開講」「正常發揮」 的群聚分享（17:30）。",
           "source_id": "src-iorg-38",
           "about": "中天"
+        },
+        {
+          "text": "Not only did it go viral on several platforms, three of its episodes were also reuploaded by the pan-blue media outlet CTi News 中天.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "CTi News"
         }
       ]
     },
@@ -7961,6 +7978,86 @@ window.NETWEAVER_DB = {
           "about": "Chinese embassy in Manila"
         }
       ]
+    },
+    {
+      "id": "noxparable",
+      "name_zh": "Noxparable",
+      "name_en": "Noxparable",
+      "aliases": [],
+      "category": "cib-network",
+      "role": "attacker",
+      "origin": "PRC",
+      "summary_zh": "台灣民主實驗室（DTL）2026-12 記錄的 AI 影片帳號，活躍於 Threads、臉書、TikTok、YouTube，以 AI 生成影片嘲諷民進黨；DTL「幾乎確定」由中國境內操作（依據包括臉書帳號的兩名管理員均在香港）。Threads 與臉書帳號已於 2026-11-13 移除，DTL 發布時 TikTok 與 YouTube 帳號仍在。",
+      "source_ids": [
+        "src-dtl-local-elections-2026"
+      ],
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "Noxparable, almost certainly run from the PRC, ridiculed the DPP in AI-generated videos viewed over 10 million times.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "Noxparable"
+        },
+        {
+          "text": "Noxparable’s Facebook account (facebook.com/profile.php?id=61579900970312, screen name: Good Bad) showed that both of its administrators were in Hong Kong.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "Noxparable"
+        }
+      ],
+      "event_ids": [
+        "tw-local-elections-2026-dtl"
+      ]
+    },
+    {
+      "id": "wetalktw-network",
+      "name_zh": "WeTalk台灣假新聞網絡",
+      "name_en": "WeTalk Taiwan network (wetalktw / freedomguard)",
+      "aliases": [
+        "WeTalk台灣",
+        "wetalktw",
+        "wetalktw[.]com",
+        "freedomguard[.]tw"
+      ],
+      "category": "content-farm",
+      "role": "attacker",
+      "origin": "PRC",
+      "summary_zh": "台灣民主實驗室（DTL）2026-12 記錄的小型網絡：自稱台灣新聞評論網站的 wetalktw、姊妹站 freedomguard 與臉書粉專「WeTalk台灣」。以台灣大學教授名義刊登促統專欄，並大量抄襲《中國時報》新聞作掩護。DTL 認為「非常可能」由中國操作（兩站同日註冊、共用會員系統、freedomguard 多數文章由北京 IP 發布、臉書管理員位於中國與越南）。臉書粉專經 DTL 檢舉後於 2026-11-18 移除。",
+      "source_ids": [
+        "src-dtl-local-elections-2026"
+      ],
+      "confidence": "high",
+      "related": [
+        {
+          "target_id": "noxparable",
+          "relation": "linked-to",
+          "note": "DTL：WeTalk台灣在 2026 選舉前轉貼 Noxparable 的 15 支影片；Noxparable 亦受其放大。DTL 未稱兩者為同一操作者"
+        }
+      ],
+      "claims": [
+        {
+          "text": "wetalktw[.]com published pro-unification columns under the names of at least 14 real Taiwanese professors.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "wetalktw[.]com"
+        },
+        {
+          "text": "One operator behind both websites: wetalktw[.]com and freedomguard[.]tw were registered on the same day, November 28, 2024, just 62 minutes apart.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "freedomguard[.]tw"
+        },
+        {
+          "text": "On Facebook, WeTalk台灣 mostly re-posted anti-DPP memes and AI-generated videos mocking President Lai Ching-te.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "WeTalk台灣"
+        },
+        {
+          "text": "The WeTalk台灣 Facebook page was reported to Meta by Doublethink Lab, and the platform removed it on November 18, 2026.",
+          "source_id": "src-dtl-local-elections-2026",
+          "about": "WeTalk台灣"
+        }
+      ],
+      "event_ids": [
+        "tw-local-elections-2026-dtl"
+      ]
     }
   ],
   "events": [
@@ -8830,6 +8927,57 @@ window.NETWEAVER_DB = {
         "src-factlink-xiamen-kinmen-bridge"
       ],
       "confidence": "medium"
+    },
+    {
+      "id": "tw-local-elections-2026-dtl",
+      "name_zh": "2026 台灣地方選舉：DTL 記錄的疑似中國影響力行動",
+      "name_en": "2026 Taiwan Local Elections: Suspected PRC Influence Operations Documented by Doublethink Lab",
+      "date": "2026-11-28",
+      "period": "2025-05 至 2026-11",
+      "type": "election-op",
+      "summary_zh": "台灣民主實驗室（DTL）2026-12-04 的初步聲明（完整報告預定一個月內發布）記錄四起疑似與中國有關、針對 2026 年台灣地方選舉的影響力行動，並追蹤無邊界集團。DTL 稱這些行為者大量使用 AI、擴及 Threads，多次爆紅、累計至少 3,500 萬次觀看，並指觀看數增加很可能與 Threads 演算法有關。四案為：(1) 243 個在 Threads 冒充台灣人的帳號（另列事件）；(2) AI 影片帳號 Noxparable，DTL「幾乎確定」由中國境內操作，以 AI 影片嘲諷民進黨，TikTok 與 Threads 合計逾千萬次觀看，其「鐵拳教育高雄版」短劇有三集被中天新聞重新上傳；(3) 假新聞網站 wetalktw、姊妹站 freedomguard 與臉書粉專 WeTalk台灣，DTL 認為「非常可能」由中國操作，以至少 14 名台灣大學教授的名義刊登專欄（經聯繫的三名教授均否認撰寫）；(4) 一名桃園市議員參選人遭起訴的中國「網軍」案（另列事件）。無邊界集團方面，DTL 稱在其追蹤的帳號與專頁中，該公司未明顯調整手法或內容以影響選舉；10 月至少 15 個臉書粉專同時發布相同政治內容，媒體引述未具名專家歸因於該集團。DTL 表示只報告可合理歸因於中國的案例，且未涵蓋本次選舉的全部中國影響力行動。",
+      "narratives": [
+        "us-abandon",
+        "defense-futility"
+      ],
+      "participant_ids": [
+        "noxparable",
+        "wetalktw-network"
+      ],
+      "source_ids": [
+        "src-dtl-local-elections-2026"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "threads-fake-locals-2026",
+      "name_zh": "Threads 假冒台灣人帳號批次（DTL 2026：243 個帳號）",
+      "name_en": "AI-Written Fake Taiwanese Accounts on Threads (DTL, 2026: 243 Accounts)",
+      "date": "2026-11",
+      "period": "2025-05 至 2026-11",
+      "type": "narrative-campaign",
+      "summary_zh": "DTL 發現六批共 243 個在 Threads 冒充台灣人的協同不實帳號，2025-05-09 至 2026-11-23 發布至少 4,124 則貼文；DTL 將其歸因於身分不明的中國威脅行為者（三批「很可能」、三批「非常可能」）。依據包括至少 44 個帳號連結外國電話號碼、至少 36 個帳號出現簡體字或轉換痕跡、205 個含中文姓名的帳號代稱中僅 6 個使用台灣拼法，以及 5 則貼文殘留大型語言模型的結束標記（DTL 研判很可能出自騰訊混元模型，並指這只顯示使用了什麼工具、不能指認使用者）。行為上以自動化批次發文灌版，例如 143 個帳號在 7 分鐘內就台北市長辯論各發一則；政治內容絕大多數反民進黨、挺國民黨，另有 191 則親中、促統或呼應北京兩岸敘事的貼文。可取得互動數據的 100 個帳號累計逾 2,520 萬次觀看；143 個帳號的批次似乎已於 10 月遭 Meta 自動移除，其餘 100 個經 DTL 檢舉後於 11-24 移除。",
+      "narratives": [],
+      "participant_ids": [],
+      "source_ids": [
+        "src-dtl-local-elections-2026"
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "taoyuan-cyber-army-indictment-2026",
+      "name_zh": "桃園市議員參選人涉中國「網軍」起訴案（2026）",
+      "name_en": "Indictment over a PRC 'Cyber Army' for a Taoyuan City Council Candidate (2026)",
+      "date": "2026-11-20",
+      "period": "2025-11 至 2026-06",
+      "type": "incident",
+      "summary_zh": "2026-11-20 新北地檢署依《反滲透法》起訴一名桃園市議員參選人。依檢方指控，當事人 2025 年底三度赴廈門，經四海幫成員引介兩名中國官員，獲提供每月新台幣 30 萬元與免費的中國「網軍」團隊在臉書助選；該團隊索取台灣民眾照片與 2,000 份繁體中文人設資料，以 AI 工具建立 2 萬個假台灣人臉書帳號。當事人否認指控，尚未判決。DTL 在其臉書找出 217 個帳號（多建立於 2025-11-25 至 12-31、以 AI 生成勞工人設），「幾乎確定」屬檢方所述網軍；這些帳號主要按讚、分享、留言助勢，另在 2026 年 1 月出現與中國利益高度一致的美台關係內容。DTL 稱沒有證據顯示任何貼文因其支持而爆紅（breakout 1／6），帳號自 2026-06-11 後停止互動。",
+      "narratives": [],
+      "participant_ids": [],
+      "source_ids": [
+        "src-dtl-local-elections-2026"
+      ],
+      "confidence": "medium"
     }
   ],
   "sources": [
@@ -9642,6 +9790,15 @@ window.NETWEAVER_DB = {
       "date": "2026-11-20",
       "type": "news",
       "license": "all-rights-reserved"
+    },
+    {
+      "id": "src-dtl-local-elections-2026",
+      "title": "PRC AI-Powered Influence Operations go Viral During 2026 Taiwanese Local Elections",
+      "org": "Doublethink Lab",
+      "url": "https://medium.com/doublethinklab/prc-ai-powered-influence-operations-go-viral-during-2026-taiwanese-local-elections-d914305d667b",
+      "date": "2026-12-04",
+      "type": "ngo-report",
+      "license": "cite-with-attribution"
     }
   ],
   "narratives": [

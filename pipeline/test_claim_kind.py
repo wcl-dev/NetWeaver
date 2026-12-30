@@ -38,6 +38,19 @@ CASES = [
     ("desc", "郭正亮", "郭正亮在節目中認為美國是在「引誘你（中國）來打（台灣）」。",
      "描述發言 → desc"),
     ("cite", "環球時報", "根據環球時報的報導，該演習已於當日結束。", "被引為消息來源"),
+    # 英文句：逗號是文法停頓，不是清單分隔（2026-12 實際誤標三句；誤標會把關鍵證據排到後面、顯示變淡）
+    ("desc", "Noxparable", "Noxparable, almost certainly run from the PRC, ridiculed the DPP in AI-generated videos viewed over 10 million times.",
+     "英文：名字後的逗號接同位語 → 描述"),
+    ("desc", "Borderless Group", "We are almost certain that these accounts are operated by the Borderless Group, as they post large numbers of links to the Borderless Group’s domains.",
+     "英文：名字後的逗號接子句 → 描述"),
+    ("desc", "Borderless Group", "This paper contributes to research on the Borderless Group (无边界集团), a PRC content farm with documented ties to the CCP government.",
+     "英文句夾中文括號註記 → 仍照英文規則"),
+    ("member", "New Generation Rebellion", "The network operated several pages, such as Taiwan Gossip Net and New Generation Rebellion, that claimed to be run by Taiwanese volunteers and nationals.",
+     "英文 such as 例示 → 列名"),
+    ("member", "Haixun", "The newswires were run by Haimai, Haixun, and Huya.", "英文逗號列舉的中間項 → 列名"),
+    ("member", "Huya", "The newswires were run by Haimai, Haixun, and Huya.", "英文列舉最後一項（, and X.）→ 列名"),
+    ("cite", "Reuters", "According to Reuters, the accounts were removed in October.", "英文引述 → 引為消息來源"),
+    ("desc", "Noxparable", "", "空字串不出錯"),
 ]
 js = SRC + "\nconsole.log(JSON.stringify(%s.map(([a, t]) => claimKind(t, a))));" % json.dumps(
     [[a, t] for _, a, t, _ in CASES], ensure_ascii=False)

@@ -32,6 +32,7 @@ def load_db():
     return src, i, j, json.loads(src[i:j + 1])
 
 def save_db(src, i, db):
+    _load("dbmeta").stamp(db)                                # meta.updated／counts 隨寫入自動更新，不靠手改
     end = json.JSONDecoder().raw_decode(src, i)[1]           # 原 DB 物件的精確結尾 → 保留其後內容（footer/;），不截斷
     new = src[:i] + json.dumps(db, ensure_ascii=False, indent=2) + src[end:]
     tmp = DBP.with_name(DBP.name + ".tmp")

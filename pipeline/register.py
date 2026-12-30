@@ -26,6 +26,7 @@ def _load(n):
 _RL = _load("run_loop")
 _norm = _load("derive").norm                                # 與 derive 共用同一 normalizer（避免撞名判斷漂移）
 _urlnorm = _load("urlnorm")                                 # 與 curate/run_loop 共用同一來源比對鍵
+_dbmeta = _load("dbmeta")                                   # 寫入時自動更新 meta.updated／counts
 
 # enum 以 docs/SCHEMA.md ＋ db.js 現有資料為準
 SOURCE_TYPES = {"gov-report", "ngo-report", "platform-report", "news", "academic"}
@@ -77,6 +78,7 @@ def load_db():
     return src, i, end, json.loads(src[i:end])
 
 def save_db(src, i, end, db):
+    _dbmeta.stamp(db)                                       # meta.updated／counts 隨寫入自動更新，不靠手改
     new = src[:i] + json.dumps(db, ensure_ascii=False, indent=2) + src[end:]
     json.JSONDecoder().raw_decode(new, i)                   # 寫前自驗：新內容仍可 parse
     tmp = DBP.with_name(f"{DBP.name}.{os.getpid()}.tmp")    # 唯一 temp，避免與 curate 共用踩檔

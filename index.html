@@ -215,6 +215,7 @@
   .op-block.primary .op-lbl { color: var(--attacker); font-weight: 600; }
   .rollup-chain { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 400; }
   .brand .v2 { font-family: var(--mono); font-size: 10px; color: #0b0e14; background: var(--accent); border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
+  .brand .v2:empty { display: none; }                  /* 資料沒載到時不留一塊空的色塊 */
   /* ---- v2.1: claim 卡（真 B，按來源分組）---- */
   /* ---- v2.2: 來源與宣稱合併（一份報告一塊）---- */
   .src-block { border: 1px solid var(--border-soft); border-radius: 8px; margin-bottom: 10px; background: var(--panel); }
@@ -268,6 +269,18 @@
   /* 鍵盤焦點：摺疊控制與連結都要看得見焦點 */
   summary:focus-visible, a:focus-visible, button:focus-visible, .link-row:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  /* 卡片、事件列、參與者 chip 是真正的連結：鍵盤可達、可開新分頁、可複製連結 */
+  a.card, a.link-row, a.chip { color: inherit; text-decoration: none; }
+  a.card { display: block; }
+  a.card:hover, a.link-row:hover, a.chip:hover { text-decoration: none; }
+  a.card:focus-visible { border-radius: var(--radius); }
+  a.chip:focus-visible { border-radius: 20px; }
+  /* 空狀態說明、載入失敗的重試鈕 */
+  .none-note { color: var(--label); font-size: 13.5px; margin: 0; }
+  .empty .retry { margin-top: 14px; background: var(--accent); color: #0b0e14; border: none; border-radius: 7px;
+    padding: 0 18px; min-height: 44px; font-size: 14px; font-weight: 600; font-family: var(--sans); cursor: pointer; }
+  .empty .dev-note { margin-top: 12px; font-size: 12.5px; color: var(--label); }
+  .stat-strip .s.upd b { font-size: 14px; }
   /* 區塊標題原本小於內文，層級反了 */
   .section h2 { font-size: 17px; letter-spacing: .04em; color: var(--text); }
 
@@ -326,7 +339,8 @@
   </div>
 </header>
 
-<main id="app"></main>
+<main id="app"><div class="empty" id="boot-msg">載入資料中…</div></main>
+<noscript><div class="empty">本站需要啟用 JavaScript 才能顯示記錄簿內容。</div></noscript>
 
 <footer class="site">
   <div class="fin">
@@ -339,6 +353,9 @@
 function bootNetWeaver() {
   try { const _m=(window.NETWEAVER_DB||{}).meta||{}, _v=document.getElementById("ver"); if(_v) _v.textContent = _m.version ? "v"+_m.version : ""; } catch(e){}
   const DB = window.NETWEAVER_DB;
+  // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
+  const META = DB.meta || {};
+  const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (e.claims || []).length, 0);
 
   // ---- lookups ----
   const byId = (arr) => Object.fromEntries((arr || []).map(x => [x.id, x]));
@@ -401,10 +418,28 @@ function bootNetWeaver() {
   const _CJK_NL = /([　-〿㐀-䶿一-鿿豈-﫿＀-￯])\s*\n\s*(?=[　-〿㐀-䶿一-鿿豈-﫿＀-￯])/g;
   function cjkJoin(s) { return String(s == null ? "" : s).replace(_CJK_NL, "$1"); }
   function reEsc(s) { return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  // 以拉丁字母為主的句子：英文逗號是文法停頓，不是清單分隔。「Noxparable, almost certainly run from
+  // the PRC, ridiculed…」曾因名字後接逗號被標成「列為網絡成員」，重要證據反而被排到後面。
+  function isLatinText(s) {
+    const cjk = (s.match(/[\u3400-\u4dbf\u4e00-\u9fff]/g) || []).length;
+    const lat = (s.match(/[A-Za-z]/g) || []).length;
+    return lat > 0 && cjk / (cjk + lat) < 0.3;
+  }
   function claimKind(text, about) {
+    text = String(text == null ? "" : text);
     const n = reEsc(about || ""); if (!n) return "desc";
     if (new RegExp(`(據|根據|引述|援引|轉述|According to|according to)[^。]{0,12}${n}`).test(text)) return "cite";
     if (/(研究團隊|本研究|本次)[^。]{0,24}(將|方法是|收集|排除|比對|接下來|補充)/.test(text)) return "method";
+    if (isLatinText(text)) {
+      // 英文只認明確的列舉語境：例示詞（such as／including…）之後，或夾在逗號列舉中間（", X," ", X and"），
+      // 或列舉的最後一項（", and X."）。其餘一律視為描述，寧可不降級。
+      const P = "(?:\\s*\\([^)]{0,40}\\))?";
+      const listy = new RegExp(
+        `(such as|including|includes?|included|e\\.g\\.,?|namely)\\b[^.;]{0,80}${n}` +
+        `|,\\s*(?:and\\s+|or\\s+)?${n}${P}\\s*(?:,|\\band\\b|\\bor\\b)` +
+        `|,\\s*(?:and|or)\\s+${n}${P}\\s*[.;)]`, "i");
+      return listy.test(text) ? "member" : "desc";
+    }
     // 名字後面常卡一個時間戳再接頓號（「聯合新聞網（12:40）、自由時報（16:44）亦跟進報導」），
     // 那仍是清單列名，不是在描述它做了什麼。
     if (new RegExp(`[、,]\\s*${n}|${n}\\s*(?:[（(][^）)]{0,16}[）)])?\\s*[、,]|(如|包括|包含|例如)[^。]{0,24}${n}`).test(text)) return "member";
@@ -435,6 +470,7 @@ function bootNetWeaver() {
   // 同一句常同時掛在多個實體的 claims 上，結果按文字快取。
   const _HITS = new Map();
   function nameHits(text) {
+    text = String(text == null ? "" : text);          // 缺 text 的宣稱不得讓整頁出錯
     let hit = _HITS.get(text);
     if (hit) return hit;
     hit = new Set();
@@ -470,7 +506,7 @@ function bootNetWeaver() {
 
   function entityCard(e) {
     const evN = (e.event_ids || []).length;
-    return `<div class="card role-${esc(e.role)}" data-href="#/entity/${esc(e.id)}">
+    return `<a class="card role-${esc(e.role)}" href="#/entity/${esc(e.id)}">
       <div class="c-top">${catPill(e.category)} <span class="role-dot ${esc(e.role)}" title="${esc(ROLE[e.role]||"")}"></span>${e.sensitivity==='domestic-named'?'<span class="pill sens" title="在地具名行為者：依公開研究中性收錄，可篩除">在地具名</span>':''}</div>
       <div class="name-zh">${esc(e.name_zh)}</div>
       <div class="name-en">${esc(e.name_en || "")}</div>
@@ -480,7 +516,7 @@ function bootNetWeaver() {
         <span class="m">${esc(ORIGIN[e.origin] || e.origin)}</span>
         ${confBadge(e.confidence)}
       </div>
-    </div>`;
+    </a>`;
   }
 
   // ===================== GALLERY =====================
@@ -497,6 +533,8 @@ function bootNetWeaver() {
           <div class="s"><b>${DB.entities.length}</b><span>行為者</span></div>
           <div class="s"><b>${DB.events.length}</b><span>事件</span></div>
           <div class="s"><b>${DB.sources.length}</b><span>來源</span></div>
+          <div class="s"><b>${N_CLAIMS}</b><span>條宣稱</span></div>
+          ${META.updated?`<div class="s upd"><span>最後更新</span><b>${esc(META.updated)}</b></div>`:""}
         </div>
       </div>
       <div class="filters">
@@ -536,7 +574,6 @@ function bootNetWeaver() {
         ? list.map(entityCard).join("")
         : `<div class="empty">沒有符合條件的行為者。</div>`;
       document.getElementById("f-count").textContent = `${list.length} / ${DB.entities.length}`;
-      bindCards();
     };
 
     document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; draw(); });
@@ -546,11 +583,6 @@ function bootNetWeaver() {
     document.querySelectorAll("#f-role button").forEach(b =>
       b.addEventListener("click", () => { gState.role = b.dataset.role; renderGallery(); }));
     draw();
-  }
-
-  function bindCards() {
-    document.querySelectorAll("[data-href]").forEach(el =>
-      el.addEventListener("click", () => { location.hash = el.dataset.href; }));
   }
 
   // ===================== ENTITY DOSSIER =====================
@@ -642,18 +674,18 @@ function bootNetWeaver() {
 
       <div class="section">
         <h2>${isOperator ? '主導／涉入的行動（Operations）' : '被點名參與的事件（Appearances）'} (${events.length})</h2>
-        ${events.length?events.map(ev=>`<div class="link-row" data-href="#/event/${esc(ev.id)}">
+        ${events.length?events.map(ev=>`<a class="link-row" href="#/event/${esc(ev.id)}">
           <div class="lr-main"><div class="lr-title">${esc(ev.name_zh)}</div>
             <div class="lr-sub">${esc(EVTYPE[ev.type]||ev.type)}${ev.summary_zh?" · "+esc(ev.summary_zh):""}</div></div>
           <div class="lr-date">${esc(ev.date||"")}</div>
-        </div>`).join(""):`<div class="empty">尚無記錄的事件。</div>`}
+        </a>`).join(""):`<div class="empty">尚無記錄的事件。</div>`}
         ${rollup.length?`<div style="margin-top:14px">
           <div class="op-lbl" style="color:var(--muted);margin-bottom:8px">↳ 下游歸屬行動（Roll-up · 經其操作之行為者）</div>
-          ${rollup.map(({ev,via})=>`<div class="link-row" data-href="#/event/${esc(ev.id)}">
+          ${rollup.map(({ev,via})=>`<a class="link-row" href="#/event/${esc(ev.id)}">
             <div class="lr-main"><div class="lr-title">${esc(ev.name_zh)} <span class="rollup-chain">← ${esc(via.name_zh)}</span></div>
               <div class="lr-sub">${esc(EVTYPE[ev.type]||ev.type)}${ev.summary_zh?" · "+esc(ev.summary_zh):""}</div></div>
             <div class="lr-date">${esc(ev.date||"")}</div>
-          </div>`).join("")}
+          </a>`).join("")}
         </div>`:``}
       </div>
 
@@ -672,13 +704,12 @@ function bootNetWeaver() {
 
       ${rels.length?`<div class="section">
         <h2>關聯實體（Related Entities）(${rels.length})</h2>
-        ${rels.map(r=>`<div class="link-row" data-href="#/entity/${esc(r.e.id)}">
+        ${rels.map(r=>`<a class="link-row" href="#/entity/${esc(r.e.id)}">
           <div class="lr-main"><div class="lr-title">${esc(r.e.name_zh)}</div>
             <div class="lr-sub">${esc(r.note||"")}</div></div>
           <div class="rel-label">${r.incoming?"← ":""}${esc(REL[r.relation]||r.relation)}${r.incoming?"":" →"}</div>
-        </div>`).join("")}
+        </a>`).join("")}
       </div>`:""}`;
-    bindCards();
   }
 
   // ===================== EVENTS LIST =====================
@@ -692,16 +723,15 @@ function bootNetWeaver() {
       </div>
       <div id="ev-list">${list.map(ev=>{
         const parts = (ev.participant_ids||[]).map(i=>E[i]).filter(Boolean);
-        return `<div class="link-row" data-href="#/event/${esc(ev.id)}">
+        return `<a class="link-row" href="#/event/${esc(ev.id)}">
           <div class="lr-main">
             <div class="lr-title">${esc(ev.name_zh)} <span class="pill" style="margin-left:6px">${esc(EVTYPE[ev.type]||ev.type)}</span></div>
             <div class="lr-sub">${esc(ev.summary_zh||"")}</div>
-            <div class="lr-sub" style="margin-top:6px">參與者：${parts.length?parts.map(p=>esc(p.name_zh)).join("、"):"—"}</div>
+            <div class="lr-sub" style="margin-top:6px">參與者：${parts.length?parts.map(p=>esc(p.name_zh)).join("、"):"來源未指認，或未列入名冊"}</div>
           </div>
           <div class="lr-date">${esc(ev.date||"")}</div>
-        </div>`;
+        </a>`;
       }).join("")}</div>`;
-    bindCards();
   }
 
   // ===================== EVENT DETAIL =====================
@@ -735,11 +765,11 @@ function bootNetWeaver() {
         ${(() => {
           const ops = parts.filter(p => p.role === 'attacker');
           const sup = parts.filter(p => p.role !== 'attacker');
-          const chip = p => `<span class="chip" data-href="#/entity/${esc(p.id)}"><span class="role-dot ${esc(p.role)}"></span>${esc(p.name_zh)}</span>`;
+          const chip = p => `<a class="chip" href="#/entity/${esc(p.id)}"><span class="role-dot ${esc(p.role)}"></span>${esc(p.name_zh)}</a>`;
           let h = "";
           if (ops.length) h += `<div class="op-block primary"><div class="op-lbl"><span class="role-dot attacker"></span>主導者（Operator）</div><div class="chips">${ops.map(chip).join("")}</div></div>`;
           if (sup.length) h += `<div class="op-block"><div class="op-lbl">協力・放大・管道（Supporting）</div><div class="chips">${sup.map(chip).join("")}</div></div>`;
-          return h || `<span class="empty">—</span>`;
+          return h || `<p class="none-note">沒有已登錄的參與行為者：來源未指認操作者，或所涉對象未列入本記錄簿的名冊。</p>`;
         })()}
       </div>
 
@@ -748,7 +778,6 @@ function bootNetWeaver() {
           <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>
           <div class="org">${esc(s.org)} · ${esc(s.date||"")}</div></li>`).join("")}</ul>`:`<div class="empty">未標註來源。</div>`}
       </div>`;
-    bindCards();
   }
 
   // ===================== NETWORK GRAPH =====================
@@ -945,11 +974,19 @@ function bootNetWeaver() {
 
         <p><strong>資料模型</strong>刻意設計成可對映國際標準（STIX 2.1 / DISARM / EEAS DAD-CDM 擴充），目前停在輕量的「實體—事件—關係」層級，尚未納入 DISARM 戰技標記與曝光層級分級——那是最自然的下一步。結構說明見專案內 <code>docs/SCHEMA.md</code>。</p>
 
-        <p style="color:var(--muted-2);font-size:13px;margin-top:30px">資料版本：${esc((DB.meta&&DB.meta.version)||"—")} · 更新：${esc((DB.meta&&DB.meta.updated)||"—")}</p>
+        <p style="color:var(--label);font-size:13px;margin-top:30px">資料版本：${esc(META.version||"—")} · 最後更新：${esc(META.updated||"—")} · ${DB.entities.length} 行為者／${DB.events.length} 事件／${DB.sources.length} 來源／${N_CLAIMS} 條宣稱</p>
       </div>`;
   }
 
   // ===================== ROUTER =====================
+  // 任何一頁渲染出錯，都不可停在上一頁的內容——網址已換、畫面沒換，讀者會把上一個行為者的內容
+  // 當成這一個的。清空並明講。
+  function renderError(err) {
+    try { console.error(err); } catch (e) {}
+    setTab("");
+    app.innerHTML = `<div class="empty" role="alert">這一頁顯示時發生錯誤，為避免呈現不完整或錯置的內容，已停止顯示。<br>
+      <a href="#/gallery">返回記錄簿</a></div>`;
+  }
   function notFound(msg) { app.innerHTML = `<div class="empty">${esc(msg||"找不到頁面")}。<br><a href="#/gallery">返回記錄簿</a></div>`; }
   function setTab(name) {
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
@@ -958,15 +995,17 @@ function bootNetWeaver() {
     const h = location.hash.replace(/^#\/?/, "");
     const [view, arg] = h.split("/");
     window.scrollTo(0, 0);
-    switch (view) {
-      case "": case "gallery": return renderGallery();
-      case "entity": return renderEntity(arg);
-      case "events": return renderEvents();
-      case "event": return renderEvent(arg);
-      case "network": return renderNetwork();
-      case "about": return renderAbout();
-      default: return notFound();
-    }
+    try {
+      switch (view) {
+        case "": case "gallery": return renderGallery();
+        case "entity": return renderEntity(arg);
+        case "events": return renderEvents();
+        case "event": return renderEvent(arg);
+        case "network": return renderNetwork();
+        case "about": return renderAbout();
+        default: return notFound();
+      }
+    } catch (err) { renderError(err); }
   }
   window.addEventListener("hashchange", route);
   route();
@@ -979,16 +1018,21 @@ function bootNetWeaver() {
 (function () {
   const s = document.createElement("script");
   s.src = "data/db.js?t=" + Date.now();
+  function showFatal(msg) {
+    document.getElementById("app").innerHTML =
+      '<div class="empty" role="alert">' + msg
+      + '<br><button class="retry" onclick="location.reload()">重新載入</button>'
+      + '<div class="dev-note">本機開發：請由專案根目錄執行 python3 serve.py。</div></div>';
+  }
   s.onload = function () {
     if (!window.NETWEAVER_DB) return s.onerror();
-    bootNetWeaver();
+    try { bootNetWeaver(); }
+    catch (err) { try { console.error(err); } catch (e) {} showFatal("資料已載入，但頁面啟動時發生錯誤，無法顯示記錄簿。"); }
   };
   // 載不到就要講出來。原本 `|| { entities: [] }` 的預設值會靜靜渲染出一本
   // 空記錄簿，看起來像「還沒收錄任何行為者」而不是「資料沒載到」。
   s.onerror = function () {
-    document.getElementById("app").innerHTML =
-      '<div class="empty">載入 data/db.js 失敗——記錄簿沒有資料可顯示。'
-      + '請確認伺服器由專案根目錄啟動（python3 serve.py）。</div>';
+    showFatal("資料沒有載入成功，記錄簿暫時無法顯示。可能是網路不穩，請重新整理再試一次。");
   };
   document.head.appendChild(s);
 })();

@@ -284,6 +284,7 @@
   /* ---- 第二階段：頁內目錄、搜尋命中、圖例、敘事／來源頁 ---- */
   .section { scroll-margin-top: 76px; }
   .section h2:focus { outline: none; }
+  .section h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }  /* 鍵盤跳轉到這一節時看得到 */
   .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 22px; }
   .toc button { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 20px;
     padding: 0 14px; min-height: 36px; font-size: 13px; font-family: var(--sans); cursor: pointer; }
@@ -385,13 +386,19 @@
 function bootNetWeaver() {
   try { const _m=(window.NETWEAVER_DB||{}).meta||{}, _v=document.getElementById("ver"); if(_v) _v.textContent = _m.version ? "v"+_m.version : ""; } catch(e){}
   const DB = window.NETWEAVER_DB;
+  // 開機先把四個集合整理成「物件的陣列」。行為者清單不存在或為空＝資料壞了，要講出來（丟例外 → 載入器顯示錯誤）；
+  // 其餘集合缺了或混進 null，不該讓每一頁都起不來。
+  if (!DB || !Array.isArray(DB.entities) || !DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或為空");
+  for (const k of ["entities", "events", "sources", "narratives"])
+    DB[k] = (Array.isArray(DB[k]) ? DB[k] : []).filter(x => x && typeof x === "object");
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
   const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";
   const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (Array.isArray(e && e.claims) ? e.claims.length : 0), 0);
 
   // ---- lookups ----
-  const byId = (arr) => Object.fromEntries((arr || []).map(x => [x.id, x]));
+  // 查表一律用無原型物件：一般物件會把 "constructor"、"toString" 這類 id 誤認成已存在的項目。
+  const byId = (arr) => { const m = Object.create(null); (arr || []).forEach(x => { if (x && x.id != null) m[x.id] = x; }); return m; };
   const E = byId(DB.entities), EV = byId(DB.events), SRC = byId(DB.sources), NARR = byId(DB.narratives);
 
   // ---- label maps ----
@@ -432,12 +439,13 @@ function bootNetWeaver() {
                : `<span class="src-chip" title="${esc(s.title)}">${inner}</span>`; }).join("")}</div>`;
   }
   // 布林全文比對：空白=AND、" OR "=OR、前綴 - 或 NOT=排除
-  function matchBoolean(hay, query) {
-    const q = query.toLowerCase().replace(/\bnot\s+/g, "-");
-    return q.split(/\s+or\s+/).map(g => g.trim()).filter(Boolean).some(group =>
-      group.split(/\s+/).filter(Boolean).every(t =>
-        t.startsWith("-") ? (t.length < 2 || !hay.includes(t.slice(1))) : hay.includes(t)));
+  function queryGroups(query) {                            // OR 群組的陣列；每組是 AND 的詞
+    return String(query || "").toLowerCase().replace(/\bnot\s+/g, "-").split(/\s+or\s+/)
+      .map(g => g.trim().split(/\s+/).filter(Boolean)).filter(g => g.length);
   }
+  const groupOk = (hay, terms) => terms.every(t =>
+    t.startsWith("-") ? (t.length < 2 || !hay.includes(t.slice(1))) : hay.includes(t));
+  function matchBoolean(hay, query) { return queryGroups(query).some(g => groupOk(hay, g)); }
   // 宣稱的敘述角色（呈現層判斷，不改資料）：記錄簿要「完整呈現被提到的每一處」，
   // 但四種提及方式的證據份量不同，混在一起讀者無從分辨。標記依據是結構性訊號——
   // 引述詞、頓號相鄰、研究流程動詞——不是關鍵字猜測。
@@ -544,7 +552,7 @@ function bootNetWeaver() {
 
 
   function entityCard(e, hit) {
-    const evN = (e.event_ids || []).length;
+    const evN = asArr(e.event_ids).length;                  // 一定是數字：壞資料的 length 不得進 HTML
     return `<a class="card role-${esc(e.role)}" href="#/entity/${esc(e.id)}">
       <div class="c-top">${catPill(e.category)} <span class="role-tag"><span class="role-dot ${esc(e.role)}"></span>${esc(ROLE[e.role]||e.role||"")}</span>${e.sensitivity==='domestic-named'?'<span class="pill sens" title="在地具名行為者：依公開研究中性收錄，可篩除">在地具名</span>':''}</div>
       <div class="name-zh">${esc(e.name_zh)}</div>
@@ -592,7 +600,7 @@ function bootNetWeaver() {
           ${["PRC","TW","HK","other"].map(o => `<option value="${o}" ${gState.origin===o?"selected":""}>${ORIGIN[o]}</option>`).join("")}
         </select>
         <label class="toggle"><input type="checkbox" id="f-sens" ${gState.hideSensitive?"checked":""} /> 隱藏在地具名</label>
-        <span class="count" id="f-count"></span>
+        <span class="count" id="f-count" role="status"></span>
       </div>
       <div class="also" id="f-also"></div>
       <div class="grid" id="grid"></div>`;
@@ -613,10 +621,9 @@ function bootNetWeaver() {
       document.getElementById("f-count").textContent = `${list.length} / ${DB.entities.length}`;
       // 同一個搜尋在事件裡也有結果時指路過去——事件的名稱與說明不在行為者卡片上
       const nEv = q ? DB.events.filter(ev => matchBoolean(eventHay(ev), gState.q)).length : 0;
+      // 查詢放在網址裡（#/events?q=…），另開分頁或複製連結也帶得過去
       document.getElementById("f-also").innerHTML = nEv
-        ? `另有 <b>${nEv}</b> 個事件符合這個搜尋 · <a href="#/events" id="also-ev">到事件清單查看 →</a>` : "";
-      const alsoLink = nEv ? document.getElementById("also-ev") : null;
-      if (alsoLink) alsoLink.addEventListener("click", () => { evState.q = gState.q; evState.type = "all"; evState.year = "all"; });
+        ? `另有 <b>${nEv}</b> 個事件符合這個搜尋 · <a href="#/events?q=${esc(encodeURIComponent(gState.q.trim()))}">到事件清單查看 →</a>` : "";
     } catch (err) { renderError(err); } };
 
     document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; draw(); });
@@ -661,14 +668,14 @@ function bootNetWeaver() {
     // 來源與宣稱合併：人工策展的 source_ids ∪ 宣稱實際引用到的來源。
     // 有宣稱的排前面並預設展開；沒有的仍列出——「引用了此行為者但尚未擷取到宣稱」
     // 本身就是有意義的狀態，藏起來會讓人以為那份報告沒收。
-    const byS = {};
+    const byS = Object.create(null);
     (e.claims||[]).forEach(c => (byS[c.source_id] = byS[c.source_id] || []).push(c));
     const srcBlocks = [...new Set([...(e.source_ids||[]), ...Object.keys(byS)])]
       .map(sid => ({ sid, s: SRC[sid] || { title: "（來源未登錄：" + sid + "）", org: "資料異常", date: "", url: "" }, cs: byS[sid] || [] }))
       .sort((a, b) => b.cs.length - a.cs.length || String(b.s.date||"").localeCompare(String(a.s.date||"")));
     // 引文共現：同一句被引用的原文裡同時點名的其他已登錄實體。
     // 刻意不平鋪事件共現——那是「被點名參與的事件」的冗餘展開。
-    const qco = {};
+    const qco = Object.create(null);
     (e.claims||[]).forEach(c => {
       const hits = nameHits(c.text);
       if (!hits.has(id)) return;      // 本實體沒被這句點名，就不能說「同句共現」
@@ -720,7 +727,7 @@ function bootNetWeaver() {
       <div class="section" id="sec-sources">
         <h2 tabindex="-1">來源與宣稱（Sources &amp; Claims）(${srcBlocks.length})</h2>
         ${nSrcWithClaims ? `<p class="none-note" style="margin:-4px 0 8px">每份報告一塊${nSrcWithClaims > 3 ? "，預設展開宣稱最多的前三份" : ""}；點標題列可展開或收合。宣稱是從報告原文逐字擷取的句子；句子前的小標（描述其行為、列為網絡成員…）由程式依句型自動標記，僅供閱讀參考。</p>` : ""}
-        ${nSrcWithClaims > 3 ? `<div class="sec-tools"><button type="button" class="text-btn" data-src-all="open">全部展開</button><button type="button" class="text-btn" data-src-all="close">全部收合</button></div>` : ""}
+        ${nSrcWithClaims > 3 ? `<div class="sec-tools"><button type="button" class="text-btn" data-src-all="open">展開全部報告</button><button type="button" class="text-btn" data-src-all="close">收合全部報告</button></div>` : ""}
         ${srcBlocks.filter(b=>b.cs.length).map((b, i) => renderSrcBlock(b, i < 3)).join("")}
         ${(()=>{const emp=srcBlocks.filter(b=>!b.cs.length);return emp.length?`
           <details class="src-empty"><summary>其他已收錄來源（${emp.length}）· 曾提及此行為者，尚未附上對應原文</summary>
@@ -885,7 +892,7 @@ function bootNetWeaver() {
         vx: 0, vy: 0, fx: null, fy: null
       };
     });
-    const idx = Object.fromEntries(nodes.map((n, i) => [n.id, i]));
+    const idx = Object.assign(Object.create(null), Object.fromEntries(nodes.map((n, i) => [n.id, i])));
 
     // explicit relations (deduped, undirected)
     // 一組實體只畫一條邊，強者優先：明確關係 > 事件共現 > 引文共現。
@@ -905,7 +912,7 @@ function bootNetWeaver() {
       for (let i=0;i<p.length;i++) for (let j=i+1;j<p.length;j++) addEdge(p[i], p[j], "event");
     });
     // 引文共現：同一句被引用的原文裡同時點名兩個已登錄實體 → 一條邊，滑過看得到原句
-    const CO_EV = {}, seenQ = new Set();
+    const CO_EV = Object.create(null), seenQ = new Set();
     DB.entities.forEach(e => (e.claims||[]).forEach(c => {
       const hit = [...nameHits(c.text)].filter(x => idx[x]!=null);
       for (let i=0;i<hit.length;i++) for (let j=i+1;j<hit.length;j++) {
@@ -1024,7 +1031,7 @@ function bootNetWeaver() {
         <p>NetWeaver 是一個<strong>概念驗證</strong>，把台灣面對的境外資訊操弄與干預（FIMI, Foreign Information Manipulation and Interference）中、<strong>已被公開研究記錄</strong>的行為者，整理成一本可瀏覽的「記錄簿」：每個行為者一張檔案，並標出它出現在哪些事件。靈感來自歐盟 EEAS 的 FIMI 威脅框架與 EUvsDisinfo 資料庫。</p>
 
         <div class="callout">
-          <strong>定位與免責：</strong>本站記錄的是「在公開 FIMI 研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。行為者之間的關係多屬描述性（如「供應技術」「隸屬於」）；標為「歸因於（人工核可）」的關係，只在來源明確指認、並經人工逐筆核可後才登錄${N_ATTR ? `（目前 ${N_ATTR} 筆）` : ""}。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
+          <strong>定位與免責：</strong>本站記錄的是「在公開 FIMI 研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。行為者之間的關係多屬描述性（如「供應技術」「隸屬於」）；標為「歸因於（人工核可）」的關係，只在來源明確指認、並經人工核可後才登錄${N_ATTR ? `（目前 ${N_ATTR} 筆）` : ""}。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
         </div>
 
         <h2>如何閱讀本站</h2>
@@ -1037,14 +1044,14 @@ function bootNetWeaver() {
           <li><strong>敘事</strong>：研究者歸納出的論述類型，例如「疑美論」，見<a href="#/narratives">敘事</a>頁。</li>
         </ul>
 
-        <p><strong>角色</strong>是本站依公開研究所做的分類，以顏色和文字標示。同一類別的行為者可能有不同角色。</p>
+        <p><strong>角色</strong>是本站依公開研究所做的概略分類，以顏色和文字標示；同一類別的行為者可能有不同角色。以下是各角色大致的意思，個別行為者的實際情形、爭議與當事方的否認，請看它的檔案與信心標示。</p>
         <div class="legend">
-          <div class="lg-item"><b><span class="role-dot attacker"></span>攻擊者</b>公開研究指為發動或執行資訊操弄的一方。</div>
-          <div class="lg-item"><b><span class="role-dot collaborator"></span>協力者</b>被指為提供技術、服務或發布通路的一方。</div>
-          <div class="lg-item"><b><span class="role-dot amplifier"></span>放大者</b>其內容或言論被記錄為轉述、引用或擴散相關論述的一方。被列為放大者，不代表與攻擊者有合作或受其指使。</div>
+          <div class="lg-item"><b><span class="role-dot attacker"></span>攻擊者</b>在公開研究中被指為發動或執行資訊操弄的一方。其中有些是單一來源的指控或仍有爭議，檔案會註明。</div>
+          <div class="lg-item"><b><span class="role-dot collaborator"></span>協力者</b>被指為提供技術、服務或發布通路，或在組織上與相關行動有關聯的一方。</div>
+          <div class="lg-item"><b><span class="role-dot amplifier"></span>放大者</b>其內容或言論出現在相關論述傳播過程中的一方：包括自己轉述、擴散的，也包括言論被他人引用、轉傳的。被列為放大者，不代表與攻擊者有合作或受其指使。</div>
         </div>
 
-        <p><strong>信心（高／中／低）</strong>表示公開來源對這筆記錄的證據強度與說法的一致程度。來源用語保留（如「可能」「疑似」）或只有單一來源時，會標得較低。它不是對行為者的定罪程度。</p>
+        <p><strong>信心（高／中／低）</strong>是策展時對這筆記錄的證據強度與爭議程度所做的判斷，會參考來源的數量與原文的用語（如「可能」「疑似」）。它不是對行為者的定罪程度。</p>
 
         <p><strong>在地具名</strong>指台灣在地、被報告具名提到的個人或媒體。本站只以「在某報告中被點名」的方式中性收錄，可在記錄簿勾選「隱藏在地具名」篩除。</p>
 
@@ -1055,12 +1062,12 @@ function bootNetWeaver() {
 
         <h2>資料從哪裡來</h2>
         <p>主要取自三類公開研究：政府公開報告（如國家安全局 NSB）、公民社會研究機構（如 IORG 台灣資訊環境研究中心、Doublethink Lab 台灣民主實驗室），以及國際平台與研究單位的揭露（如 Meta、Google/Mandiant、Graphika）。完整清單見<a href="#/sources">來源</a>頁。</p>
-        <p>資料模型可對映國際標準（STIX 2.1／DISARM／EEAS DAD-CDM 擴充），整本記錄簿可匯出為 STIX 2.1；目前尚未納入 DISARM 戰技標記與曝光層級分級。</p>
+        <p>資料模型可對映國際標準（STIX 2.1／DISARM／EEAS DAD-CDM 擴充），記錄簿可匯出為 STIX 2.1；目前尚未納入 DISARM 戰技標記與曝光層級分級。</p>
 
         <h2>取用與回報</h2>
         <ul>
           <li><a href="https://github.com/wcl-dev/NetWeaver" target="_blank" rel="noopener">原始碼與文件（GitHub）\u2197</a></li>
-          <li><a href="pipeline/out/netweaver-db.stix.json" target="_blank" rel="noopener">下載整本資料（STIX 2.1 JSON）\u2197</a></li>
+          <li><a href="pipeline/out/netweaver-db.stix.json" target="_blank" rel="noopener">開啟 STIX 2.1 匯出檔（JSON）\u2197</a></li>
           <li><a href="https://github.com/wcl-dev/NetWeaver/issues/new" target="_blank" rel="noopener">回報錯誤或提出更正 \u2197</a></li>
         </ul>
 
@@ -1085,20 +1092,23 @@ function bootNetWeaver() {
     }
     return h;
   }
-  // 查詢裡的正向詞（去掉 OR 與排除詞）
-  function queryTerms(q) {
-    return String(q || "").toLowerCase().replace(/\bnot\s+/g, "-").split(/\s+/)
-      .filter(t => t && t !== "or" && !t.startsWith("-"));
-  }
-  // 命中只發生在宣稱裡時，回傳一段含命中詞的原文（已 escape，命中詞加 <mark>）；否則回空字串。
+  // 只在「名稱／摘要等本身不符合、要靠宣稱才符合」時，回傳一段含命中詞的原文（已 escape，命中詞加 <mark>）。
+  // 以真正成立的那一組 OR 條件為準——否則會拿沒成立的那一組的詞來「解釋」這張卡為什麼出現。
   function claimSnippet(e, q) {
-    const h = entityHay(e), terms = queryTerms(q).filter(t => !h.base.includes(t));
-    for (const t of terms) for (const c of h.claims) {
-      const i = c.toLowerCase().indexOf(t);
-      if (i < 0) continue;
-      const a = Math.max(0, i - 36), b = Math.min(c.length, i + t.length + 64);
-      return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + t.length)) + "</mark>"
-        + esc(cjkJoin(c.slice(i + t.length, b))) + (b < c.length ? "\u2026" : "");
+    const h = entityHay(e), groups = queryGroups(q);
+    if (groups.some(g => groupOk(h.base, g))) return "";
+    const g = groups.find(g => groupOk(h.all, g));
+    if (!g) return "";
+    for (const t of g) {
+      if (t.startsWith("-") || h.base.includes(t)) continue;
+      const re = new RegExp(reEsc(t), "i");                 // 在原文上比對：toLowerCase 可能改變字串長度，位置會對不上
+      for (const c of h.claims) {
+        const m = re.exec(c);
+        if (!m) continue;
+        const i = m.index, n = m[0].length, a = Math.max(0, i - 36), b = Math.min(c.length, i + n + 64);
+        return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + n)) + "</mark>"
+          + esc(cjkJoin(c.slice(i + n, b))) + (b < c.length ? "\u2026" : "");
+      }
     }
     return "";
   }
@@ -1126,6 +1136,14 @@ function bootNetWeaver() {
       <div class="lr-date">${esc(ev.date||"")}</div>
     </a>`;
   }
+  // 事件涵蓋的年份區間：date 與 period 裡出現的年份取最小～最大（例：date 2022-08、period 到 2024-11 → 2022～2024）。
+  function evSpan(ev) {
+    const ys = ((String(ev.date || "") + " " + String(ev.period || "")).match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
+    return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+  }
+  const evYearOptions = () => { const set = new Set();
+    DB.events.forEach(ev => { const s = evSpan(ev); if (s) for (let y = s[0]; y <= s[1] && y - s[0] < 40; y++) set.add(String(y)); });
+    return [...set].sort().reverse(); };
   const yearsOf = list => [...new Set(list.map(x => String(x.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
 
   // ===================== EVENTS LIST =====================
@@ -1146,16 +1164,16 @@ function bootNetWeaver() {
         </select>
         <select id="ev-year" aria-label="年份">
           <option value="all">所有年份</option>
-          ${yearsOf(DB.events).map(y => `<option value="${esc(y)}" ${evState.year===y?"selected":""}>${esc(y)}</option>`).join("")}
+          ${evYearOptions().map(y => `<option value="${esc(y)}" ${evState.year===y?"selected":""}>${esc(y)}</option>`).join("")}
         </select>
-        <span class="count" id="ev-count"></span>
+        <span class="count" id="ev-count" role="status"></span>
       </div>
       <div id="ev-list"></div>`;
     const draw = () => { try {
       const q = evState.q.trim();
       const list = DB.events.filter(ev =>
         (evState.type === "all" || ev.type === evState.type) &&
-        (evState.year === "all" || String(ev.date || "").startsWith(evState.year)) &&
+        (evState.year === "all" || (s => !!s && s[0] <= +evState.year && +evState.year <= s[1])(evSpan(ev))) &&
         (!q || matchBoolean(eventHay(ev), evState.q)))
         .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
       document.getElementById("ev-list").innerHTML = list.length
@@ -1169,7 +1187,7 @@ function bootNetWeaver() {
   }
 
   // ===================== NARRATIVES =====================
-  const NARR_EVENTS = {};
+  const NARR_EVENTS = Object.create(null);
   DB.events.forEach(ev => asArr(ev.narratives).forEach(n => (NARR_EVENTS[n] = NARR_EVENTS[n] || []).push(ev)));
   const narrChildren = id => asArr(DB.narratives).filter(n => n.parent === id);
   function narrRow(n) {
@@ -1186,12 +1204,14 @@ function bootNetWeaver() {
     const tree = n => { if (seen.has(n.id)) return ""; seen.add(n.id);
       const kids = narrChildren(n.id);
       return narrRow(n) + (kids.length ? `<div class="narr-kids">${kids.map(tree).join("")}</div>` : ""); };
+    // 上下層成環的敘事沒有根，補在後面，不讓它們從清單消失
+    const rows = tops.map(tree).join("") + DB.narratives.filter(n => !seen.has(n.id)).map(tree).join("");
     app.innerHTML = `
       <div class="page-head">
         <h1>敘事（Narratives）</h1>
         <p class="lead">公開研究歸納出的論述類型，例如「疑美論」。點任一敘事可看它的說明、依據的來源，以及標記了它的事件。縮排表示研究中的上下層分類。</p>
       </div>
-      <div>${tops.map(tree).join("") || `<div class="empty">尚無敘事資料。</div>`}</div>`;
+      <div>${rows || `<div class="empty">尚無敘事資料。</div>`}</div>`;
   }
   function renderNarrative(id) {
     const n = NARR[id];
@@ -1218,7 +1238,7 @@ function bootNetWeaver() {
   // ===================== SOURCES =====================
   const SRC_TYPE = { "ngo-report": "研究機構報告", "news": "新聞報導", "platform-report": "平台報告",
     "academic": "學術研究", "gov-report": "政府報告" };
-  const SRC_USE = {};                                       // 來源 id → 被誰引用
+  const SRC_USE = Object.create(null);                                       // 來源 id → 被誰引用
   const srcUse = id => (SRC_USE[id] = SRC_USE[id] || { ents: new Set(), evs: [], narrs: [], claims: 0 });
   DB.entities.forEach(e => {
     asArr(e.source_ids).forEach(s => srcUse(s).ents.add(e.id));
@@ -1266,7 +1286,7 @@ function bootNetWeaver() {
           <option value="all">所有年份</option>
           ${yearsOf(DB.sources).map(y => `<option value="${esc(y)}" ${srcState.year===y?"selected":""}>${esc(y)}</option>`).join("")}
         </select>
-        <span class="count" id="src-count"></span>
+        <span class="count" id="src-count" role="status"></span>
       </div>
       <div id="src-list"></div>`;
     const draw = () => { try {
@@ -1302,7 +1322,8 @@ function bootNetWeaver() {
   }
   function route() {
     const h = location.hash.replace(/^#\/?/, "");
-    const [view, arg] = h.split("/");
+    const [path, qs] = h.split("?");
+    const [view, arg] = path.split("/");
     window.scrollTo(0, 0);
     try {
       // 每頁有自己的分頁標題（書籤、瀏覽紀錄、分享時才分得出是哪一頁）
@@ -1310,6 +1331,11 @@ function bootNetWeaver() {
       const named = view === "entity" ? E[arg] : view === "event" ? EV[arg] : view === "narrative" ? NARR[arg] : null;
       const title = named ? named.name_zh : (T[view] || "");
       document.title = (title ? title + "｜" : "") + BASE_TITLE;
+      if (view === "events" && qs) {                        // 由記錄簿的搜尋帶過來的查詢
+        const m = /(?:^|&)q=([^&]*)/.exec(qs);
+        if (m) { try { evState.q = decodeURIComponent(m[1]); } catch (e) { evState.q = ""; }
+          evState.type = "all"; evState.year = "all"; }
+      }
       switch (view) {
         case "": case "gallery": return renderGallery();
         case "entity": return renderEntity(arg);

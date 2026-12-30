@@ -393,11 +393,21 @@ function bootNetWeaver() {
   for (const k of ["entities", "events", "sources", "narratives"])
     DB[k] = (Array.isArray(DB[k]) ? DB[k] : []).filter(isRec);      // 先濾掉 null／陣列／沒有 id 的項目，再判斷是否為空
   if (!DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或沒有任何有效的行為者");
-  // 陣列欄位若不是陣列或混進 null（壞資料），一律整理成乾淨的陣列：頁面要開得起來；資料正確性由管線的不變量測試把關。
+  // 陣列欄位若不是陣列或混進 null（壞資料），一律整理成乾淨的陣列；沒有名稱的記錄以英文名或 id 顯示。
+  // 這只是不讓讀者看到壞掉的頁面，不是把關：整理過的欄位會和「本來就沒有」看起來一樣，
+  // 所以資料形狀（id 格式、名稱、陣列欄位）由 pipeline/test_db_invariants.py 在 CI 擋下，這裡另在主控台留一筆警告。
   const ARR_FIELDS = { entities: ["aliases", "indicators", "related", "event_ids", "source_ids", "claims"],
     events: ["participant_ids", "narratives", "source_ids"], narratives: ["source_ids"] };
+  let nFixed = 0;
   for (const k in ARR_FIELDS) DB[k].forEach(x => ARR_FIELDS[k].forEach(f => {
-    x[f] = Array.isArray(x[f]) ? x[f].filter(v => v != null) : []; }));
+    const v = x[f];
+    if (v !== undefined && !(Array.isArray(v) && v.every(i => i != null))) nFixed++;
+    x[f] = Array.isArray(v) ? v.filter(i => i != null) : []; }));
+  for (const k of ["entities", "events", "narratives"]) DB[k].forEach(x => {
+    if (typeof x.name_zh === "string" && x.name_zh.trim()) return;
+    x.name_zh = (typeof x.name_en === "string" && x.name_en.trim()) ? x.name_en : x.id; nFixed++; });
+  if (nFixed && window.console && console.warn)
+    console.warn("NetWeaver：資料裡有 " + nFixed + " 處形狀不對（欄位不是陣列或記錄沒有名稱），已整理後顯示；請跑 pipeline/test_db_invariants.py");
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
   const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";
@@ -1058,7 +1068,7 @@ function bootNetWeaver() {
           <div class="lg-item"><b><span class="role-dot amplifier"></span>放大者</b>其內容或言論出現在相關論述傳播過程中的一方：包括自己轉述、擴散的，也包括言論被他人引用、轉傳的。被列為放大者，不代表與攻擊者有合作或受其指使。</div>
         </div>
 
-        <p><strong>信心（高／中／低）</strong>是策展時對這筆記錄的證據強度與爭議程度所做的判斷，主要看來源的性質（例如政府或平台的正式揭露、研究機構報告、新聞報導）與原文的用語是否保留（如「可能」「疑似」）。它不是對行為者的定罪程度。</p>
+        <p><strong>信心（高／中／低）</strong>是策展時對這筆記錄的證據強度與爭議程度所標示的概略等級，通常會考慮來源的性質（例如政府或平台的正式揭露、研究機構報告、新聞報導）與原文的用語是否保留（如「可能」「疑似」）。它不是對行為者的定罪程度。</p>
 
         <p><strong>在地具名</strong>指台灣在地、被報告具名提到的個人或媒體。本站只以「在某報告中被點名」的方式中性收錄，可在記錄簿勾選「隱藏在地具名」篩除。</p>
 
@@ -1112,7 +1122,7 @@ function bootNetWeaver() {
       for (const c of h.claims) {
         // 不分大小寫的比對比 includes 寬（例：ς 與 σ），只採用轉小寫後與查詢詞完全相同的那一處
         re.lastIndex = 0; let m;
-        while ((m = re.exec(c))) { if (m[0].toLowerCase() === t) break; if (!m[0].length) re.lastIndex++; }
+        while ((m = re.exec(c))) { if (m[0].toLowerCase() === t) break; re.lastIndex = m.index + 1; }   // 只前進一個字：下一處可能與被拒絕的這處重疊
         if (!m) continue;
         const i = m.index, n = m[0].length, a = Math.max(0, i - 36), b = Math.min(c.length, i + n + 64);
         return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + n)) + "</mark>"

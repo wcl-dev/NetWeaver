@@ -12,6 +12,8 @@ index.html 是單檔、無 build 的前端，原本沒有任何自動檢查：�
   · 載入器建立的 <script> 必須指向 data/db.js。
   · 每個清單頁都驗自己的標題，不只驗「沒有錯誤頁」。
   · 測試前提（資料裡要有某種樣本）不成立時明確失敗，不靜默跳過。
+  · 同一份 HTML 查到的是同一批假元素（狀態與監聽器會留著），元素內的 querySelector 真的去比對該節的 HTML；
+    只驗「沒出錯」或「呼叫過」會放過被停用、選錯元素、算出常數的功能，所以互動一律驗結果。
 
 它驗的是「不丟例外、該出現的內容有出現、互動結果合理」，不驗版面。
 用法：python3 pipeline/test_frontend_smoke.py（exit 0＝過）
@@ -35,26 +37,41 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
   const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [];
-  const stats = { focus: 0, scroll: 0, transform: 0 };      // 實際發生的動作次數——只驗「沒出錯」會放過被停用的功能
+  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set() };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
+  const selCache = {};
   let lastScript = null;
   function makeEl() {
     return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, firstChild: null,
       classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
       addEventListener(t, fn) { (this._l[t] = this._l[t] || []).push(fn); }, removeEventListener() {},
-      setAttribute(k) { if (k === "transform") stats.transform++; }, getAttribute() { return null; },
+      setAttribute(k, v) { if (k === "transform") { stats.transform++; stats.tvals.add(String(v)); } }, getAttribute() { return null; },
       appendChild(c) { return c; }, removeChild() {},
-      querySelector() { return makeEl(); }, querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
+      // 由 getElementById 取得的元素：在目前頁面的 HTML 裡找「這個 id 起、到下一節為止」有沒有該標籤，沒有就回 null
+      querySelector(sel) {
+        if (!this._id || !/^[a-z][a-z0-9]*$/.test(sel)) return makeEl();
+        const m = els.app ? els.app.innerHTML : "", i = m.indexOf('id="' + this._id + '"');
+        if (i < 0) return null;
+        const j = m.indexOf('<div class="section"', i + 1);
+        const tag = m.slice(i, j < 0 ? m.length : j).match(new RegExp("<" + sel + "(\\s[^>]*)?>"));
+        if (!tag) return null;
+        const e = makeEl(), attrs = tag[1] || "";
+        e.focus = () => { if (/\btabindex=/.test(attrs)) stats.focus++; };   // 標題沒有 tabindex 時，瀏覽器的 focus() 不會有作用
+        return e;
+      },
+      querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
       focus() { stats.focus++; }, scrollIntoView() { stats.scroll++; }, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
       setPointerCapture() {} };
   }
   // 只支援前端實際用到的幾個選擇器：從 HTML 字串數出元素，回傳可掛監聽器的假元素
   function bySelector(markup, sel) {
+    const c = selCache[sel];
+    if (c && c.markup === markup) { queried[sel] = c.list; return c.list; }   // 同一份 HTML → 同一批元素（像真的 DOM）
     const mk = (re, key) => [...markup.matchAll(re)].map(m => { const e = makeEl(); if (key) e.dataset[key] = m[1]; return e; });
     const list = sel === "[data-goto]" ? mk(/data-goto="([^"]+)"/g, "goto")
       : sel === "[data-src-all]" ? mk(/data-src-all="([^"]+)"/g, "srcAll")
-      : sel === "details.src-block" ? mk(/<details class="src-block"/g)
+      : sel === "details.src-block" ? [...markup.matchAll(/<details class="src-block"([^>]*)>/g)].map(m => { const e = makeEl(); e.open = /\bopen\b/.test(m[1]); return e; })
       : sel === "#f-role button" ? mk(/data-role="([^"]+)"/g, "role") : [];
-    queried[sel] = list;
+    selCache[sel] = { markup, list }; queried[sel] = list;
     return list;
   }
   const ctx = {
@@ -65,7 +82,7 @@ function makeCtx(opts = {}) {
       title: "", head: Object.assign(makeEl(), { appendChild(c) { appended.push(c); return c; } }),
       getElementById(id) {
         if (!staticIds.has(id) && !Object.values(els).some(e => e.innerHTML.includes('id="' + id + '"'))) missing.add(id);
-        return els[id] || (els[id] = makeEl());
+        return els[id] || (els[id] = Object.assign(makeEl(), { _id: id }));
       },
       querySelector() { return makeEl(); },
       querySelectorAll(sel) { return bySelector(els.app ? els.app.innerHTML : "", sel); },
@@ -123,10 +140,13 @@ ok(count(app.innerHTML, /href="#\/narrative\//g) === DB.narratives.length, "敘�
 P.go("#/sources");
 ok(!P.isErr() && app.innerHTML.includes("<h1>來源"), "來源清單出錯或缺標題");
 ok(count(els["src-list"].innerHTML, /<details class="src-block"/g) === DB.sources.length, "來源清單列數應等於來源數");
-const t0 = P.stats.transform;
+const t0 = P.stats.transform; P.stats.tvals.clear();
 P.go("#/network"); P.flush(3);                      // 跑幾格動畫：tick 丟例外要抓得到
 ok(!P.isErr() && app.innerHTML.includes("<h1>關聯網絡"), "關聯圖出錯或缺標題");
 ok(P.stats.transform > t0, "關聯圖動畫應更新節點位置（tick 沒有在跑）");
+const tv = [...P.stats.tvals], NUM = "-?\\d+(?:\\.\\d+)?(?:e[-+]?\\d+)?";
+ok(tv.length >= 10 && tv.every(v => new RegExp("^translate\\(" + NUM + "," + NUM + "\\)$").test(v)),
+   "關聯圖節點位置應是各不相同的有限座標，實際 " + tv.length + " 種：" + tv.slice(0, 3).join(" "));
 P.go("#/about");
 ok(!P.isErr() && app.innerHTML.includes("關於 NetWeaver") && app.innerHTML.includes("如何閱讀本站"), "關於頁出錯或缺圖例");
 ok(P.ctx.document.title.startsWith("關於｜"), "關於頁分頁標題不對");
@@ -184,13 +204,15 @@ const gotos = P.queried["[data-goto]"] || [], toggles = P.queried["[data-src-all
 ok(gotos.length >= 3 && gotos.every(b => b._l.click), "宣稱最多的行為者頁應有頁內目錄且都掛了 click");
 const f0 = P.stats.focus, s0 = P.stats.scroll;
 gotos.forEach(b => b._l.click[0]());                // 目標 id 不存在會被記進 missing
-ok(P.stats.scroll - s0 === gotos.length && P.stats.focus - f0 === gotos.length, "頁內目錄每次點擊都應捲動並把焦點移到該節標題");
+ok(P.stats.scroll - s0 === gotos.length && P.stats.focus - f0 === gotos.length,
+   "頁內目錄每次點擊都應捲動，並把焦點移到該節內帶 tabindex 的標題（捲動 " + (P.stats.scroll - s0) + "、聚焦 " + (P.stats.focus - f0) + "／" + gotos.length + "）");
 ok(toggles.length === 2 && toggles.every(b => b._l.click), "來源超過三份時應有展開／收合全部");
-for (const want of ["open", "close"]) {
+const blocks = () => app.querySelectorAll("details.src-block");      // 同一份 HTML → 與頁面程式拿到的是同一批元素
+ok(blocks().length > 3 && blocks().filter(d => d.open).length === 3, "有宣稱的來源應只預設展開前三份（其餘收合）");
+for (const want of ["open", "close", "open"]) {    // 開→關→開：每一步都要真的改變狀態
   const b = toggles.find(x => x.dataset.srcAll === want);
   if (b && b._l.click) b._l.click[0]();
-  const ds = P.queried["details.src-block"] || [];
-  ok(ds.length > 3 && ds.every(d => d.open === (want === "open")), "「" + (want === "open" ? "展開" : "收合") + "全部報告」應改變每個來源塊的狀態");
+  ok(blocks().every(d => d.open === (want === "open")), "「" + (want === "open" ? "展開" : "收合") + "全部報告」應把每個來源塊都設成" + (want === "open" ? "展開" : "收合"));
 }
 ok(count(app.innerHTML, /<details class="src-block" open>/g) === 3, "有宣稱的來源應只預設展開前三份");
 
@@ -214,7 +236,9 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
 const B = makeCtx({ mutate(db) {
   db.entities.push(null);
   db.entities[0].claims = (db.entities[0].claims || []).concat([{ source_id: "constructor", about: "x", text: "y" }, null,
-    { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ς then σ" }]);
+    { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ς then σ" },
+    { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ςσσ tail" }]);
+  db.entities.push({ id: "no-name" });                       // 只有 id 的記錄
   db.entities[0].event_ids = { length: "<em>oops</em>" };   // 不是陣列
   db.entities[1].aliases = "not-an-array";
   db.events = [null, { id: "e1", name_zh: "測試事件", type: "exposure", date: "2026", narratives: ["toString"], participant_ids: ["nope"], source_ids: ["hasOwnProperty"] }];
@@ -225,8 +249,14 @@ ok(!B.isErr() && B.app.innerHTML.includes("行為者記錄簿"), "集合缺漏�
 ok(!B.els.grid.innerHTML.includes("oops"), "不是陣列的 event_ids 不得進到卡片的 HTML");
 B.last("f-q", "input")({ target: { value: "σ" } });
 ok(B.els.grid.innerHTML.includes("then <mark>σ</mark>") && !B.els.grid.innerHTML.includes("<mark>ς</mark>"), "片段應標在轉小寫後與查詢詞完全相同的那一處");
+B.last("f-q", "input")({ target: { value: "σσ" } });
+ok(B.els.grid.innerHTML.includes("ς<mark>σσ</mark> tail"), "被拒絕的那一處之後若有重疊的符合處，仍應標出來");
 B.last("f-q", "input")({ target: { value: "" } });
+ok(/href="#\/entity\/no-name"[\s\S]{0,400}?>no-name</.test(B.els.grid.innerHTML), "沒有名稱的記錄，卡片應以 id 顯示而不是空白");
+B.go("#/entity/no-name"); ok(!B.isErr() && B.app.innerHTML.includes("<h1>no-name</h1>"), "沒有名稱的記錄，檔案頁標題應以 id 顯示");
+B.go("#/gallery");
 B.go("#/entity/" + B.DB.entities[1].id); ok(!B.isErr(), "欄位型別錯誤（aliases 不是陣列）不應讓檔案頁出錯");
+B.go("#/gallery");
 ok(count(B.els.grid.innerHTML, /class="card /g) === B.DB.entities.length && B.DB.entities.every(Boolean), "null 行為者應被濾掉、其餘照常顯示");
 for (const h of ["#/events", "#/event/e1", "#/narratives", "#/sources", "#/network", "#/about", "#/entity/" + B.DB.entities[0].id]) {
   B.go(h); if (h === "#/network") B.flush(2);

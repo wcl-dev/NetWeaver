@@ -11,9 +11,14 @@
   ⑥ entities／events／sources／narratives 內 id 不重複
   ⑦ entity.event_ids 必須恰等於「participant_ids 含該實體的事件」——前端實體頁直接讀 event_ids，
      事件加了參與者卻沒補 event_ids，該實體頁就不列出這個事件（2026-11 世界新聞稿社漏過一次）
+  ⑧ 形狀：四個集合都是「物件的陣列」；每筆的 id 是可放進網址的代號（英數開頭，只含英數與 . _ -）；
+     行為者／事件／敘事有 name_zh、來源有 title；陣列欄位是不含 null 的陣列；claim 有字串的 text 與 source_id；
+     related 的每一項有字串的 target_id。前端為了不讓讀者看到壞頁，會把形狀不對的欄位整理成空陣列、
+     把沒名稱的記錄以 id 顯示——那會讓「資料壞了」看起來像「本來就沒有」，所以要在這裡（CI）擋下。
+     形狀先驗；不過關就不往下做參照檢查（那些檢查假設形狀正確）。
 另含負向自測：對刻意弄壞的合成 db，每一類違規都必須被抓到（避免檢查本身形同虛設）。
 用法：python3 pipeline/test_db_invariants.py"""
-import json, pathlib
+import json, pathlib, re
 
 DB = pathlib.Path(__file__).resolve().parent.parent / "data" / "db.js"
 
@@ -21,6 +26,43 @@ DB = pathlib.Path(__file__).resolve().parent.parent / "data" / "db.js"
 def load_db():
     src = DB.read_text(encoding="utf-8")
     return json.loads(src[src.index("{", src.index("window.NETWEAVER_DB")): src.rindex("}") + 1])
+
+
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+NAME_FIELD = {"entities": "name_zh", "events": "name_zh", "narratives": "name_zh", "sources": "title"}
+ARR_FIELDS = {"entities": ("aliases", "indicators", "related", "event_ids", "source_ids", "claims"),
+              "events": ("participant_ids", "narratives", "source_ids"), "narratives": ("source_ids",)}
+
+
+def shape_violations(db):
+    out = []
+    for kind in ("entities", "events", "sources", "narratives"):
+        recs = db.get(kind)
+        if not isinstance(recs, list):
+            out.append((kind, "不是陣列")); continue
+        if kind == "entities" and not recs:
+            out.append((kind, "沒有任何行為者"))
+        for i, o in enumerate(recs):
+            if not isinstance(o, dict):
+                out.append((kind, f"第 {i} 筆不是物件")); continue
+            oid = o.get("id")
+            if not (isinstance(oid, str) and ID_RE.match(oid)):
+                out.append((kind, f"第 {i} 筆 id 不合格：{oid!r}")); continue
+            nf = NAME_FIELD[kind]
+            if not (isinstance(o.get(nf), str) and o[nf].strip()):
+                out.append((kind, f"{oid} 缺 {nf}"))
+            for f in ARR_FIELDS.get(kind, ()):
+                if f in o and not (isinstance(o[f], list) and all(x is not None for x in o[f])):
+                    out.append((kind, f"{oid}.{f} 不是乾淨的陣列"))
+            if kind == "entities":
+                for j, c in enumerate(o["claims"] if isinstance(o.get("claims"), list) else []):
+                    if c is not None and not (isinstance(c, dict) and isinstance(c.get("text"), str)
+                                              and isinstance(c.get("source_id"), str)):
+                        out.append((kind, f"{oid}.claims[{j}] 形狀不對"))
+                for j, r in enumerate(o["related"] if isinstance(o.get("related"), list) else []):
+                    if r is not None and not (isinstance(r, dict) and isinstance(r.get("target_id"), str)):
+                        out.append((kind, f"{oid}.related[{j}] 形狀不對"))
+    return out
 
 
 def violations(db):
@@ -77,8 +119,13 @@ def violations(db):
     return v
 
 
+# ⓪ 真實資料的形狀（先驗；下面的參照檢查假設形狀正確）
+_db = load_db()
+shape = shape_violations(_db)
+assert not shape, f"db.js 形狀違規 {len(shape)} 項：{shape[:8]}"
+
 # ① 真實資料：全部不變量成立（失敗時列出違規項，方便定位）
-real = violations(load_db())
+real = violations(_db)
 for name, items in real.items():
     assert not items, f"db.js 不變量違規 [{name}] {len(items)} 項：{items[:5]}"
 
@@ -108,5 +155,29 @@ assert b["duplicate_id"] == [("sources", "s1")], b
 assert ("e2", "v1") in b["event_ids_mismatch"] and ("e1", "ghost-event") in b["event_ids_mismatch"], b
 assert ("e1", "v1") not in b["event_ids_mismatch"], "e1 的 event_ids 含 v1 且 v1 參與者含 e1，不該誤報"
 
-print("db.js 不變量：通過（claim 來源已登錄且在實體清單內／各 source_ids 皆登錄／claim 非空／"
-      "參照不懸空／id 不重複／event_ids 與事件參與者一致；含負向自測）")
+# ③ 形狀的負向自測：每一類壞形狀都必須被抓到；形狀正確的合成 db 不得誤報
+assert shape_violations({"entities": [{"id": "ok-1", "name_zh": "名"}], "events": [], "sources": [], "narratives": []}) == [], \
+    "形狀正確（選填的陣列欄位可省略）不該誤報"
+bad_shape = {
+    "entities": [None,                                                   # 不是物件
+                 {"id": "a/b", "name_zh": "X"},                           # id 放進網址會斷掉
+                 {"id": "no-name"},                                       # 沒有名稱
+                 {"id": "e1", "name_zh": "名", "claims": "oops", "aliases": [None]},
+                 {"id": "e2", "name_zh": "名", "claims": [{"text": "t"}], "related": [{"note": ""}]}],
+    "events": {"id": "x"},                                                # 集合不是陣列
+    "sources": [{"id": "s 1", "title": "t"}, {"id": "s2"}],                # id 含空白／缺 title
+    "narratives": [{"id": "n1", "name_zh": " ", "source_ids": "s"}],       # 名稱只有空白／欄位不是陣列
+}
+s = set(shape_violations(bad_shape))
+for want in [("entities", "第 0 筆不是物件"), ("entities", "第 1 筆 id 不合格：'a/b'"), ("entities", "no-name 缺 name_zh"),
+             ("entities", "e1.claims 不是乾淨的陣列"), ("entities", "e1.aliases 不是乾淨的陣列"),
+             ("entities", "e2.claims[0] 形狀不對"), ("entities", "e2.related[0] 形狀不對"),
+             ("events", "不是陣列"), ("sources", "第 0 筆 id 不合格：'s 1'"), ("sources", "s2 缺 title"),
+             ("narratives", "n1 缺 name_zh"), ("narratives", "n1.source_ids 不是乾淨的陣列")]:
+    assert want in s, (want, sorted(s))
+assert ("entities", "沒有任何行為者") in shape_violations({"entities": [], "events": [], "sources": [], "narratives": []})
+for bad_id in ("", "-x", "constructor/1", "a?b", "a#b", "中文", 7, None):
+    assert shape_violations({"entities": [{"id": bad_id, "name_zh": "名"}], "events": [], "sources": [], "narratives": []}), bad_id
+
+print("db.js 不變量：通過（形狀：集合／id／名稱／陣列欄位／claim；claim 來源已登錄且在實體清單內／"
+      "各 source_ids 皆登錄／claim 非空／參照不懸空／id 不重複／event_ids 與事件參與者一致；含負向自測）")

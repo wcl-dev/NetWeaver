@@ -154,6 +154,11 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 - **卡片、事件列、參與者 chip 都是 `<a href>`**（不是掛 click 的 div）：鍵盤可達、可開新分頁、可複製連結。新增可點項目時照做，不要再用 `data-href`。
 - **三態**：`#app` 內建「載入資料中…」；db.js 載不到 → `showFatal()`（給讀者的訊息＋重新載入鈕）；任何一頁渲染丟例外 → `route()` 的 try/catch 呼叫 `renderError()` **清空舊內容**（否則網址已換、畫面停在上一個行為者）。`nameHits()`／`claimKind()` 對缺欄位取空字串。
 - **事件頁的參與者只依本站角色分類分組**（攻擊者／協力者／放大者＋「本站分類」小標與說明），不推論誰是該事件的主導者；檔案頁對攻擊者用「被記錄涉入的事件與行動」。
+- **路由**：`#/gallery`、`#/entity/<id>`、`#/events`、`#/event/<id>`、`#/narratives`、`#/narrative/<id>`、`#/sources`、`#/network`、`#/about`；`route()` 同時設定各頁的 `document.title`。
+- **搜尋**：`entityHay()` 把名稱／摘要／指標（base）與逐字宣稱（claims）分開存——只在宣稱命中時 `claimSnippet()` 回傳加 `<mark>` 的片段（已 escape）顯示在卡片上；`eventHay()` 涵蓋事件名稱、說明、參與者、敘事、來源。記錄簿搜尋時若事件也有結果，會指路到事件清單並帶入同一查詢。三個清單頁（事件／來源／記錄簿）的篩選狀態各自保存在 `evState`／`srcState`／`gState`。
+- **檔案頁**：頁內目錄（`.toc`，按鈕以 `scrollIntoView` 跳轉並把焦點移到該節標題——用 hash 會和路由衝突）；有宣稱的來源塊只展開前三份（`renderSrcBlock(b, open)`），附全部展開／收合。
+- **敘事與來源頁**：`NARR_EVENTS`（敘事→事件）與 `SRC_USE`（來源→行為者／事件／敘事／宣稱數）在開機時建好。敘事頁只列「標記了它的事件」，**不**由事件參與者推論「誰在傳播這個敘事」。
+- **冒煙測試**：`pipeline/test_frontend_smoke.py` 在 node 的假 DOM 裡用真實 db.js 走訪每一頁（每個行為者／事件／敘事＋各清單＋錯誤頁），任何一頁丟例外即失敗；新增頁面或路由時要把它加進走訪清單。
 - **版本資訊不手寫**：數量由前端從陣列算，更新日讀 `meta.updated`（`dbmeta.stamp()` 於寫入時戳記）。
 - 引文共現、force graph 都在這檔算。**共同被提及 ≠ 有關係**：圖說與檔案頁都明講。
 

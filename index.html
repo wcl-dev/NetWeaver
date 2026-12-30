@@ -281,6 +281,36 @@
     padding: 0 18px; min-height: 44px; font-size: 14px; font-weight: 600; font-family: var(--sans); cursor: pointer; }
   .empty .dev-note { margin-top: 12px; font-size: 12.5px; color: var(--label); }
   .stat-strip .s.upd b { font-size: 14px; }
+  /* ---- 第二階段：頁內目錄、搜尋命中、圖例、敘事／來源頁 ---- */
+  .section { scroll-margin-top: 76px; }
+  .section h2:focus { outline: none; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 22px; }
+  .toc button { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 20px;
+    padding: 0 14px; min-height: 36px; font-size: 13px; font-family: var(--sans); cursor: pointer; }
+  .toc button:hover { border-color: var(--accent-dim); }
+  .toc button .n { color: var(--label); font-family: var(--mono); font-size: 12px; margin-left: 6px; }
+  .sec-tools { display: flex; gap: 16px; align-items: center; margin: 0 0 8px; }
+  .text-btn { background: none; border: none; color: var(--accent); font-size: 13px; font-family: var(--sans);
+    cursor: pointer; padding: 0; min-height: 36px; }
+  .text-btn:hover { text-decoration: underline; }
+  .role-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--label); }
+  .card .hit { font-size: 12.5px; color: var(--label); border-top: 1px dashed var(--border-soft); margin: 0 0 10px; padding-top: 8px; }
+  .card .hit mark { background: var(--accent-soft); color: var(--text); border-radius: 3px; padding: 0 2px; }
+  .also { font-size: 13.5px; color: var(--label); margin: -6px 0 14px; min-height: 0; }
+  .also:empty { display: none; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+  .legend .lg-item { background: var(--panel); border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px 14px;
+    font-size: 13.5px; color: #cfd6e3; }
+  .legend .lg-item b { display: flex; align-items: center; gap: 7px; color: var(--text); margin-bottom: 4px; font-size: 14px; }
+  .prose h2 { font-size: 18px; margin: 32px 0 8px; }
+  .prose ul { color: #cfd6e3; font-size: 14.5px; padding-left: 22px; margin: 6px 0 14px; }
+  .prose li { margin-bottom: 4px; }
+  .narr-kids { margin: 0 0 8px 20px; padding-left: 12px; border-left: 1px solid var(--border-soft); }
+  a.narr-chip { text-decoration: none; }
+  a.narr-chip:hover { border-color: var(--accent-dim); text-decoration: none; }
+  a.pill:hover { color: var(--text); text-decoration: none; border-color: var(--accent-dim); }
+  .src-row-meta { font-family: var(--mono); font-size: 12px; color: var(--label); }
+  @media (max-width: 620px) { .section { scroll-margin-top: 150px; } }
   /* 區塊標題原本小於內文，層級反了 */
   .section h2 { font-size: 17px; letter-spacing: .04em; color: var(--text); }
 
@@ -334,6 +364,8 @@
     <nav class="tabs" id="tabs">
       <a href="#/gallery" data-tab="gallery">記錄簿</a>
       <a href="#/events" data-tab="events">事件</a>
+      <a href="#/narratives" data-tab="narratives">敘事</a>
+      <a href="#/sources" data-tab="sources">來源</a>
       <a href="#/about" data-tab="about">關於</a>
     </nav>
   </div>
@@ -355,6 +387,7 @@ function bootNetWeaver() {
   const DB = window.NETWEAVER_DB;
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
+  const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";
   const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (Array.isArray(e && e.claims) ? e.claims.length : 0), 0);
 
   // ---- lookups ----
@@ -488,14 +521,14 @@ function bootNetWeaver() {
   function safeUrl(u) { const t = String(u || "").trim(); return /^https?:\/\//i.test(t) ? t : ""; }
 
   // 一份來源一塊：標題列＋可展開的宣稱。超過 3 條時預設只露 3 條。
-  function renderSrcBlock(b) {
+  function renderSrcBlock(b, open) {
     const s = b.s, n = b.cs.length;
     const rows = b.cs.map(c => ({ c, k: claimKind(c.text, c.about) }))
                      .sort((x, y) => KIND_ORDER.indexOf(x.k) - KIND_ORDER.indexOf(y.k));
     const card = r => `<div class="claim k-${r.k}"><span class="claim-kind" title="${esc(CLAIM_KIND[r.k].hint)}">${esc(CLAIM_KIND[r.k].label)}</span>${esc(cjkJoin(r.c.text))}</div>`;
     const u = safeUrl(s.url);
     const link = u ? `<div class="src-link"><a href="${esc(u)}" target="_blank" rel="noopener">看原始報告 \u2197</a></div>` : "";
-    return `<details class="src-block"${n?" open":""}>
+    return `<details class="src-block"${(n && open !== false)?" open":""}>
       <summary class="src-sum">
         <span class="src-org">\u3014${esc(shortOrg(s.org))}\u3015</span>
         <span class="src-ttl">${esc(s.title)}</span>
@@ -510,13 +543,14 @@ function bootNetWeaver() {
   }
 
 
-  function entityCard(e) {
+  function entityCard(e, hit) {
     const evN = (e.event_ids || []).length;
     return `<a class="card role-${esc(e.role)}" href="#/entity/${esc(e.id)}">
-      <div class="c-top">${catPill(e.category)} <span class="role-dot ${esc(e.role)}" title="${esc(ROLE[e.role]||"")}"></span>${e.sensitivity==='domestic-named'?'<span class="pill sens" title="在地具名行為者：依公開研究中性收錄，可篩除">在地具名</span>':''}</div>
+      <div class="c-top">${catPill(e.category)} <span class="role-tag"><span class="role-dot ${esc(e.role)}"></span>${esc(ROLE[e.role]||e.role||"")}</span>${e.sensitivity==='domestic-named'?'<span class="pill sens" title="在地具名行為者：依公開研究中性收錄，可篩除">在地具名</span>':''}</div>
       <div class="name-zh">${esc(e.name_zh)}</div>
       <div class="name-en">${esc(e.name_en || "")}</div>
       <div class="summary">${esc(e.summary_zh || "")}</div>
+      ${hit ? `<div class="hit">宣稱中提到：${hit}</div>` : ""}
       <div class="c-bottom">
         <span class="m" title="現身事件數">⊙ ${evN} 事件</span>
         <span class="m">${esc(ORIGIN[e.origin] || e.origin)}</span>
@@ -534,7 +568,7 @@ function bootNetWeaver() {
     app.innerHTML = `
       <div class="page-head">
         <h1>行為者記錄簿（Actor Registry）</h1>
-        <p class="lead">台灣面對的境外資訊操弄 (FIMI) 中，被公開研究記錄的攻擊者與協力者。點任一卡片查看檔案與其現身的事件。</p>
+        <p class="lead">台灣面對的境外資訊操弄 (FIMI) 中，被公開研究記錄的行為者。點任一卡片查看檔案與其現身的事件。<a href="#/about">如何閱讀角色、信心與各種標記 →</a></p>
         <div class="stat-strip">
           <div class="s"><b>${DB.entities.length}</b><span>行為者</span></div>
           <div class="s"><b>${DB.events.length}</b><span>事件</span></div>
@@ -544,22 +578,23 @@ function bootNetWeaver() {
         </div>
       </div>
       <div class="filters">
-        <input type="search" id="f-q" placeholder="全文搜尋（空白=AND、OR、-排除）…" value="${esc(gState.q)}" />
+        <input type="search" id="f-q" aria-label="搜尋行為者" placeholder="搜尋名稱、摘要、宣稱原文（空白=AND、OR、-排除）" value="${esc(gState.q)}" />
         <div class="role-chips" id="f-role">
           ${["all","attacker","collaborator","amplifier"].map(r =>
-            `<button data-role="${r}" class="${gState.role===r?"on":""}">${r==="all"?"全部":ROLE[r]}</button>`).join("")}
+            `<button type="button" data-role="${r}" aria-pressed="${gState.role===r}" class="${gState.role===r?"on":""}">${r==="all"?"全部":ROLE[r]}</button>`).join("")}
         </div>
-        <select id="f-cat">
+        <select id="f-cat" aria-label="類別">
           <option value="all">所有類別</option>
           ${cats.map(c => `<option value="${esc(c)}" ${gState.cat===c?"selected":""}>${esc(CAT[c]||c)}</option>`).join("")}
         </select>
-        <select id="f-origin">
+        <select id="f-origin" aria-label="來源地">
           <option value="all">所有來源地</option>
           ${["PRC","TW","HK","other"].map(o => `<option value="${o}" ${gState.origin===o?"selected":""}>${ORIGIN[o]}</option>`).join("")}
         </select>
         <label class="toggle"><input type="checkbox" id="f-sens" ${gState.hideSensitive?"checked":""} /> 隱藏在地具名</label>
         <span class="count" id="f-count"></span>
       </div>
+      <div class="also" id="f-also"></div>
       <div class="grid" id="grid"></div>`;
 
     const draw = () => { try {
@@ -569,17 +604,19 @@ function bootNetWeaver() {
         if (gState.cat !== "all" && e.category !== gState.cat) return false;
         if (gState.origin !== "all" && e.origin !== gState.origin) return false;
         if (gState.hideSensitive && e.sensitivity === "domestic-named") return false;
-        if (gState.q.trim()) {
-          const hay = [e.name_zh, e.name_en, ...(e.aliases||[]), e.summary_zh, e.description_zh,
-            ...(e.indicators||[]), CAT[e.category], ROLE[e.role], ORIGIN[e.origin]].join(" ").toLowerCase();
-          if (!matchBoolean(hay, gState.q)) return false;
-        }
+        if (q && !matchBoolean(entityHay(e).all, gState.q)) return false;   // 名稱／摘要／指標＋逐字宣稱
         return true;
       });
       document.getElementById("grid").innerHTML = list.length
-        ? list.map(entityCard).join("")
+        ? list.map(e => entityCard(e, q ? claimSnippet(e, gState.q) : "")).join("")
         : `<div class="empty">沒有符合條件的行為者。</div>`;
       document.getElementById("f-count").textContent = `${list.length} / ${DB.entities.length}`;
+      // 同一個搜尋在事件裡也有結果時指路過去——事件的名稱與說明不在行為者卡片上
+      const nEv = q ? DB.events.filter(ev => matchBoolean(eventHay(ev), gState.q)).length : 0;
+      document.getElementById("f-also").innerHTML = nEv
+        ? `另有 <b>${nEv}</b> 個事件符合這個搜尋 · <a href="#/events" id="also-ev">到事件清單查看 →</a>` : "";
+      const alsoLink = nEv ? document.getElementById("also-ev") : null;
+      if (alsoLink) alsoLink.addEventListener("click", () => { evState.q = gState.q; evState.type = "all"; evState.year = "all"; });
     } catch (err) { renderError(err); } };
 
     document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; draw(); });
@@ -587,7 +624,12 @@ function bootNetWeaver() {
     document.getElementById("f-origin").addEventListener("change", e => { gState.origin = e.target.value; draw(); });
     document.getElementById("f-sens").addEventListener("change", e => { gState.hideSensitive = e.target.checked; draw(); });
     document.querySelectorAll("#f-role button").forEach(b =>
-      b.addEventListener("click", () => { gState.role = b.dataset.role; renderGallery(); }));
+      b.addEventListener("click", () => {                    // 只更新按鈕狀態與清單，不整頁重繪（否則鍵盤焦點會掉）
+        gState.role = b.dataset.role;
+        document.querySelectorAll("#f-role button").forEach(x => {
+          x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+        draw();
+      }));
     draw();
   }
 
@@ -640,6 +682,19 @@ function bootNetWeaver() {
       .filter(([oid]) => !rels.some(r => r.e.id === oid))   // 已有明確關係就不重複列
       .sort((a, b) => b[1].length - a[1].length);
 
+    // 頁內目錄：Spamouflage 的檔案長達十個螢幕，事件與關聯原本要捲過所有宣稱才看得到。
+    const nSrcWithClaims = srcBlocks.filter(b => b.cs.length).length;
+    const tocItems = [
+      ["sec-summary", "概述", ""],
+      ["sec-sources", "來源與宣稱", srcBlocks.length],
+      (e.indicators && e.indicators.length) ? ["sec-indicators", "證據指標", e.indicators.length] : null,
+      ["sec-events", "事件", events.length],
+      qcoRows.length ? ["sec-co", "引文共現", qcoRows.length] : null,
+      rels.length ? ["sec-rel", "關聯實體", rels.length] : null,
+    ].filter(Boolean);
+    const toc = `<nav class="toc" aria-label="本頁目錄">${tocItems.map(([sid, label, n]) =>
+      `<button type="button" data-goto="${sid}">${label}${n === "" ? "" : `<span class="n">${n}</span>`}</button>`).join("")}</nav>`;
+
     app.innerHTML = `
       <a class="back" href="#/gallery">← 返回記錄簿</a>
       <div class="dossier-head role-${esc(e.role)}">
@@ -656,15 +711,17 @@ function bootNetWeaver() {
         </div>
       </div>
 
-      <div class="section">
-        <h2>${(e.claims&&e.claims.length)?'彙整概述（NetWeaver Summary）':'檔案說明（Profile）'}</h2>
+      ${toc}
+      <div class="section" id="sec-summary">
+        <h2 tabindex="-1">${(e.claims&&e.claims.length)?'彙整概述（NetWeaver Summary）':'檔案說明（Profile）'}</h2>
         <p class="body">${esc(e.description_zh||e.summary_zh||"—")}</p>
         ${(e.claims&&e.claims.length)?'':srcChips(e.source_ids)}
       </div>
-      <div class="section">
-        <h2>來源與宣稱（Sources &amp; Claims）(${srcBlocks.length})</h2>
-        <p class="hint" style="margin:-4px 0 12px">每份報告一塊；展開可看該報告說了什麼。宣稱由機器擷取並標記敘述角色，其餘為人工策展。</p>
-        ${srcBlocks.filter(b=>b.cs.length).map(renderSrcBlock).join("")}
+      <div class="section" id="sec-sources">
+        <h2 tabindex="-1">來源與宣稱（Sources &amp; Claims）(${srcBlocks.length})</h2>
+        ${nSrcWithClaims ? `<p class="none-note" style="margin:-4px 0 8px">每份報告一塊${nSrcWithClaims > 3 ? "，預設展開宣稱最多的前三份" : ""}；點標題列可展開或收合。宣稱是從報告原文逐字擷取的句子；句子前的小標（描述其行為、列為網絡成員…）由程式依句型自動標記，僅供閱讀參考。</p>` : ""}
+        ${nSrcWithClaims > 3 ? `<div class="sec-tools"><button type="button" class="text-btn" data-src-all="open">全部展開</button><button type="button" class="text-btn" data-src-all="close">全部收合</button></div>` : ""}
+        ${srcBlocks.filter(b=>b.cs.length).map((b, i) => renderSrcBlock(b, i < 3)).join("")}
         ${(()=>{const emp=srcBlocks.filter(b=>!b.cs.length);return emp.length?`
           <details class="src-empty"><summary>其他已收錄來源（${emp.length}）· 曾提及此行為者，尚未附上對應原文</summary>
             <ul class="src-list" style="padding:4px 14px 12px">${emp.map(b=>`<li>
@@ -673,13 +730,13 @@ function bootNetWeaver() {
         ${!srcBlocks.length?`<div class="empty">未標註來源。</div>`:""}
       </div>
 
-      ${(e.indicators&&e.indicators.length)?`<div class="section">
-        <h2>證據指標（Indicators）</h2>
+      ${(e.indicators&&e.indicators.length)?`<div class="section" id="sec-indicators">
+        <h2 tabindex="-1">證據指標（Indicators）</h2>
         <ul class="ind-list">${e.indicators.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       </div>`:""}
 
-      <div class="section">
-        <h2>${isOperator ? '被記錄涉入的事件與行動（Events）' : '被點名參與的事件（Appearances）'} (${events.length})</h2>
+      <div class="section" id="sec-events">
+        <h2 tabindex="-1">${isOperator ? '被記錄涉入的事件與行動（Events）' : '被點名參與的事件（Appearances）'} (${events.length})</h2>
         ${events.length?events.map(ev=>`<a class="link-row" href="#/event/${esc(ev.id)}">
           <div class="lr-main"><div class="lr-title">${esc(ev.name_zh)}</div>
             <div class="lr-sub">${esc(EVTYPE[ev.type]||ev.type)}${ev.summary_zh?" · "+esc(ev.summary_zh):""}</div></div>
@@ -695,8 +752,8 @@ function bootNetWeaver() {
         </div>`:``}
       </div>
 
-      ${qcoRows.length?`<div class="section">
-        <h2>引文共現（Co-mentioned in Quotes）(${qcoRows.length})</h2>
+      ${qcoRows.length?`<div class="section" id="sec-co">
+        <h2 tabindex="-1">引文共現（Co-mentioned in Quotes）(${qcoRows.length})</h2>
         <p class="hint" style="margin:-4px 0 10px">同一句被引用的原文裡同時點名的行為者。機器從宣稱推得，每條都指得回原句。
         這是<strong>共同被提及</strong>，不是雙方有合作或協調關係——後者須由人工登錄為明確關係。</p>
         ${qcoRows.map(([oid,hits])=>`<details class="qco">
@@ -708,36 +765,23 @@ function bootNetWeaver() {
           </div></details>`).join("")}
       </div>`:""}
 
-      ${rels.length?`<div class="section">
-        <h2>關聯實體（Related Entities）(${rels.length})</h2>
+      ${rels.length?`<div class="section" id="sec-rel">
+        <h2 tabindex="-1">關聯實體（Related Entities）(${rels.length})</h2>
         ${rels.map(r=>`<a class="link-row" href="#/entity/${esc(r.e.id)}">
           <div class="lr-main"><div class="lr-title">${esc(r.e.name_zh)}</div>
             <div class="lr-sub">${esc(r.note||"")}</div></div>
           <div class="rel-label">${r.incoming?"← ":""}${esc(REL[r.relation]||r.relation)}${r.incoming?"":" →"}</div>
         </a>`).join("")}
       </div>`:""}`;
-  }
-
-  // ===================== EVENTS LIST =====================
-  function renderEvents() {
-    setTab("events");
-    const list = [...DB.events].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    app.innerHTML = `
-      <div class="page-head">
-        <h1>事件與行動（Events &amp; Operations）</h1>
-        <p class="lead">被記錄的資訊操弄事件、敘事戰役與平台下架行動。點任一事件查看參與的行為者。</p>
-      </div>
-      <div id="ev-list">${list.map(ev=>{
-        const parts = (ev.participant_ids||[]).map(i=>E[i]).filter(Boolean);
-        return `<a class="link-row" href="#/event/${esc(ev.id)}">
-          <div class="lr-main">
-            <div class="lr-title">${esc(ev.name_zh)} <span class="pill" style="margin-left:6px">${esc(EVTYPE[ev.type]||ev.type)}</span></div>
-            <div class="lr-sub">${esc(ev.summary_zh||"")}</div>
-            <div class="lr-sub" style="margin-top:6px">參與者：${parts.length?parts.map(p=>esc(p.name_zh)).join("、"):"來源未指認，或未列入名冊"}</div>
-          </div>
-          <div class="lr-date">${esc(ev.date||"")}</div>
-        </a>`;
-      }).join("")}</div>`;
+    app.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => {
+      const sec = document.getElementById(b.dataset.goto); if (!sec) return;
+      sec.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+      const h = sec.querySelector("h2"); if (h) h.focus({ preventScroll: true });   // 鍵盤使用者的焦點跟著到該節
+    }));
+    app.querySelectorAll("[data-src-all]").forEach(b => b.addEventListener("click", () => {
+      const open = b.dataset.srcAll === "open";
+      app.querySelectorAll("details.src-block").forEach(d => { d.open = open; });
+    }));
   }
 
   // ===================== EVENT DETAIL =====================
@@ -764,7 +808,9 @@ function bootNetWeaver() {
       <div class="section"><h2>事件說明（Summary）</h2><p class="body">${esc(ev.summary_zh||"—")}</p>${srcChips(ev.source_ids)}</div>
 
       ${narrs.length?`<div class="section"><h2>涉及敘事（Narratives）</h2>
-        <div class="chips">${narrs.map(n=>`<span class="narr-chip" title="${esc(n.summary_zh||"")}">${esc(n.name_zh)}</span>`).join("")}</div></div>`:""}
+        <div class="chips">${narrs.map(n => n.id
+          ? `<a class="narr-chip" href="#/narrative/${esc(n.id)}" title="${esc(n.summary_zh||"")}">${esc(n.name_zh)}</a>`
+          : `<span class="narr-chip">${esc(n.name_zh)}</span>`).join("")}</div></div>`:""}
 
       <div class="section">
         <h2>參與行為者（Actors）(${parts.length})</h2>
@@ -975,18 +1021,269 @@ function bootNetWeaver() {
     app.innerHTML = `
       <div class="page-head"><h1>關於 NetWeaver（About）</h1></div>
       <div class="prose">
-        <p>NetWeaver 是一個<strong>概念驗證</strong>，把台灣面對的境外資訊操弄與干預（FIMI, Foreign Information Manipulation and Interference）中、<strong>已被公開研究記錄</strong>的攻擊者與協力者，整理成一本可瀏覽的「記錄簿」：每個行為者一張檔案，並標出他現身於哪些事件。靈感來自歐盟 EEAS 的 FIMI 威脅框架與 EUvsDisinfo 資料庫。</p>
+        <p>NetWeaver 是一個<strong>概念驗證</strong>，把台灣面對的境外資訊操弄與干預（FIMI, Foreign Information Manipulation and Interference）中、<strong>已被公開研究記錄</strong>的行為者，整理成一本可瀏覽的「記錄簿」：每個行為者一張檔案，並標出它出現在哪些事件。靈感來自歐盟 EEAS 的 FIMI 威脅框架與 EUvsDisinfo 資料庫。</p>
 
         <div class="callout">
-          <strong>定位與免責：</strong>本站記錄的是「在公開 FIMI 研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。關係屬描述性（如「共同現身於同一事件」「供應技術」），<strong>未做正式歸因主張</strong>。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
+          <strong>定位與免責：</strong>本站記錄的是「在公開 FIMI 研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。行為者之間的關係多屬描述性（如「供應技術」「隸屬於」）；標為「歸因於（人工核可）」的關係，只在來源明確指認、並經人工逐筆核可後才登錄${N_ATTR ? `（目前 ${N_ATTR} 筆）` : ""}。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
         </div>
 
-        <p><strong>資料來源</strong>主要取自三類公開研究：政府公開報告（如國家安全局 NSB）、公民社會研究機構（如 IORG 台灣資訊環境研究中心、Doublethink Lab 台灣民主實驗室），以及國際平台與研究單位的揭露（如 Meta、Google/Mandiant、Graphika）。</p>
+        <h2>如何閱讀本站</h2>
+        <p>本站有五種資料，彼此相連：</p>
+        <ul>
+          <li><strong>行為者</strong>：被公開研究點名的機關、公司、媒體、帳號網絡或個人，每個一張檔案。</li>
+          <li><strong>事件</strong>：一次被記錄的行動、揭露或平台下架。</li>
+          <li><strong>宣稱</strong>：從報告原文<strong>逐字</strong>擷取、關於某個行為者的句子，可連回原始報告核對。</li>
+          <li><strong>來源</strong>：本站引用的公開報告與報導，見<a href="#/sources">來源</a>頁。</li>
+          <li><strong>敘事</strong>：研究者歸納出的論述類型，例如「疑美論」，見<a href="#/narratives">敘事</a>頁。</li>
+        </ul>
 
-        <p><strong>資料模型</strong>刻意設計成可對映國際標準（STIX 2.1 / DISARM / EEAS DAD-CDM 擴充），目前停在輕量的「實體—事件—關係」層級，尚未納入 DISARM 戰技標記與曝光層級分級——那是最自然的下一步。結構說明見專案內 <code>docs/SCHEMA.md</code>。</p>
+        <p><strong>角色</strong>是本站依公開研究所做的分類，以顏色和文字標示。同一類別的行為者可能有不同角色。</p>
+        <div class="legend">
+          <div class="lg-item"><b><span class="role-dot attacker"></span>攻擊者</b>公開研究指為發動或執行資訊操弄的一方。</div>
+          <div class="lg-item"><b><span class="role-dot collaborator"></span>協力者</b>被指為提供技術、服務或發布通路的一方。</div>
+          <div class="lg-item"><b><span class="role-dot amplifier"></span>放大者</b>其內容或言論被記錄為轉述、引用或擴散相關論述的一方。被列為放大者，不代表與攻擊者有合作或受其指使。</div>
+        </div>
+
+        <p><strong>信心（高／中／低）</strong>表示公開來源對這筆記錄的證據強度與說法的一致程度。來源用語保留（如「可能」「疑似」）或只有單一來源時，會標得較低。它不是對行為者的定罪程度。</p>
+
+        <p><strong>在地具名</strong>指台灣在地、被報告具名提到的個人或媒體。本站只以「在某報告中被點名」的方式中性收錄，可在記錄簿勾選「隱藏在地具名」篩除。</p>
+
+        <p><strong>宣稱前的小標</strong>由程式依句型自動標記，幫助分辨這句話在說什麼，僅供閱讀參考：</p>
+        <ul>${KIND_ORDER.map(k => `<li><strong>${esc(CLAIM_KIND[k].label)}</strong>：${esc(CLAIM_KIND[k].hint)}。</li>`).join("")}</ul>
+
+        <p><strong>引文共現</strong>列出同一句原文裡同時被提到的行為者，只代表一起被提到，不代表彼此有合作或協調。事件頁的<strong>「本站分類」</strong>分組同理：它依各行為者的角色分類排列，不代表它們在該事件中的分工。</p>
+
+        <h2>資料從哪裡來</h2>
+        <p>主要取自三類公開研究：政府公開報告（如國家安全局 NSB）、公民社會研究機構（如 IORG 台灣資訊環境研究中心、Doublethink Lab 台灣民主實驗室），以及國際平台與研究單位的揭露（如 Meta、Google/Mandiant、Graphika）。完整清單見<a href="#/sources">來源</a>頁。</p>
+        <p>資料模型可對映國際標準（STIX 2.1／DISARM／EEAS DAD-CDM 擴充），整本記錄簿可匯出為 STIX 2.1；目前尚未納入 DISARM 戰技標記與曝光層級分級。</p>
+
+        <h2>取用與回報</h2>
+        <ul>
+          <li><a href="https://github.com/wcl-dev/NetWeaver" target="_blank" rel="noopener">原始碼與文件（GitHub）\u2197</a></li>
+          <li><a href="pipeline/out/netweaver-db.stix.json" target="_blank" rel="noopener">下載整本資料（STIX 2.1 JSON）\u2197</a></li>
+          <li><a href="https://github.com/wcl-dev/NetWeaver/issues/new" target="_blank" rel="noopener">回報錯誤或提出更正 \u2197</a></li>
+        </ul>
 
         <p style="color:var(--label);font-size:13px;margin-top:30px">資料版本：${esc(META.version||"—")} · 最後更新：${esc(META.updated||"—")} · ${DB.entities.length} 行為者／${DB.events.length} 事件／${DB.sources.length} 來源／${N_CLAIMS} 條宣稱</p>
       </div>`;
+  }
+
+  // ===================== 搜尋輔助（行為者／事件／來源共用） =====================
+  const REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const asArr = v => Array.isArray(v) ? v : [];
+  const N_ATTR = DB.entities.reduce((n, e) => n + asArr(e.related).filter(r => r && r.relation === "attributed-to").length, 0);
+  // 行為者的可搜尋文字：base＝名稱／摘要／指標等；claims＝逐字宣稱。分開存，才知道命中是不是只發生在宣稱裡。
+  const _HAY = new Map();
+  function entityHay(e) {
+    let h = _HAY.get(e.id);
+    if (!h) {
+      const base = [e.name_zh, e.name_en, ...asArr(e.aliases), e.summary_zh, e.description_zh,
+        ...asArr(e.indicators), CAT[e.category], ROLE[e.role], ORIGIN[e.origin]].join(" ").toLowerCase();
+      const claims = asArr(e.claims).map(c => String((c && c.text) || ""));
+      h = { base, claims, all: base + " " + claims.join(" ").toLowerCase() };
+      _HAY.set(e.id, h);
+    }
+    return h;
+  }
+  // 查詢裡的正向詞（去掉 OR 與排除詞）
+  function queryTerms(q) {
+    return String(q || "").toLowerCase().replace(/\bnot\s+/g, "-").split(/\s+/)
+      .filter(t => t && t !== "or" && !t.startsWith("-"));
+  }
+  // 命中只發生在宣稱裡時，回傳一段含命中詞的原文（已 escape，命中詞加 <mark>）；否則回空字串。
+  function claimSnippet(e, q) {
+    const h = entityHay(e), terms = queryTerms(q).filter(t => !h.base.includes(t));
+    for (const t of terms) for (const c of h.claims) {
+      const i = c.toLowerCase().indexOf(t);
+      if (i < 0) continue;
+      const a = Math.max(0, i - 36), b = Math.min(c.length, i + t.length + 64);
+      return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + t.length)) + "</mark>"
+        + esc(cjkJoin(c.slice(i + t.length, b))) + (b < c.length ? "\u2026" : "");
+    }
+    return "";
+  }
+  const _EVHAY = new Map();
+  function eventHay(ev) {
+    let h = _EVHAY.get(ev.id);
+    if (h == null) {
+      h = [ev.name_zh, ev.name_en, ev.summary_zh, EVTYPE[ev.type], ev.date, ev.period,
+        ...asArr(ev.participant_ids).map(i => E[i] ? E[i].name_zh + " " + (E[i].name_en || "") : ""),
+        ...asArr(ev.narratives).map(i => NARR[i] ? NARR[i].name_zh : ""),
+        ...asArr(ev.source_ids).map(i => SRC[i] ? SRC[i].org + " " + SRC[i].title : "")].join(" ").toLowerCase();
+      _EVHAY.set(ev.id, h);
+    }
+    return h;
+  }
+  // 事件列：事件清單、敘事頁、來源頁共用
+  function eventRow(ev) {
+    const parts = asArr(ev.participant_ids).map(i => E[i]).filter(Boolean);
+    return `<a class="link-row" href="#/event/${esc(ev.id)}">
+      <div class="lr-main">
+        <div class="lr-title">${esc(ev.name_zh)} <span class="pill" style="margin-left:6px">${esc(EVTYPE[ev.type]||ev.type)}</span></div>
+        <div class="lr-sub">${esc(ev.summary_zh||"")}</div>
+        <div class="lr-sub" style="margin-top:6px">參與者：${parts.length?parts.map(p=>esc(p.name_zh)).join("、"):"來源未指認，或未列入名冊"}</div>
+      </div>
+      <div class="lr-date">${esc(ev.date||"")}</div>
+    </a>`;
+  }
+  const yearsOf = list => [...new Set(list.map(x => String(x.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+
+  // ===================== EVENTS LIST =====================
+  const evState = { q: "", type: "all", year: "all" };
+  function renderEvents() {
+    setTab("events");
+    const types = [...new Set(DB.events.map(ev => ev.type).filter(Boolean))];
+    app.innerHTML = `
+      <div class="page-head">
+        <h1>事件與行動（Events &amp; Operations）</h1>
+        <p class="lead">被記錄的資訊操弄事件、敘事戰役與平台下架行動。點任一事件查看說明、參與的行為者與來源。</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="ev-q" aria-label="搜尋事件" placeholder="搜尋事件名稱、說明、參與者、來源（空白=AND、OR、-排除）" value="${esc(evState.q)}" />
+        <select id="ev-type" aria-label="事件類型">
+          <option value="all">所有類型</option>
+          ${types.map(t => `<option value="${esc(t)}" ${evState.type===t?"selected":""}>${esc(EVTYPE[t]||t)}</option>`).join("")}
+        </select>
+        <select id="ev-year" aria-label="年份">
+          <option value="all">所有年份</option>
+          ${yearsOf(DB.events).map(y => `<option value="${esc(y)}" ${evState.year===y?"selected":""}>${esc(y)}</option>`).join("")}
+        </select>
+        <span class="count" id="ev-count"></span>
+      </div>
+      <div id="ev-list"></div>`;
+    const draw = () => { try {
+      const q = evState.q.trim();
+      const list = DB.events.filter(ev =>
+        (evState.type === "all" || ev.type === evState.type) &&
+        (evState.year === "all" || String(ev.date || "").startsWith(evState.year)) &&
+        (!q || matchBoolean(eventHay(ev), evState.q)))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      document.getElementById("ev-list").innerHTML = list.length
+        ? list.map(eventRow).join("") : `<div class="empty">沒有符合條件的事件。</div>`;
+      document.getElementById("ev-count").textContent = `${list.length} / ${DB.events.length}`;
+    } catch (err) { renderError(err); } };
+    document.getElementById("ev-q").addEventListener("input", e => { evState.q = e.target.value; draw(); });
+    document.getElementById("ev-type").addEventListener("change", e => { evState.type = e.target.value; draw(); });
+    document.getElementById("ev-year").addEventListener("change", e => { evState.year = e.target.value; draw(); });
+    draw();
+  }
+
+  // ===================== NARRATIVES =====================
+  const NARR_EVENTS = {};
+  DB.events.forEach(ev => asArr(ev.narratives).forEach(n => (NARR_EVENTS[n] = NARR_EVENTS[n] || []).push(ev)));
+  const narrChildren = id => asArr(DB.narratives).filter(n => n.parent === id);
+  function narrRow(n) {
+    const k = (NARR_EVENTS[n.id] || []).length;
+    return `<a class="link-row" href="#/narrative/${esc(n.id)}">
+      <div class="lr-main"><div class="lr-title">${esc(n.name_zh)}</div>
+        <div class="lr-sub">${esc(n.summary_zh || n.name_en || "")}</div></div>
+      <div class="lr-date">${k ? k + " 個事件" : "尚無事件"}</div></a>`;
+  }
+  function renderNarratives() {
+    setTab("narratives");
+    const tops = asArr(DB.narratives).filter(n => !n.parent || !NARR[n.parent]);
+    const seen = new Set();                                 // 防資料裡的循環上下層
+    const tree = n => { if (seen.has(n.id)) return ""; seen.add(n.id);
+      const kids = narrChildren(n.id);
+      return narrRow(n) + (kids.length ? `<div class="narr-kids">${kids.map(tree).join("")}</div>` : ""); };
+    app.innerHTML = `
+      <div class="page-head">
+        <h1>敘事（Narratives）</h1>
+        <p class="lead">公開研究歸納出的論述類型，例如「疑美論」。點任一敘事可看它的說明、依據的來源，以及標記了它的事件。縮排表示研究中的上下層分類。</p>
+      </div>
+      <div>${tops.map(tree).join("") || `<div class="empty">尚無敘事資料。</div>`}</div>`;
+  }
+  function renderNarrative(id) {
+    const n = NARR[id];
+    if (!n) return notFound("找不到此敘事");
+    setTab("narratives");
+    const evs = (NARR_EVENTS[id] || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const kids = narrChildren(id), parent = n.parent && NARR[n.parent];
+    app.innerHTML = `
+      <a class="back" href="#/narratives">← 返回敘事清單</a>
+      <div class="dossier-head">
+        <div class="file-meta">敘事</div>
+        <h1>${esc(n.name_zh)}</h1>
+        <div class="name-en">${esc(n.name_en||"")}</div>
+        ${parent ? `<div class="badges"><a class="pill" href="#/narrative/${esc(parent.id)}">上層分類：${esc(parent.name_zh)}</a></div>` : ""}
+      </div>
+      <div class="section"><h2>說明（Summary）</h2><p class="body">${esc(n.summary_zh||"—")}</p>${srcChips(n.source_ids)}</div>
+      ${kids.length ? `<div class="section"><h2>子分類 (${kids.length})</h2>${kids.map(narrRow).join("")}</div>` : ""}
+      <div class="section"><h2>標記了這個敘事的事件 (${evs.length})</h2>
+        ${evs.length ? evs.map(eventRow).join("") : `<p class="none-note">目前沒有事件標記這個敘事${kids.length ? "；它的子分類可能有" : ""}。</p>`}
+        <p class="none-note" style="margin-top:10px">敘事是研究者對論述的分類。事件被標記某個敘事，表示該事件的來源提到這類論述，不代表事件中的每個行為者都傳播它。</p>
+      </div>`;
+  }
+
+  // ===================== SOURCES =====================
+  const SRC_TYPE = { "ngo-report": "研究機構報告", "news": "新聞報導", "platform-report": "平台報告",
+    "academic": "學術研究", "gov-report": "政府報告" };
+  const SRC_USE = {};                                       // 來源 id → 被誰引用
+  const srcUse = id => (SRC_USE[id] = SRC_USE[id] || { ents: new Set(), evs: [], narrs: [], claims: 0 });
+  DB.entities.forEach(e => {
+    asArr(e.source_ids).forEach(s => srcUse(s).ents.add(e.id));
+    asArr(e.claims).forEach(c => { if (!c) return; const u = srcUse(c.source_id); u.ents.add(e.id); u.claims++; });
+  });
+  DB.events.forEach(ev => asArr(ev.source_ids).forEach(s => srcUse(s).evs.push(ev)));
+  asArr(DB.narratives).forEach(n => asArr(n.source_ids).forEach(s => srcUse(s).narrs.push(n)));
+  const srcState = { q: "", type: "all", year: "all" };
+  function sourceBlock(s) {
+    const u = SRC_USE[s.id] || { ents: new Set(), evs: [], narrs: [], claims: 0 }, url = safeUrl(s.url);
+    const ents = [...u.ents].map(i => E[i]).filter(Boolean);
+    return `<details class="src-block">
+      <summary class="src-sum">
+        <span class="src-org">\u3014${esc(shortOrg(s.org))}\u3015</span>
+        <span class="src-ttl">${esc(s.title)}</span>
+        <span class="rep-date">${esc(s.date||"\u2014")}</span>
+        <span class="src-n ${u.claims?"has":"none"}">${u.claims ? u.claims + " 條宣稱" : "無逐字宣稱"}</span>
+      </summary>
+      <div class="src-body">
+        <div class="src-row-meta">${esc(s.org)} \u00b7 ${esc(SRC_TYPE[s.type]||s.type||"")}</div>
+        ${url ? `<div class="src-link"><a href="${esc(url)}" target="_blank" rel="noopener">看原始報告 \u2197</a></div>` : ""}
+        ${ents.length ? `<div class="op-block" style="margin-top:12px"><div class="op-lbl">引用這份來源的行為者檔案 (${ents.length})</div>
+          <div class="chips">${ents.map(p => `<a class="chip" href="#/entity/${esc(p.id)}"><span class="role-dot ${esc(p.role)}"></span>${esc(p.name_zh)}</a>`).join("")}</div></div>` : ""}
+        ${u.evs.length ? `<div class="op-block" style="margin-top:12px"><div class="op-lbl">引用這份來源的事件 (${u.evs.length})</div>${u.evs.map(eventRow).join("")}</div>` : ""}
+        ${u.narrs.length ? `<div class="op-block" style="margin-top:12px"><div class="op-lbl">以這份來源為依據的敘事 (${u.narrs.length})</div>
+          <div class="chips">${u.narrs.map(n => `<a class="narr-chip" href="#/narrative/${esc(n.id)}">${esc(n.name_zh)}</a>`).join("")}</div></div>` : ""}
+        ${!ents.length && !u.evs.length && !u.narrs.length ? `<p class="none-note" style="margin-top:10px">目前沒有行為者檔案、事件或敘事引用這份來源。</p>` : ""}
+      </div></details>`;
+  }
+  function renderSources() {
+    setTab("sources");
+    const types = [...new Set(DB.sources.map(s => s.type).filter(Boolean))];
+    app.innerHTML = `
+      <div class="page-head">
+        <h1>來源（Sources）</h1>
+        <p class="lead">本站引用的公開報告與報導。展開任一筆，可看它被哪些行為者檔案、事件與敘事引用，並連到原始報告。</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="src-q" aria-label="搜尋來源" placeholder="搜尋標題或機構（空白=AND、OR、-排除）" value="${esc(srcState.q)}" />
+        <select id="src-type" aria-label="來源類型">
+          <option value="all">所有類型</option>
+          ${types.map(t => `<option value="${esc(t)}" ${srcState.type===t?"selected":""}>${esc(SRC_TYPE[t]||t)}</option>`).join("")}
+        </select>
+        <select id="src-year" aria-label="年份">
+          <option value="all">所有年份</option>
+          ${yearsOf(DB.sources).map(y => `<option value="${esc(y)}" ${srcState.year===y?"selected":""}>${esc(y)}</option>`).join("")}
+        </select>
+        <span class="count" id="src-count"></span>
+      </div>
+      <div id="src-list"></div>`;
+    const draw = () => { try {
+      const q = srcState.q.trim();
+      const list = DB.sources.filter(s =>
+        (srcState.type === "all" || s.type === srcState.type) &&
+        (srcState.year === "all" || String(s.date || "").startsWith(srcState.year)) &&
+        (!q || matchBoolean([s.title, s.org, SRC_TYPE[s.type], s.date].join(" ").toLowerCase(), srcState.q)))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+      document.getElementById("src-list").innerHTML = list.length
+        ? list.map(sourceBlock).join("") : `<div class="empty">沒有符合條件的來源。</div>`;
+      document.getElementById("src-count").textContent = `${list.length} / ${DB.sources.length}`;
+    } catch (err) { renderError(err); } };
+    document.getElementById("src-q").addEventListener("input", e => { srcState.q = e.target.value; draw(); });
+    document.getElementById("src-type").addEventListener("change", e => { srcState.type = e.target.value; draw(); });
+    document.getElementById("src-year").addEventListener("change", e => { srcState.year = e.target.value; draw(); });
+    draw();
   }
 
   // ===================== ROUTER =====================
@@ -1008,11 +1305,19 @@ function bootNetWeaver() {
     const [view, arg] = h.split("/");
     window.scrollTo(0, 0);
     try {
+      // 每頁有自己的分頁標題（書籤、瀏覽紀錄、分享時才分得出是哪一頁）
+      const T = { events: "事件", narratives: "敘事", sources: "來源", network: "關聯網絡", about: "關於" };
+      const named = view === "entity" ? E[arg] : view === "event" ? EV[arg] : view === "narrative" ? NARR[arg] : null;
+      const title = named ? named.name_zh : (T[view] || "");
+      document.title = (title ? title + "｜" : "") + BASE_TITLE;
       switch (view) {
         case "": case "gallery": return renderGallery();
         case "entity": return renderEntity(arg);
         case "events": return renderEvents();
         case "event": return renderEvent(arg);
+        case "narratives": return renderNarratives();
+        case "narrative": return renderNarrative(arg);
+        case "sources": return renderSources();
         case "network": return renderNetwork();
         case "about": return renderAbout();
         default: return notFound();

@@ -339,7 +339,7 @@
   </div>
 </header>
 
-<main id="app"><div class="empty" id="boot-msg">載入資料中…</div></main>
+<main id="app"></main>
 <noscript><div class="empty">本站需要啟用 JavaScript 才能顯示記錄簿內容。</div></noscript>
 
 <footer class="site">
@@ -355,7 +355,7 @@ function bootNetWeaver() {
   const DB = window.NETWEAVER_DB;
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
-  const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (e.claims || []).length, 0);
+  const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (Array.isArray(e && e.claims) ? e.claims.length : 0), 0);
 
   // ---- lookups ----
   const byId = (arr) => Object.fromEntries((arr || []).map(x => [x.id, x]));
@@ -393,8 +393,10 @@ function bootNetWeaver() {
   function srcChips(ids) {
     const ss = (ids||[]).map(i => SRC[i]).filter(Boolean);
     if (!ss.length) return "";
-    return `<div class="src-basis"><span class="lbl">本檔依據</span>${ss.map(s =>
-      `<a class="src-chip" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title)}">${esc(shortOrg(s.org))} <span class="src-org">${esc(s.date||"")}</span></a>`).join("")}</div>`;
+    return `<div class="src-basis"><span class="lbl">本檔依據</span>${ss.map(s => {
+      const u = safeUrl(s.url), inner = `${esc(shortOrg(s.org))} <span class="src-org">${esc(s.date||"")}</span>`;
+      return u ? `<a class="src-chip" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(s.title)}">${inner}</a>`
+               : `<span class="src-chip" title="${esc(s.title)}">${inner}</span>`; }).join("")}</div>`;
   }
   // 布林全文比對：空白=AND、" OR "=OR、前綴 - 或 NOT=排除
   function matchBoolean(hay, query) {
@@ -430,14 +432,14 @@ function bootNetWeaver() {
     const n = reEsc(about || ""); if (!n) return "desc";
     if (new RegExp(`(據|根據|引述|援引|轉述|According to|according to)[^。]{0,12}${n}`).test(text)) return "cite";
     if (/(研究團隊|本研究|本次)[^。]{0,24}(將|方法是|收集|排除|比對|接下來|補充)/.test(text)) return "method";
-    if (isLatinText(text)) {
-      // 英文只認明確的列舉語境：例示詞（such as／including…）之後，或夾在逗號列舉中間（", X," ", X and"），
-      // 或列舉的最後一項（", and X."）。其餘一律視為描述，寧可不降級。
-      const P = "(?:\\s*\\([^)]{0,40}\\))?";
+    if (isLatinText(text) && !text.includes("、")) {
+      // 英文只認「例示詞帶出的列舉」：such as／including／e.g.／namely 之後，名字是列舉中的一項
+      // （項與項之間只隔逗號或 and／or）。單純「, X,」不算——那常是同位語（"On Tuesday, Huya, a broadcaster, …"）；
+      // 例示詞之後跨到下一個子句也不算（"including Alpha, but Huya denied…"）；名字須是完整的詞（Huya 不中 Huyana）。
+      // 其餘一律視為描述，寧可不降級。含頓號的中英混排（「平台：A、B、C」）不走這裡，照中文規則。
+      const ITEM = "[^,.;:()]{1,40}?", SEP = "(?:,\\s*(?:and\\s+|or\\s+)?|\\s+and\\s+|\\s+or\\s+)";
       const listy = new RegExp(
-        `(such as|including|includes?|included|e\\.g\\.,?|namely)\\b[^.;]{0,80}${n}` +
-        `|,\\s*(?:and\\s+|or\\s+)?${n}${P}\\s*(?:,|\\band\\b|\\bor\\b)` +
-        `|,\\s*(?:and|or)\\s+${n}${P}\\s*[.;)]`, "i");
+        `(?:such as|including|includes?|included|e\\.g\\.,?|namely)\\s+(?:${ITEM}${SEP}){0,6}${n}(?![A-Za-z0-9])`, "i");
       return listy.test(text) ? "member" : "desc";
     }
     // 名字後面常卡一個時間戳再接頓號（「聯合新聞網（12:40）、自由時報（16:44）亦跟進報導」），
@@ -556,7 +558,7 @@ function bootNetWeaver() {
       </div>
       <div class="grid" id="grid"></div>`;
 
-    const draw = () => {
+    const draw = () => { try {
       const q = gState.q.trim().toLowerCase();
       const list = DB.entities.filter(e => {
         if (gState.role !== "all" && e.role !== gState.role) return false;
@@ -574,7 +576,7 @@ function bootNetWeaver() {
         ? list.map(entityCard).join("")
         : `<div class="empty">沒有符合條件的行為者。</div>`;
       document.getElementById("f-count").textContent = `${list.length} / ${DB.entities.length}`;
-    };
+    } catch (err) { renderError(err); } };
 
     document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; draw(); });
     document.getElementById("f-cat").addEventListener("change", e => { gState.cat = e.target.value; draw(); });
@@ -775,7 +777,7 @@ function bootNetWeaver() {
 
       <div class="section"><h2>來源（Sources）(${srcs.length})</h2>
         ${srcs.length?`<ul class="src-list">${srcs.map(s=>`<li>
-          <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>
+          ${safeUrl(s.url)?`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}
           <div class="org">${esc(s.org)} · ${esc(s.date||"")}</div></li>`).join("")}</ul>`:`<div class="empty">未標註來源。</div>`}
       </div>`;
   }
@@ -893,7 +895,8 @@ function bootNetWeaver() {
     // ---- force simulation (Fruchterman–Reingold-ish) ----
     const k = Math.min(115, Math.sqrt((W * H) / Math.max(1, nodes.length)) * 0.5);
     let alpha = 1, ticks = 0;
-    function tick() {
+    function tick() { try { tickBody(); } catch (err) { renderError(err); } }
+    function tickBody() {
       // repulsion
       for (let i=0;i<nodes.length;i++) {
         for (let j=i+1;j<nodes.length;j++) {
@@ -985,9 +988,10 @@ function bootNetWeaver() {
     try { console.error(err); } catch (e) {}
     setTab("");
     app.innerHTML = `<div class="empty" role="alert">這一頁顯示時發生錯誤，為避免呈現不完整或錯置的內容，已停止顯示。<br>
-      <a href="#/gallery">返回記錄簿</a></div>`;
+      <button class="retry" onclick="location.reload()">重新載入</button>
+      <div class="dev-note"><a href="#/gallery">返回記錄簿</a></div></div>`;
   }
-  function notFound(msg) { app.innerHTML = `<div class="empty">${esc(msg||"找不到頁面")}。<br><a href="#/gallery">返回記錄簿</a></div>`; }
+  function notFound(msg) { setTab(""); app.innerHTML = `<div class="empty">${esc(msg||"找不到頁面")}。<br><a href="#/gallery">返回記錄簿</a></div>`; }
   function setTab(name) {
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
   }
@@ -1016,6 +1020,7 @@ function bootNetWeaver() {
 // 判定舊檔還新鮮、不回頭問伺服器——發布完打開看到的是上一版，資料對、畫面錯，
 // 最難查的那種。載入時帶時間戳，強制每次取新。
 (function () {
+  document.getElementById("app").innerHTML = '<div class="empty" id="boot-msg">載入資料中…</div>';
   const s = document.createElement("script");
   s.src = "data/db.js?t=" + Date.now();
   function showFatal(msg) {

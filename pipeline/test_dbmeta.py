@@ -18,7 +18,7 @@ def check(ok, msg):
     if not ok: fails.append(msg)
 
 dbmeta = load("dbmeta")
-today = datetime.date.today().isoformat()
+def today(): return datetime.date.today().isoformat()
 
 # 1. stamp()：日期格式與數量計算
 db = {"meta": {"version": "9.9", "updated": "2000-01", "note": "保留"},
@@ -46,15 +46,16 @@ def read_meta(p):
     d = json.JSONDecoder().raw_decode(src, i)[0]
     return d["meta"], dbmeta.counts(d)
 
+# 寫入前後各取一次日期：跨午夜執行時，戳記落在其中一天都算對
 R = load("register"); R.DBP = stale_copy("reg.js")
-src, i, end, d = R.load_db(); R.save_db(src, i, end, d)
+d0 = today(); src, i, end, d = R.load_db(); R.save_db(src, i, end, d); d1 = today()
 meta, real = read_meta(R.DBP)
-check(meta["updated"] == today and meta.get("counts") == real, "register.save_db 會更新 updated 與 counts")
+check(meta["updated"] in (d0, d1) and meta.get("counts") == real, "register.save_db 會更新 updated 與 counts")
 
 C = load("curate"); C.DBP = stale_copy("cur.js")
-src, i, _j, d = C.load_db(); C.save_db(src, i, d)
+d0 = today(); src, i, _j, d = C.load_db(); C.save_db(src, i, d); d1 = today()
 meta, real = read_meta(C.DBP)
-check(meta["updated"] == today and meta.get("counts") == real, "curate.save_db 會更新 updated 與 counts")
+check(meta["updated"] in (d0, d1) and meta.get("counts") == real, "curate.save_db 會更新 updated 與 counts")
 
 # 3. 正式資料的 meta 不得與內容不符
 src = (here.parent / "data" / "db.js").read_text(encoding="utf-8")

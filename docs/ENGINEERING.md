@@ -150,7 +150,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 
 - 動態載入 `data/db.js?t=<timestamp>` **破快取**——`http.server` 只送 Last-Modified，瀏覽器啟發式快取會顯示舊資料（發布後畫面對不上，最難查）。載不到就顯示錯誤，不靜靜渲染空記錄簿。
 - `nameIndex()/nameHits()` — CJK 子字串、純 ASCII 詞界（`TAO` 不誤中 `TAOYUAN`）、`strict_match` 前後非 CJK。結果快取。
-- `claimKind()` — regex 分類 claim 的敘述角色（引為消息來源/列為網絡成員/描述其行為/研究說明）。以拉丁字母為主的句子（`isLatinText()`）不套「名字後接逗號＝清單列名」——英文逗號是文法停頓；英文只認 such as／including 之後或夾在逗號列舉中的名字。
+- `claimKind()` — regex 分類 claim 的敘述角色（引為消息來源/列為網絡成員/描述其行為/研究說明）。以拉丁字母為主、且不含頓號的句子（`isLatinText()`）不套「名字後接逗號＝清單列名」——英文逗號是文法停頓。英文只認例示詞（such as／including／e.g.／namely）帶出的列舉中的一項，名字須為完整的詞；夾在逗號間的同位語、跨子句、無例示詞的並列一律視為描述（寧可不降級）。
 - **卡片、事件列、參與者 chip 都是 `<a href>`**（不是掛 click 的 div）：鍵盤可達、可開新分頁、可複製連結。新增可點項目時照做，不要再用 `data-href`。
 - **三態**：`#app` 內建「載入資料中…」；db.js 載不到 → `showFatal()`（給讀者的訊息＋重新載入鈕）；任何一頁渲染丟例外 → `route()` 的 try/catch 呼叫 `renderError()` **清空舊內容**（否則網址已換、畫面停在上一個行為者）。`nameHits()`／`claimKind()` 對缺欄位取空字串。
 - **版本資訊不手寫**：數量由前端從陣列算，更新日讀 `meta.updated`（`dbmeta.stamp()` 於寫入時戳記）。

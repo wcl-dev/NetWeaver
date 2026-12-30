@@ -8978,6 +8978,22 @@ window.NETWEAVER_DB = {
         "src-dtl-local-elections-2026"
       ],
       "confidence": "medium"
+    },
+    {
+      "id": "meta-taiwan-h1-2026",
+      "name_zh": "Meta 2026 上半年報告：源自中國的對台網絡下架",
+      "name_en": "Meta First Half 2026 Report: China-Origin Network Targeting Taiwan Disrupted",
+      "date": "2026-03-11",
+      "period": "2026",
+      "type": "platform-takedown",
+      "summary_zh": "Meta 在 2026-03-11 發布的《2026 上半年對抗性威脅報告》中表示，下架一個源自中國、鎖定台灣受眾的協同造假網絡：154 個 Facebook 帳號、23 個粉專與 1 個 Instagram 帳號，約 9.3 萬個帳號追蹤其中一個或多個粉專。Meta 稱該網絡宣傳親北京敘事並批評台灣執政黨；在 Facebook 與 Instagram 投放約 1.5 萬美元廣告，主要以港幣、人民幣與新台幣支付，Meta 研判可能是為了顯得更正當。網絡經營「Taiwan Gossip Net」「New Generation Rebellion」等粉專，自稱由台灣志工與國民經營；這些粉專及其關聯網站鼓勵使用者匿名投稿對台灣公共事務的不滿，以助長內部對立。操作者使用位於台灣的代理 IP 與繁體中文，使行動看似源自台灣；Meta 稱其調查仍查出該網絡源自中國。該網絡另在其他平台經營，並有專用的 Android app 支援其假人設。報告未指認操作者，也未提及與先前下架網絡的關聯。Meta 另於 GitHub 公開的指標檔列出 4 個網域（newgenerationrebellion[.]com、ngrebellion[.]com、newgenreb[.]com、twgossiping[.]com）與 1 個 YouTube 頻道。",
+      "narratives": [],
+      "participant_ids": [],
+      "source_ids": [
+        "src-meta-atr-h1-2026",
+        "src-meta-ioc-h1-2026-china"
+      ],
+      "confidence": "high"
     }
   ],
   "sources": [
@@ -9798,6 +9814,24 @@ window.NETWEAVER_DB = {
       "url": "https://medium.com/doublethinklab/prc-ai-powered-influence-operations-go-viral-during-2026-taiwanese-local-elections-d914305d667b",
       "date": "2026-12-04",
       "type": "ngo-report",
+      "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-meta-atr-h1-2026",
+      "title": "Meta Semiannual Adversarial Threat Report, First Half 2026",
+      "org": "Meta",
+      "url": "https://transparency.meta.com/sr/first-half-2026-Adversarial-threat-report/",
+      "date": "2026-03-11",
+      "type": "platform-report",
+      "license": "all-rights-reserved"
+    },
+    {
+      "id": "src-meta-ioc-h1-2026-china",
+      "title": "Indicators of Compromise: China-Based Influence Operation Network Targeting Taiwan (Meta H1 2026)",
+      "org": "Meta",
+      "url": "https://github.com/meta/threat-research/blob/main/indicators/meta-h1-2026-china-based-cib-network.md",
+      "date": "2026-05-19",
+      "type": "platform-report",
       "license": "cite-with-attribution"
     }
   ],

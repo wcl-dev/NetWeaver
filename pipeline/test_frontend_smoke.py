@@ -36,15 +36,18 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
-  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [];
-  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], focused: [] };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
+  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [], nsEls = [];
+  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], focused: [], back: 0, cardFocus: null };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
   const selCache = {};
   let lastScript = null;
   function makeEl() {
-    return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, firstChild: null,
-      classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    const cls = new Set();                              // 真的會記住 class：選取、展開這類狀態才驗得到
+    return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, _attrs: {}, _cls: cls, firstChild: null,
+      classList: { add(c) { cls.add(c); }, remove(c) { cls.delete(c); }, contains(c) { return cls.has(c); },
+        toggle(c, on) { const want = on === undefined ? !cls.has(c) : !!on; if (want) cls.add(c); else cls.delete(c); return want; } },
       addEventListener(t, fn) { (this._l[t] = this._l[t] || []).push(fn); }, removeEventListener() {},
-      setAttribute(k, v) { if (k === "transform") { stats.transform++; stats.tvals.add(String(v)); } }, getAttribute() { return null; },
+      setAttribute(k, v) { this._attrs[k] = String(v); if (k === "transform") { stats.transform++; stats.tvals.add(String(v)); } },
+      getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; },
       appendChild(c) { return c; }, removeChild() {},
       // 由 getElementById 取得的元素：在目前頁面的 HTML 裡找「這個 id 起、到下一節為止」有沒有該標籤，沒有就回 null
       querySelector(sel) {
@@ -59,7 +62,8 @@ function makeCtx(opts = {}) {
         return e;
       },
       querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
-      focus() { stats.focus++; }, scrollIntoView() { stats.scroll++; stats.scrolled.push(this._id || null); }, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
+      focus() { stats.focus++; if (this.dataset.card) stats.cardFocus = this.dataset.card; },
+      scrollIntoView() { stats.scroll++; stats.scrolled.push(this._id || null); }, getBoundingClientRect() { return Object.assign({ left: 0, top: 0, width: 900, height: 600 }, opts.rect || {}); },
       setPointerCapture() {} };
   }
   // 只支援前端實際用到的幾個選擇器：從 HTML 字串數出元素，回傳可掛監聽器的假元素
@@ -70,7 +74,8 @@ function makeCtx(opts = {}) {
     const list = sel === "[data-goto]" ? mk(/data-goto="([^"]+)"/g, "goto")
       : sel === "[data-src-all]" ? mk(/data-src-all="([^"]+)"/g, "srcAll")
       : sel === "details.src-block" ? [...markup.matchAll(/<details class="src-block"([^>]*)>/g)].map(m => { const e = makeEl(); e.open = /\bopen\b/.test(m[1]); return e; })
-      : sel === "#f-role button" ? mk(/data-role="([^"]+)"/g, "role") : [];
+      : sel === "#f-role button" ? mk(/data-role="([^"]+)"/g, "role")
+      : sel === "a.card" ? mk(/<a class="card [^"]*" href="#\/entity\/([^"]+)"/g, "card") : [];
     selCache[sel] = { markup, list }; queried[sel] = list;
     return list;
   }
@@ -87,10 +92,12 @@ function makeCtx(opts = {}) {
       querySelector() { return makeEl(); },
       querySelectorAll(sel) { return bySelector(els.app ? els.app.innerHTML : "", sel); },
       createElement(tag) { const e = makeEl(); if (tag === "script") lastScript = e; return e; },
-      createElementNS() { return makeEl(); },
+      createElementNS(ns, tag) { const e = makeEl(); e._tag = tag; nsEls.push(e); return e; },
     },
     scrollTo() {}, addEventListener(t, fn) { handlers[t] = fn; },
-    matchMedia() { return { matches: false }; },
+    history: { length: 2, back() { stats.back++; } },
+    // opts.narrow＝手機寬度；opts.reduced＝系統設定「減少動態效果」
+    matchMedia(q) { return { matches: (!!opts.narrow && /max-width/.test(q)) || (!!opts.reduced && /reduced-motion/.test(q)) }; },
   };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -102,7 +109,11 @@ function makeCtx(opts = {}) {
     script: () => lastScript,
     loaded: () => appended.includes(lastScript),          // script 有沒有真的被掛上文件（沒掛上瀏覽器就不會載入）
     boot() { if (appended.includes(lastScript)) lastScript.onload(); },
-    go(hash) { ctx.location.hash = hash; handlers.hashchange(); },
+    // 換頁＝整頁重繪：頁內元素是新的，舊的監聽器、class、屬性都不該留著（#app 與靜態元素除外）
+    go(hash) { nsEls.length = 0;
+      for (const id in els) if (!staticIds.has(id)) { els[id]._l = {}; els[id]._cls.clear(); els[id]._attrs = {}; }
+      ctx.location.hash = hash; handlers.hashchange(); },
+    ns: () => nsEls.slice(), pending: () => rafQ.length,
     isErr: () => app.innerHTML.includes('role="alert"'),
     last(id, t) { return els[id]._l[t][els[id]._l[t].length - 1]; },
     flush(n) { for (let k = 0; k < n; k++) rafQ.splice(0).forEach(cb => cb()); } };
@@ -131,7 +142,12 @@ for (const e of DB.entities) { P.go("#/entity/" + e.id); const h = app.innerHTML
   ok(count(h, /<div class="claim k-/g) === (e.claims || []).length, "行為者頁的宣稱數應等於資料（" + (e.claims || []).length + "）：" + e.id);
   if (!(e.claims || []).length) ok(count(h, /class="src-chip"/g) === (e.source_ids || []).length, "沒有宣稱的行為者頁應以來源標籤列出每份來源：" + e.id);
   const secs = [...h.matchAll(/class="section" id="(sec-[a-z]+)"/g)].map(m => m[1]), toc = [...h.matchAll(/data-goto="([^"]+)"/g)].map(m => m[1]);
-  ok(same(secs, toc), "頁內目錄的項目應與頁面上的各節一一對應：" + e.id + "｜節 " + secs + "｜目錄 " + toc); }
+  ok(same(secs, toc), "頁內目錄的項目應與頁面上的各節一一對應：" + e.id + "｜節 " + secs + "｜目錄 " + toc);
+  ok(h.includes('id="sec-rel"') === h.includes('href="#/network?focus=' + encodeURIComponent(e.id) + '"'), "有關聯實體的行為者頁應連到關聯圖並選取它：" + e.id);
+  ok(/<div class="file-meta">行為者檔案 · [^<]+<\/div>/.test(h) && !h.includes("來源地") && !h.includes("待審"), "行為者頁不應出現內部用語（檔案代號、來源地、待審）：" + e.id); }
+ok(DB.entities.some(e => e.sensitivity === "domestic-named") && DB.entities.some(e => (e.related || []).length), "測試前提不成立：資料裡要有在地具名與有關聯的行為者");
+{ const dn = DB.entities.find(e => e.sensitivity === "domestic-named"); P.go("#/entity/" + dn.id);
+  ok(app.innerHTML.includes(">在地具名</span>") && app.innerHTML.includes("所在地："), "在地具名的行為者頁應標「在地具名」，並以「所在地」稱呼國別"); }
 for (const ev of DB.events) { P.go("#/event/" + ev.id); const h = app.innerHTML;
   ok(!P.isErr() && h.includes("<h1>" + esc(ev.name_zh) + "</h1>"), "事件頁出錯或標題不對：" + ev.id);
   ok((ev.participant_ids || []).every(id => h.includes('href="#/entity/' + id + '"')), "事件頁應列出每個參與行為者：" + ev.id);
@@ -154,8 +170,29 @@ ok(!P.isErr() && app.innerHTML.includes("<h1>行為者記錄簿"), "記錄簿出
 ok(count(els.grid.innerHTML, /class="card /g) === DB.entities.length, "記錄簿卡片數應等於行為者數");
 const cardOf = Object.create(null);
 els.grid.innerHTML.split('<a class="card ').slice(1).forEach(seg => { const m = seg.match(/href="#\/entity\/([^"]+)"/); if (m) cardOf[m[1]] = seg; });
-ok(DB.entities.every(e => cardOf[e.id] && cardOf[e.id].includes(">" + esc(e.name_zh) + "<") && cardOf[e.id].includes("⊙ " + (e.event_ids || []).length + " 事件")),
-   "每張卡片應顯示該行為者的名稱與事件數");
+ok(DB.entities.every(e => { const seg = cardOf[e.id] || "", ev = (e.event_ids || []).length, cl = (e.claims || []).length;
+     return seg.includes(">" + esc(e.name_zh) + "<") && (ev ? seg.includes("⊙ " + ev + " 事件<") : !/⊙ \d+ 事件/.test(seg))
+       && (cl ? seg.includes("❝ " + cl + " 條宣稱<") : seg.includes(">" + (e.source_ids || []).length + " 份來源<")); }),
+   "每張卡片應顯示名稱；有事件才顯示事件數（不寫「0 事件」）；有宣稱顯示宣稱數，否則顯示來源數");
+ok(DB.entities.some(e => !(e.event_ids || []).length) && DB.entities.some(e => !(e.claims || []).length) && DB.entities.some(e => (e.event_ids || []).length > 1),
+   "測試前提不成立：資料裡要有沒有事件、沒有宣稱、與多個事件的行為者");
+ok(els["g-more"].innerHTML === "", "桌面應一次顯示全部卡片，不分批（瀏覽器的頁內搜尋才找得到每一張）");
+{ const order = () => [...els.grid.innerHTML.matchAll(/<a class="card [^"]*" href="#\/entity\/([^"]+)"/g)].map(m => m[1]);
+  const stable = f => DB.entities.map((e, i) => [e, i]).sort((a, b) => f(a[0], b[0]) || a[1] - b[1]).map(x => x[0].id);
+  ok(same(order(), DB.entities.map(e => e.id)), "記錄簿預設應為登錄順序");
+  P.last("f-sort", "change")({ target: { value: "events" } });
+  ok(same(order(), stable((a, b) => b.event_ids.length - a.event_ids.length)), "排序「事件多→少」的順序不對");
+  ok(els["f-more-n"].textContent === "（已套用 1）", "「更多篩選」應標出目前套用了幾項（收合時也看得出有篩選在作用），實際：" + els["f-more-n"].textContent);
+  P.last("f-sort", "change")({ target: { value: "claims" } });
+  ok(same(order(), stable((a, b) => b.claims.length - a.claims.length)), "排序「宣稱多→少」的順序不對");
+  P.last("f-sort", "change")({ target: { value: "recent" } });
+  ok(same(order(), DB.entities.map(e => e.id).reverse()), "排序「最近登錄在前」的順序不對");
+  P.last("f-sort", "change")({ target: { value: "default" } });
+  ok(same(order(), DB.entities.map(e => e.id)) && els["f-more-n"].textContent === "", "回到登錄順序後應恢復原狀");
+  P.last("f-more", "click")();                       // 假元素在程式第一次取用時才建立，所以先按再讀
+  const box = els["g-filters"], btn = els["f-more"];
+  ok(!!box && box.classList.contains("open") && btn.getAttribute("aria-expanded") === "true", "按「更多篩選」應展開進階篩選");
+  P.last("f-more", "click")(); ok(!!box && !box.classList.contains("open") && btn.getAttribute("aria-expanded") === "false", "再按一次「更多篩選」應收合"); }
 ok(!els.grid.innerHTML.includes("宣稱中提到"), "沒有搜尋時卡片不應出現命中片段");
 P.go("#/events");
 ok(!P.isErr() && app.innerHTML.includes("<h1>事件與行動"), "事件清單出錯或缺標題");
@@ -198,14 +235,66 @@ ok(same((selOpts("src-type") || []).slice().sort(), ["all", ...new Set(DB.source
   P.last("src-q", "input")({ target: { value: "" } });
   ok(nRows() === DB.sources.length, "清空來源搜尋後應回到全部"); }
 const t0 = P.stats.transform; P.stats.tvals.clear();
-P.go("#/network"); P.flush(3);                      // 跑幾格動畫：tick 丟例外要抓得到
+P.go("#/network");
+ok(P.stats.transform > t0 && P.pending() > 0, "關聯圖建好就應先畫出初始位置，並排入動畫");
+const tInit = P.stats.tvals.size;
+P.flush(3);                                         // 跑幾格動畫：tick 丟例外要抓得到
+ok(tInit >= 10 && P.stats.tvals.size >= tInit * 2, "動畫每一格都應讓節點移動（初始 " + tInit + " 個位置，三格後 " + P.stats.tvals.size + "）");
 ok(!P.isErr() && app.innerHTML.includes("<h1>關聯網絡"), "關聯圖出錯或缺標題");
 ok(P.stats.transform > t0, "關聯圖動畫應更新節點位置（tick 沒有在跑）");
 const tv = [...P.stats.tvals], NUM = "-?\\d+(?:\\.\\d+)?(?:e[-+]?\\d+)?";
 ok(tv.length >= 10 && tv.every(v => new RegExp("^translate\\(" + NUM + "," + NUM + "\\)$").test(v)),
    "關聯圖節點位置應是各不相同的有限座標，實際 " + tv.length + " 種：" + tv.slice(0, 3).join(" "));
+{ // 圖與清單用同一份「明確關係」；節點依資料順序建立
+  const ENT = Object.create(null); DB.entities.forEach(e => { ENT[e.id] = e; });
+  const rels = []; DB.entities.forEach(e => e.related.forEach(r => { if (ENT[r.target_id] && r.target_id !== e.id) rels.push([e.id, r.target_id]); }));
+  const inGraph = new Set(rels.flat()), ents = DB.entities.filter(e => inGraph.has(e.id));
+  const nodesOf = () => P.ns().filter(e => e._tag === "g" && /(^| )net-node( |$)/.test(e.getAttribute("class") || ""));
+  let gs = nodesOf();
+  const svg = els["net-svg"], panel = els["net-panel"];
+  ok(svg.getAttribute("viewBox") === "0 0 900 600", "畫布應以 svg 的實際大小為座標（假 DOM 回報 900×600），實際：" + svg.getAttribute("viewBox"));
+  ok(gs.length === ents.length && gs.every((g, i) => g.getAttribute("class").split(" ").includes(ents[i].role)), "節點數應等於有明確關係的行為者數，且各帶角色 class");
+  const hits = P.ns().filter(e => e._tag === "circle" && e.getAttribute("class") === "hit");
+  ok(hits.length === ents.length && hits.every(c => +c.getAttribute("r") >= 22), "每個節點應有半徑至少 22px 的觸控範圍（直徑 44px）");
+  ok(same([...app.innerHTML.matchAll(/<div class="nl-row"><a href="#\/entity\/([^"]+)">[^<]*<\/a>\s*<span class="rel-label">[^<]*<\/span><a href="#\/entity\/([^"]+)">/g)].map(m => [m[1], m[2]]), rels)
+     && app.innerHTML.includes("以清單檢視全部 " + rels.length + " 條明確關係"), "圖下方的清單應列出每一條明確關係（鍵盤與螢幕閱讀器的替代途徑）");
+  ok(/<svg id="net-svg" role="img" aria-label="[^"]*\d+ 個行為者[^"]*清單[^"]*"/.test(app.innerHTML), "關聯圖應有文字說明，並指出下方有清單");
+  // 選取：點一下只選取並列出關係；點空白處取消；再點一次才開啟檔案
+  const k = ents.findIndex(e => e.related.filter(r => ENT[r.target_id] && r.target_id !== e.id).length >= 2), target = ents[k];
+  const nOut = target.related.filter(r => ENT[r.target_id] && r.target_id !== target.id).length;
+  const nIn = DB.entities.reduce((n, o) => n + (o.id === target.id ? 0 : o.related.filter(r => r.target_id === target.id).length), 0);
+  const nbs = new Set(rels.filter(r => r.includes(target.id)).map(r => r[0] === target.id ? r[1] : r[0]));
+  ok(k >= 0 && nIn > 0, "測試前提不成立：要有一個同時有去向與來向關係的行為者");
+  P.ctx.location.hash = "#/network";
+  gs[k]._l.click[0]({ stopPropagation() {} });
+  ok(gs[k].classList.contains("sel") && svg.classList.contains("has-sel") && gs.filter(g => g.classList.contains("sel")).length === 1, "點一下節點應選取它");
+  ok(gs.filter(g => g.classList.contains("nb")).length === nbs.size && [...nbs].every(id => gs[ents.findIndex(e => e.id === id)].classList.contains("nb")), "選取時應亮出每個有明確關係的鄰居");
+  ok(panel.innerHTML.includes('href="#/entity/' + target.id + '"') && panel.innerHTML.includes(">" + esc(target.name_zh) + "<") && count(panel.innerHTML, /<li>/g) === nOut + nIn,
+     "選取後面板應有檔案連結，並列出它的每一條關係（去向 " + nOut + "＋來向 " + nIn + "），實際 " + count(panel.innerHTML, /<li>/g));
+  ok(P.ctx.location.hash === "#/network", "第一次點節點只選取，不離開關聯圖");
+  P.last("net-svg", "click")();
+  ok(!gs[k].classList.contains("sel") && !svg.classList.contains("has-sel") && panel.innerHTML.includes("點一下節點"), "點空白處應取消選取");
+  gs[k]._l.click[0]({}); gs[k]._l.click[0]({});
+  ok(P.ctx.location.hash === "#/entity/" + target.id, "再點一次同一個節點應開啟它的檔案");
+  P.go("#/network?focus=" + encodeURIComponent(target.id)); gs = nodesOf();
+  ok(panel.innerHTML.includes('href="#/entity/' + target.id + '"') && gs[k].classList.contains("sel"), "#/network?focus=<id> 應直接選取該節點");
+  P.go("#/network?focus=no-such-id"); ok(!P.isErr() && panel.innerHTML.includes("點一下節點"), "focus 指向不在圖上的 id 時不應出錯，也不選取");
+  P.go("#/network?focus=%E0%A4%A"); ok(!P.isErr(), "focus 參數解不開時不應出錯");
+  // 跑到停：不重疊、都在畫布內
+  P.go("#/network"); gs = nodesOf(); P.flush(700);
+  const pos = gs.map(g => (g.getAttribute("transform") || "").match(/translate\(([-\d.e]+),([-\d.e]+)\)/)).map(m => m && [+m[1], +m[2]]);
+  const rad = ents.map(e => 8 + Math.min(10, e.event_ids.length * 2.4));
+  let overlap = 0;
+  if (pos.every(Boolean)) for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++)
+    if (Math.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < rad[i] + rad[j]) overlap++;
+  ok(P.pending() === 0, "動畫應在有限步數內停止");
+  ok(pos.every(Boolean) && overlap === 0 && pos.every((p, i) => p[0] >= rad[i] && p[0] <= 900 - rad[i] && p[1] >= rad[i] && p[1] <= 600 - rad[i]),
+     "穩定後節點不應重疊，且整顆都在畫布內（重疊 " + overlap + " 對）");
+}
 P.go("#/about");
 ok(!P.isErr() && app.innerHTML.includes("關於 NetWeaver") && app.innerHTML.includes("如何閱讀本站"), "關於頁出錯或缺圖例");
+ok(/<link rel="icon" href="data:image\/svg\+xml,/.test(html) && /<meta name="description" content="[^"]{30,}"/.test(html) && /<meta property="og:title" content="[^"]+"/.test(html),
+   "頁面應有網站圖示、描述與分享標題");
 ok(P.ctx.document.title.startsWith("關於｜"), "關於頁分頁標題不對");
 const nAttr = DB.entities.reduce((k, e) => k + (e.related || []).filter(r => r.relation === "attributed-to").length, 0);
 ok(nAttr > 0 && app.innerHTML.includes("（目前 " + nAttr + " 筆）"), "關於頁的人工核可歸因筆數應等於資料（" + nAttr + "）");
@@ -290,6 +379,24 @@ for (const want of ["open", "close", "open"]) {    // 開→關→開：每一�
 }
 ok(count(app.innerHTML, /<details class="src-block" open>/g) === 3, "有宣稱的來源應只預設展開前三份");
 
+// ---- 「← 返回」：上一頁正是它要回去的清單時用瀏覽器的返回（保留捲動位置），否則照連結走 ----
+const clickBack = (X, href, extra) => { let prevented = false; const before = X.stats.back;
+  X.els.app._l.click[0](Object.assign({ target: { closest: s => s === "a.back" ? { getAttribute: () => href } : null }, button: 0, preventDefault() { prevented = true; } }, extra || {}));
+  return [X.stats.back - before, prevented]; };
+ok((els.app._l.click || []).length === 1, "#app 上應只有一個 click 監聽（返回連結用）");
+P.go("#/gallery"); P.go("#/entity/" + DB.entities[0].id);
+ok(app.innerHTML.includes('<a class="back" href="#/gallery">'), "行為者頁應有返回記錄簿的連結");
+ok(same(clickBack(P, "#/gallery"), [1, true]), "從記錄簿點進檔案後，「返回」應用瀏覽器的返回");
+ok(same(clickBack(P, "#/gallery", { metaKey: true }), [0, false]), "按著修飾鍵點「返回」應照連結走（另開分頁）");
+ok(same(clickBack(P, "#/gallery", { button: 1 }), [0, false]), "用中鍵點「返回」應照連結走");
+P.go("#/events?q=Taiwan"); P.go("#/event/" + DB.events[0].id);
+ok(same(clickBack(P, "#/events"), [1, true]), "帶查詢的事件清單也算同一個清單");
+P.go("#/events"); P.last("ev-q", "input")({ target: { value: "" } });
+P.go("#/event/" + DB.events[0].id); P.go("#/entity/" + DB.entities[0].id);
+ok(same(clickBack(P, "#/gallery"), [0, false]), "從別的頁面（事件頁）過來時，「返回」應照連結走");
+{ const F = makeCtx(); F.ctx.location.hash = "#/entity/" + DB.entities[0].id; F.boot();
+  ok(F.app.innerHTML.includes("<h1>" + esc(DB.entities[0].name_zh) + "</h1>") && same(clickBack(F, "#/gallery"), [0, false]), "直接開啟檔案頁（沒有上一頁）時，「返回」應照連結走"); }
+
 // ---- 找不到頁面／怪 id／資料毀損 ----
 P.go("#/nope"); ok(app.innerHTML.includes("找不到頁面"), "未知路由應顯示找不到頁面");
 P.go("#/constructor"); ok(app.innerHTML.includes("找不到頁面") && P.ctx.document.title.startsWith("NetWeaver"), "未知路由的分頁標題不應是內建屬性的內容：" + P.ctx.document.title);
@@ -305,6 +412,42 @@ victim.claims = [{ source_id: "x" }]; P.go("#/entity/" + victim.id);
 ok(!P.isErr() && app.innerHTML.includes(esc(victim.name_zh)), "宣稱缺 text 不應讓頁面出錯");
 victim.claims = keep;
 ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [...P.missing].join(", "));
+
+// ================= A2. 手機寬度：記錄簿分批顯示 =================
+{ const N = makeCtx({ narrow: true, rect: { width: 345, height: 560 } }); N.boot();
+  const total = DB.entities.length, nCards = () => count(N.els.grid.innerHTML, /class="card /g);
+  ok(total > 60, "測試前提不成立：行為者要多於兩批半");
+  ok(nCards() === 24 && N.els["g-more"].innerHTML.includes(">再顯示 24 個（還有 " + (total - 24) + " 個）<") && N.els["f-count"].textContent === total + " / " + total,
+     "窄螢幕應先顯示 24 張，並說明還有幾張；總數照常顯示");
+  N.last("g-more-btn", "click")();
+  ok(nCards() === 48 && N.els["g-more"].innerHTML.includes("還有 " + (total - 48) + " 個"), "按「再顯示」應多顯示一批");
+  ok(N.stats.cardFocus === DB.entities[24].id, "「再顯示」後焦點應移到新出現的第一張，實際：" + N.stats.cardFocus);
+  let guard = 0; while (N.els["g-more"].innerHTML && guard++ < 12) N.last("g-more-btn", "click")();
+  ok(nCards() === total && N.els["g-more"].innerHTML === "", "一直按「再顯示」應顯示全部，按鈕消失");
+  const cat = "state-media", nCat = DB.entities.filter(e => e.category === cat).length;
+  ok(nCat > 24, "測試前提不成立：" + cat + " 類要多於一批");
+  N.last("f-cat", "change")({ target: { value: cat } });
+  ok(nCards() === 24 && N.els["g-more"].innerHTML.includes(">再顯示 " + Math.min(24, nCat - 24) + " 個（還有 " + (nCat - 24) + " 個）<"), "條件一變應從第一批重新開始（不沿用先前展開的數量）");
+  N.last("f-q", "input")({ target: { value: "zzz-no-such-term" } });
+  ok(nCards() === 0 && N.els["g-more"].innerHTML === "" && N.els.grid.innerHTML.includes("沒有符合條件的行為者"), "查無結果時不應有「再顯示」");
+  // 手機大小的畫布（345×560）：節點比桌面擠得多，防重疊在這裡才看得出有沒有作用
+  N.go("#/network");
+  const gs = N.ns().filter(e => e._tag === "g" && /(^| )net-node( |$)/.test(e.getAttribute("class") || ""));
+  const inG = new Set(); DB.entities.forEach(e => e.related.forEach(r => { if (r.target_id !== e.id && DB.entities.some(x => x.id === r.target_id)) { inG.add(e.id); inG.add(r.target_id); } }));
+  const rad = DB.entities.filter(e => inG.has(e.id)).map(e => 8 + Math.min(10, e.event_ids.length * 2.4));
+  N.flush(700);
+  const pos = gs.map(g => (g.getAttribute("transform") || "").match(/translate\(([-\d.e]+),([-\d.e]+)\)/)).map(m => m && [+m[1], +m[2]]);
+  let overlap = 0;
+  if (pos.every(Boolean)) for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++)
+    if (Math.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < rad[i] + rad[j]) overlap++;
+  ok(!N.isErr() && N.els["net-svg"].getAttribute("viewBox") === "0 0 345 560" && N.pending() === 0, "窄螢幕的關聯圖應以手機畫布大小為座標，並在有限步數內停止");
+  ok(gs.length === rad.length && pos.every(Boolean) && overlap === 0 && pos.every((p, i) => p[0] >= rad[i] && p[0] <= 345 - rad[i] && p[1] >= rad[i] && p[1] <= 560 - rad[i]),
+     "手機畫布上穩定後節點不應重疊，且整顆都在畫布內（重疊 " + overlap + " 對）"); }
+// ================= A3. 系統設定「減少動態效果」：關聯圖不播動畫 =================
+{ const RM = makeCtx({ reduced: true }); RM.boot(); RM.stats.tvals.clear(); RM.go("#/network");
+  const n = RM.ns().filter(e => e._tag === "g" && /net-node/.test(e.getAttribute("class") || "")).length;
+  ok(!RM.isErr() && RM.pending() === 0, "減少動態效果時不應排入任何動畫");
+  ok(n > 10 && RM.stats.tvals.size > n * 1.5, "減少動態效果時應直接算到穩定並畫出最後位置（不是停在初始位置）：節點 " + n + "、不同位置 " + RM.stats.tvals.size); }
 
 // ================= B. 壞資料：集合缺漏、混入 null、與內建屬性同名的 id =================
 const B = makeCtx({ mutate(db) {
@@ -380,7 +523,7 @@ print("前端冒煙測試（真實資料逐頁渲染）")
 if out.returncode != 0:
     print("✗ node 執行失敗：", (out.stderr or out.stdout)[-1200:]); raise SystemExit(1)
 res = json.loads(out.stdout.strip().splitlines()[-1])
-print(f"  走訪 {res['pages']} 個詳細頁＋清單頁與三份壞資料，共 {res['checks']} 項檢查")
+print(f"  走訪 {res['pages']} 個詳細頁＋清單頁、手機寬度、減少動態與三份壞資料，共 {res['checks']} 項檢查")
 if res["nFails"]:
     print(f"✗ {res['nFails']} 項失敗："); [print("   -", f) for f in res["fails"]]; raise SystemExit(1)
 print("✓ 通過")

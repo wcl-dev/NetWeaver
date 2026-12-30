@@ -4,6 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NetWeaver — 台灣 FIMI 行為者記錄簿</title>
+<meta name="description" content="NetWeaver 整理公開研究中，在針對台灣的境外資訊操弄（FIMI）裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="NetWeaver — 台灣 FIMI 行為者記錄簿" />
+<meta property="og:description" content="整理公開研究中，在針對台灣的境外資訊操弄（FIMI）裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
+<meta name="theme-color" content="#0b0e14" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M9 22L16 9l7 13z' fill='none' stroke='%233fb6a8' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='3.4' fill='%233fb6a8'/%3E%3Ccircle cx='9' cy='22' r='3.4' fill='%23f0594f'/%3E%3Ccircle cx='23' cy='22' r='3.4' fill='%235b9bf5'/%3E%3C/svg%3E" />
 <style>
   :root {
     --bg: #0b0e14;
@@ -22,7 +28,15 @@
     --accent-dim: #2c7d74;
     --accent-soft: #16302e;
     --label: #a8b2c4;          /* 小字標籤：對比 ≥4.5 */
-    --radius: 10px;
+    /* 文字色只用 --text／--text-2／--muted／--label／--accent（在各底色上皆 ≥4.5:1）；
+       --muted-2 與 --accent-dim 對比不足，只給邊框、色條、箭頭等非文字用。 */
+    --text-2: #cfd6e3;         /* 內文次要 */
+    --on-accent: #0b0e14;      /* 實色底（強調色、角色色）上的字 */
+    --header-bg: rgba(11,14,20,0.92);
+    --warn-soft: #3a2e15; --warn-border: #5a4520; --warn-text: #d7c79c;
+    --edge: #3a455c; --edge-quote: #3ecf8e;
+    /* 圓角級距：標記／輸入與按鈕／列與區塊／卡片與面板／膠囊 */
+    --r-xs: 4px; --r-sm: 7px; --r-md: 8px; --radius: 10px; --r-pill: 20px;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --sans: -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   }
@@ -41,7 +55,7 @@
   /* ---- layout ---- */
   header.site {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(11,14,20,0.92);
+    background: var(--header-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
   }
@@ -57,7 +71,7 @@
   .brand .sub { color: var(--muted); font-size: 12.5px; }
   nav.tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
   nav.tabs a {
-    color: var(--muted); padding: 6px 13px; border-radius: 7px;
+    color: var(--muted); padding: 6px 13px; border-radius: var(--r-sm);
     font-size: 14px; transition: background .15s, color .15s;
   }
   nav.tabs a:hover { background: var(--panel-2); color: var(--text); text-decoration: none; }
@@ -82,18 +96,18 @@
   }
   .filters input[type=search], .filters select {
     background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
-    border-radius: 7px; padding: 8px 11px; font-size: 13.5px; font-family: var(--sans);
+    border-radius: var(--r-sm); padding: 8px 11px; font-size: 13.5px; font-family: var(--sans);
   }
   .filters input[type=search] { min-width: 210px; flex: 1 1 210px; }
-  .filters input[type=search]::placeholder { color: var(--muted-2); }
+  .filters input[type=search]::placeholder { color: var(--muted); opacity: 1; }
   .role-chips { display: flex; gap: 6px; }
   .role-chips button {
     background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
-    padding: 7px 12px; border-radius: 20px; font-size: 13px; cursor: pointer;
+    padding: 7px 12px; border-radius: var(--r-pill); font-size: 13px; cursor: pointer;
     font-family: var(--sans); transition: all .12s;
   }
   .role-chips button:hover { color: var(--text); }
-  .role-chips button.on { color: #0b0e14; font-weight: 600; border-color: transparent; }
+  .role-chips button.on { color: var(--on-accent); font-weight: 600; border-color: transparent; }
   .role-chips button.on[data-role=all] { background: var(--accent); }
   .role-chips button.on[data-role=attacker] { background: var(--attacker); }
   .role-chips button.on[data-role=collaborator] { background: var(--collaborator); }
@@ -117,13 +131,13 @@
   .card .c-top { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
   .card .name-zh { font-size: 16.5px; font-weight: 600; margin: 0 0 1px; }
   .card .name-en { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-  .card .summary { font-size: 13px; color: #c2cad8; margin: 9px 0 12px; min-height: 38px; }
+  .card .summary { font-size: 13px; color: var(--text-2); margin: 9px 0 12px; min-height: 38px; }
   .card .c-bottom { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
   .card .c-bottom .m { display: flex; align-items: center; gap: 4px; font-family: var(--mono); }
 
   /* ---- badges / pills ---- */
   .pill {
-    font-size: 11.5px; padding: 2px 9px; border-radius: 20px; font-weight: 500;
+    font-size: 12px; padding: 2px 9px; border-radius: var(--r-pill); font-weight: 500;
     border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
   }
   .pill.cat { background: var(--panel-2); }
@@ -131,16 +145,16 @@
   .role-dot.attacker { background: var(--attacker); }
   .role-dot.collaborator { background: var(--collaborator); }
   .role-dot.amplifier { background: var(--amplifier); }
-  .pill.role { color: #0b0e14; border: none; font-weight: 600; }
+  .pill.role { color: var(--on-accent); border: none; font-weight: 600; }
   .pill.role.attacker { background: var(--attacker); }
   .pill.role.collaborator { background: var(--collaborator); }
   .pill.role.amplifier { background: var(--amplifier); }
-  .conf { font-family: var(--mono); font-size: 11px; }
+  .conf { font-family: var(--mono); font-size: 12px; }
   .conf .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
   .conf.high .dot { background: var(--accent); }
   .conf.medium .dot { background: var(--collaborator); }
   .conf.low .dot { background: var(--muted-2); }
-  .pill.sens { background: #3a2e15; color: var(--collaborator); border-color: #5a4520; }
+  .pill.sens { background: var(--warn-soft); color: var(--collaborator); border-color: var(--warn-border); }
   .filters .toggle { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
   .filters .toggle input { accent-color: var(--collaborator); }
 
@@ -155,8 +169,8 @@
   .dossier-head.role-collaborator::before { background: var(--collaborator); }
   .dossier-head.role-amplifier::before { background: var(--amplifier); }
   .dossier-head .file-meta {
-    font-family: var(--mono); font-size: 11.5px; color: var(--muted-2);
-    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    letter-spacing: 1px; margin-bottom: 10px;
   }
   .dossier-head h1 { margin: 0 0 3px; font-size: 27px; }
   .dossier-head .name-en { color: var(--muted); font-family: var(--mono); font-size: 14px; }
@@ -168,17 +182,17 @@
     font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
     border-bottom: 1px solid var(--border-soft); padding-bottom: 8px; margin: 0 0 14px;
   }
-  .section p.body { margin: 0 0 8px; color: #cfd6e3; font-size: 14.5px; }
+  .section p.body { margin: 0 0 8px; color: var(--text-2); font-size: 14.5px; }
 
   .ind-list { list-style: none; padding: 0; margin: 0; }
   .ind-list li {
     background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent-dim);
-    padding: 9px 13px; margin-bottom: 7px; border-radius: 6px; font-size: 13.5px; color: #cdd5e2;
+    padding: 9px 13px; margin-bottom: 7px; border-radius: var(--r-sm); font-size: 13.5px; color: var(--text-2);
   }
 
   .link-row {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px;
-    background: var(--panel); border: 1px solid var(--border-soft); border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-md);
     cursor: pointer; transition: border-color .12s, background .12s;
   }
   .link-row:hover { border-color: var(--accent-dim); background: var(--panel-2); }
@@ -187,48 +201,48 @@
   .link-row .lr-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px;
     display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
   .link-row .lr-date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .rel-label { font-family: var(--mono); font-size: 11.5px; color: var(--accent); white-space: nowrap; }
+  .rel-label { font-family: var(--mono); font-size: 12px; color: var(--accent); white-space: nowrap; }
 
   .chips { display: flex; gap: 8px; flex-wrap: wrap; }
   .chip {
-    background: var(--panel-2); border: 1px solid var(--border); border-radius: 20px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-pill);
     padding: 5px 13px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
   }
   .chip:hover { border-color: var(--accent-dim); }
   .chip .role-dot { width: 8px; height: 8px; }
-  .narr-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 11px; font-size: 13px; color: #cdd5e2; }
+  .narr-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 4px 11px; font-size: 13px; color: var(--text-2); }
 
   .src-list { list-style: none; padding: 0; margin: 0; }
   .src-list li { padding: 8px 0; border-bottom: 1px solid var(--border-soft); font-size: 13.5px; }
   .src-list li:last-child { border-bottom: none; }
-  .src-list .org { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .src-list .org { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 
   /* ---- v2: 來源 chips (B-lite) ---- */
   .src-basis { margin: 12px 0 2px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .src-basis .lbl { font-size: 11px; color: var(--muted-2); font-family: var(--mono); text-transform: uppercase; letter-spacing: .5px; }
-  .src-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 12px; color: #cdd5e2; text-decoration: none; }
+  .src-basis .lbl { font-size: 12px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .5px; }
+  .src-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 3px 10px; font-size: 12px; color: var(--text-2); text-decoration: none; }
   .src-chip:hover { border-color: var(--accent-dim); color: var(--text); text-decoration: none; }
-  .src-chip .src-org { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+  .src-chip .src-org { color: var(--muted); font-family: var(--mono); font-size: 12px; }
   /* ---- v2: operator 分組 / roll-up ---- */
   .op-block { margin-bottom: 12px; }
   .op-block .op-lbl { font-size: 13px; color: var(--text); margin: 0 0 7px; display: flex; align-items: center; gap: 7px; }
-  .op-note { font-size: 12px; color: var(--label); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
-  .rollup-chain { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 400; }
-  .brand .v2 { font-family: var(--mono); font-size: 10px; color: #0b0e14; background: var(--accent); border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
+  .op-note { font-size: 12px; color: var(--label); border: 1px solid var(--border); border-radius: var(--r-xs); padding: 0 6px; }
+  .rollup-chain { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 400; }
+  .brand .v2 { font-family: var(--mono); font-size: 12px; color: var(--on-accent); background: var(--accent); border-radius: var(--r-xs); padding: 1px 6px; margin-left: 4px; }
   .brand .v2:empty { display: none; }                  /* 資料沒載到時不留一塊空的色塊 */
   /* ---- v2.1: claim 卡（真 B，按來源分組）---- */
   /* ---- v2.2: 來源與宣稱合併（一份報告一塊）---- */
-  .src-block { border: 1px solid var(--border-soft); border-radius: 8px; margin-bottom: 10px; background: var(--panel); }
+  .src-block { border: 1px solid var(--border-soft); border-radius: var(--r-md); margin-bottom: 10px; background: var(--panel); }
   .src-block[open] { border-color: var(--border); }
   .src-sum { list-style: none; cursor: pointer; padding: 11px 14px; display: flex; flex-wrap: wrap;
     align-items: center; gap: 4px 10px; font-size: 13.5px; min-height: 44px; }
   .src-sum::-webkit-details-marker { display: none; }
-  .src-sum::before { content: "\25B8"; color: var(--muted-2); margin-right: 2px; font-size: 11px; }
+  .src-sum::before { content: "\25B8"; color: var(--muted-2); margin-right: 2px; font-size: 12px; }
   .src-block[open] .src-sum::before { content: "\25BE"; }
-  .src-sum .src-org { font-family: var(--mono); color: var(--accent-dim); }
-  .src-sum .src-ttl { color: #cdd5e2; flex: 1 1 260px; }
+  .src-sum .src-org { font-family: var(--mono); color: var(--accent); }
+  .src-sum .src-ttl { color: var(--text-2); flex: 1 1 260px; }
   .src-sum .rep-date { font-family: var(--mono); font-size: 12px; color: var(--label); }
-  .src-sum .src-n { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 10px; }
+  .src-sum .src-n { font-family: var(--mono); font-size: 12px; padding: 1px 7px; border-radius: var(--r-pill); }
   .src-sum .src-n.has { color: var(--accent); background: var(--accent-soft); }
   .src-sum .src-n.none { color: var(--label); border: 1px solid var(--border); }
   .src-body { padding: 2px 14px 12px; }
@@ -241,52 +255,52 @@
   details.more > summary::-webkit-details-marker { display: none; }
   details.more > summary::before { content: "\FF0B "; }
   details.more[open] > summary::before { content: "\FF0D "; }
-  .src-empty { border: 1px dashed var(--border); border-radius: 8px; margin-top: 10px; }
+  .src-empty { border: 1px dashed var(--border); border-radius: var(--r-md); margin-top: 10px; }
   .src-empty > summary { cursor: pointer; padding: 0 14px; min-height: 44px; display: flex; align-items: center;
     font-size: 13px; color: var(--label); }
   /* ---- 引文共現 ---- */
-  .qco { border: 1px solid var(--border-soft); border-radius: 8px; margin-bottom: 8px; background: transparent; }
+  .qco { border: 1px solid var(--border-soft); border-radius: var(--r-md); margin-bottom: 8px; background: transparent; }
   .qco > summary { list-style: none; cursor: pointer; padding: 10px 14px; min-height: 44px;
     display: flex; justify-content: space-between; align-items: center; }
   .qco > summary::-webkit-details-marker { display: none; }
-  .qco > summary::before { content: "\25B8"; color: var(--muted-2); margin-right: 8px; font-size: 11px; }
+  .qco > summary::before { content: "\25B8"; color: var(--muted-2); margin-right: 8px; font-size: 12px; }
   .qco[open] > summary::before { content: "\25BE"; }
-  .qco-name { color: #dfe6f0; font-size: 14px; flex: 1; }
-  .qco-n { font-family: var(--mono); font-size: 11.5px; color: var(--label); }
+  .qco-name { color: var(--text); font-size: 14px; flex: 1; }
+  .qco-n { font-family: var(--mono); font-size: 12px; color: var(--label); }
   .qco-body { padding: 0 14px 12px; }
   .qco-quote { border-left: 2px solid var(--accent-dim); padding: 8px 12px; margin-bottom: 8px;
-    font-size: 13.5px; color: #dfe6f0; line-height: 1.55; background: var(--panel); border-radius: 0 6px 6px 0; }
-  .qco-src { margin-top: 5px; font-family: var(--mono); font-size: 11.5px; color: var(--label); }
-  .claim { background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 0 0 7px 12px; border-radius: 6px; font-size: 14px; color: #dfe6f0; line-height: 1.55; }
+    font-size: 13.5px; color: var(--text); line-height: 1.55; background: var(--panel); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .qco-src { margin-top: 5px; font-family: var(--mono); font-size: 12px; color: var(--label); }
+  .claim { background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 0 0 7px 12px; border-radius: var(--r-sm); font-size: 14px; color: var(--text); line-height: 1.55; }
   /* 敘述角色：邊條顏色分層，證據份量重的在上、顏色實 */
   .claim.k-member { border-left-color: var(--accent-dim); }
   .claim.k-cite   { border-left-color: var(--muted-2); }
-  .claim.k-method { border-left-color: var(--border); color: #aeb8c6; }
-  .claim-kind { display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em;
-    color: var(--muted); border: 1px solid var(--border-soft); border-radius: 3px;
+  .claim.k-method { border-left-color: var(--border); color: var(--label); }
+  .claim-kind { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .04em;
+    color: var(--muted); border: 1px solid var(--border-soft); border-radius: var(--r-xs);
     padding: 1px 6px; margin-right: 8px; vertical-align: 1.5px; white-space: nowrap; cursor: help; }
   .claim.k-desc .claim-kind { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-soft); }
   /* 鍵盤焦點：摺疊控制與連結都要看得見焦點 */
   summary:focus-visible, a:focus-visible, button:focus-visible, .link-row:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
   /* 卡片、事件列、參與者 chip 是真正的連結：鍵盤可達、可開新分頁、可複製連結 */
   a.card, a.link-row, a.chip { color: inherit; text-decoration: none; }
   a.card { display: block; }
   a.card:hover, a.link-row:hover, a.chip:hover { text-decoration: none; }
   a.card:focus-visible { border-radius: var(--radius); }
-  a.chip:focus-visible { border-radius: 20px; }
+  a.chip:focus-visible { border-radius: var(--r-pill); }
   /* 空狀態說明、載入失敗的重試鈕 */
   .none-note { color: var(--label); font-size: 13.5px; margin: 0; }
-  .empty .retry { margin-top: 14px; background: var(--accent); color: #0b0e14; border: none; border-radius: 7px;
+  .empty .retry { margin-top: 14px; background: var(--accent); color: var(--on-accent); border: none; border-radius: var(--r-sm);
     padding: 0 18px; min-height: 44px; font-size: 14px; font-weight: 600; font-family: var(--sans); cursor: pointer; }
   .empty .dev-note { margin-top: 12px; font-size: 12.5px; color: var(--label); }
   .stat-strip .s.upd b { font-size: 14px; }
   /* ---- 第二階段：頁內目錄、搜尋命中、圖例、敘事／來源頁 ---- */
   .section { scroll-margin-top: 76px; }
   .section h2:focus { outline: none; }
-  .section h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }  /* 鍵盤跳轉到這一節時看得到 */
+  .section h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-xs); }  /* 鍵盤跳轉到這一節時看得到 */
   .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 22px; }
-  .toc button { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 20px;
+  .toc button { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-pill);
     padding: 0 14px; min-height: 36px; font-size: 13px; font-family: var(--sans); cursor: pointer; }
   .toc button:hover { border-color: var(--accent-dim); }
   .toc button .n { color: var(--label); font-family: var(--mono); font-size: 12px; margin-left: 6px; }
@@ -296,34 +310,35 @@
   .text-btn:hover { text-decoration: underline; }
   .role-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--label); }
   .card .hit { font-size: 12.5px; color: var(--label); border-top: 1px dashed var(--border-soft); margin: 0 0 10px; padding-top: 8px; }
-  .card .hit mark { background: var(--accent-soft); color: var(--text); border-radius: 3px; padding: 0 2px; }
+  .card .hit mark { background: var(--accent-soft); color: var(--text); border-radius: var(--r-xs); padding: 0 2px; }
   .also { font-size: 13.5px; color: var(--label); margin: -6px 0 14px; min-height: 0; }
   .also:empty { display: none; }
   .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 18px; }
-  .legend .lg-item { background: var(--panel); border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px 14px;
-    font-size: 13.5px; color: #cfd6e3; }
+  .legend .lg-item { background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 12px 14px;
+    font-size: 13.5px; color: var(--text-2); }
   .legend .lg-item b { display: flex; align-items: center; gap: 7px; color: var(--text); margin-bottom: 4px; font-size: 14px; }
   .prose h2 { font-size: 18px; margin: 32px 0 8px; }
-  .prose ul { color: #cfd6e3; font-size: 14.5px; padding-left: 22px; margin: 6px 0 14px; }
+  .prose ul { color: var(--text-2); font-size: 14.5px; padding-left: 22px; margin: 6px 0 14px; }
   .prose li { margin-bottom: 4px; }
   .narr-kids { margin: 0 0 8px 20px; padding-left: 12px; border-left: 1px solid var(--border-soft); }
   a.narr-chip { text-decoration: none; }
   a.narr-chip:hover { border-color: var(--accent-dim); text-decoration: none; }
   a.pill:hover { color: var(--text); text-decoration: none; border-color: var(--accent-dim); }
   .src-row-meta { font-family: var(--mono); font-size: 12px; color: var(--label); }
-  @media (max-width: 620px) { .section { scroll-margin-top: 150px; } }
+  @media (max-width: 620px) { .section { scroll-margin-top: 12px; } }   /* 手機上標題列不置頂 */
   /* 區塊標題原本小於內文，層級反了 */
   .section h2 { font-size: 17px; letter-spacing: .04em; color: var(--text); }
 
   /* ---- network ---- */
   .net-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
   #net-svg { display: block; width: 100%; height: 600px; background:
-    radial-gradient(circle at 50% 40%, #131a28 0%, #0b0e14 75%); cursor: grab; }
+    radial-gradient(circle at 50% 40%, var(--panel) 0%, var(--bg) 75%); cursor: default; touch-action: pan-y; }
   #net-svg.grabbing { cursor: grabbing; }
-  .net-edge.q { stroke: #3ecf8e; stroke-opacity: .42; stroke-width: 1.2; stroke-dasharray: 2 3; }
+  .net-edge.q { stroke: var(--edge-quote); stroke-opacity: .42; stroke-width: 1.2; stroke-dasharray: 2 3; }
   .net-legend { display: flex; gap: 20px; flex-wrap: wrap; padding: 13px 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
   .net-legend .lg { display: flex; align-items: center; gap: 7px; }
-  .net-node-label { font-size: 11px; fill: var(--text); font-family: var(--sans); pointer-events: none;
+  .net-node-label { font-size: 12px; fill: var(--text); font-family: var(--sans); pointer-events: none;
+    paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round;   /* 描邊：壓在線上也看得清 */
     opacity: 0; transition: opacity .12s; }              /* 預設隱藏，避免 113 標籤打架 */
   .net-node:hover .net-node-label { opacity: 1; }         /* 滑過才顯示 */
   .net-node.hub .net-node-label { opacity: .82; }         /* 樞紐節點（明確關係度數高）常駐 */
@@ -333,25 +348,100 @@
   .net-toggle { display: flex; align-items: center; gap: 7px; margin-left: auto; font-size: 12.5px;
     color: var(--muted); cursor: pointer; user-select: none; }
   .net-toggle input { cursor: pointer; }
-  .net-edge { stroke: #3a455c; stroke-opacity: .55; }
+  .net-edge { stroke: var(--edge); stroke-opacity: .55; }
   .net-edge.co { stroke-dasharray: 3 3; stroke-opacity: .3; }
-  .net-node { cursor: pointer; }
-  .net-node:hover circle { stroke: #fff; stroke-width: 2px; }
+  .net-node { cursor: pointer; touch-action: none; }        /* 節點可拖曳；空白處仍可上下捲動頁面 */
+  .net-node circle.hit { fill: transparent; }
+  .net-node circle.dot { fill: var(--muted); fill-opacity: .9; stroke: var(--bg); stroke-width: 1.5; }
+  .net-node.attacker circle.dot { fill: var(--attacker); }
+  .net-node.collaborator circle.dot { fill: var(--collaborator); }
+  .net-node.amplifier circle.dot { fill: var(--amplifier); }
+  .net-node:hover circle.dot { stroke: var(--text); stroke-width: 2px; }
+  /* 選取：自己與鄰居亮出名稱，其餘變淡 */
+  .net-node.sel circle.dot { stroke: var(--text); stroke-width: 2.5px; fill-opacity: 1; }
+  .net-node.sel .net-node-label, .net-node.nb .net-node-label { opacity: 1; }
+  .net-node.sel .net-node-label { font-weight: 600; }
+  #net-svg.has-sel .net-node:not(.sel):not(.nb) { opacity: .3; }
+  #net-svg.has-sel .net-edge { stroke-opacity: .12; }
+  #net-svg.has-sel .net-edge.on { stroke: var(--accent); stroke-opacity: .9; stroke-width: 1.6; }
+  .net-panel { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--label); min-height: 46px; }
+  .np-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); font-size: 15px; }
+  .np-open { margin-left: auto; font-size: 13.5px; }
+  .np-rels { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .np-rels li { display: flex; align-items: center; gap: 7px; font-size: 13.5px; }
+  .lg-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--edge); }
+  .lg-line.dash { border-top-style: dashed; }
+  .lg-line.q { border-top-color: var(--edge-quote); }
+  .net-list { margin-top: 14px; }
+  .nl-body { padding: 4px 14px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 18px; }
+  .nl-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); }
 
   /* ---- about ---- */
   .prose { max-width: 760px; }
-  .prose p { color: #cfd6e3; font-size: 14.5px; }
+  .prose p { color: var(--text-2); font-size: 14.5px; }
   .callout {
     background: var(--panel); border: 1px solid var(--collaborator); border-left: 4px solid var(--collaborator);
-    border-radius: 8px; padding: 14px 16px; margin: 18px 0; font-size: 13.5px; color: #d7c79c;
+    border-radius: var(--r-md); padding: 14px 16px; margin: 18px 0; font-size: 13.5px; color: var(--warn-text);
   }
   .empty { color: var(--muted); font-size: 14px; padding: 40px; text-align: center; }
-  footer.site { border-top: 1px solid var(--border); color: var(--muted-2); font-size: 12px; }
+  footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; }
   footer.site .fin { max-width: 1180px; margin: 0 auto; padding: 20px; }
 
+  /* ---- 第三階段：記錄簿的排序／更多篩選／分批顯示 ---- */
+  .lead-links { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+  .f-extra { display: contents; }                       /* 桌面：進階篩選直接排在同一列 */
+  .more-btn { display: none; background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: var(--r-sm); padding: 0 12px; font-size: 13px; font-family: var(--sans); cursor: pointer; }
+  .more-btn .n { color: var(--accent); margin-left: 4px; }
+  .more-cards { display: block; width: 100%; margin: 14px 0 0; background: var(--panel); border: 1px solid var(--border);
+    color: var(--accent); border-radius: var(--radius); min-height: 48px; font-size: 14px; font-family: var(--sans); cursor: pointer; }
+  .more-cards:hover { border-color: var(--accent-dim); }
+
+  /* ---- 觸控：手指點得到（44px）；滑鼠維持原本的密度 ---- */
+  @media (pointer: coarse), (max-width: 620px) {
+    nav.tabs a, .role-chips button, .toc button, .more-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .filters input[type=search], .filters select, .filters .toggle, .text-btn { min-height: 44px; }
+    .chip, .narr-chip, .src-chip, a.pill { min-height: 36px; display: inline-flex; align-items: center; }
+    .back { min-height: 44px; display: inline-flex; align-items: center; margin-bottom: 6px; }
+  }
+
+  /* ---- 手機版面 ---- */
   @media (max-width: 620px) {
-    .stat-strip { gap: 16px; }
-    nav.tabs { width: 100%; margin-left: 0; }
+    header.site { position: static; }                   /* 置頂標題列在手機上佔掉一成多的畫面 */
+    .nav-inner { padding: 10px 14px 6px; gap: 4px 12px; }
+    nav.tabs { width: 100%; margin-left: 0; gap: 2px; }
+    nav.tabs a { flex: 1 1 auto; padding: 0 6px; }
+    main { padding: 16px 14px 60px; }
+    .page-head { margin-bottom: 14px; }
+    .page-head h1 { font-size: 21px; }
+    .page-head p.lead { font-size: 14px; }
+    .lead-more { display: none; }                       /* 第二句起的說明：手機上先讓出畫面給內容 */
+    .stat-strip { gap: 4px 14px; margin-top: 10px; }
+    .stat-strip .s b { font-size: 15px; }
+    .stat-strip .s.upd b { font-size: 12.5px; }
+    .filters { margin: 14px 0 12px; padding: 10px; gap: 8px; }
+    .role-chips { flex: 1 1 100%; }
+    .role-chips button { flex: 1 1 auto; padding: 0 8px; }
+    .more-btn { display: inline-flex; }
+    .filters:not(.open) .f-extra { display: none; }
+    .filters.open .f-extra { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; order: 5; }
+    .filters.open .f-extra select { flex: 1 1 140px; min-width: 0; }
+    .grid { gap: 10px; }
+    .card { padding: 13px 14px; }
+    .card .c-top { margin-bottom: 6px; flex-wrap: wrap; row-gap: 4px; }
+    .card .name-en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card .summary { margin: 6px 0 9px; min-height: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card .c-bottom { flex-wrap: wrap; row-gap: 2px; }
+    .dossier-head { padding: 16px; }
+    .dossier-head h1 { font-size: 23px; }
+    .link-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+    #net-svg { height: min(72vh, 560px); }
+    .net-legend { gap: 8px 14px; padding: 10px 12px; }
+    .net-toggle { margin-left: 0; min-height: 44px; }
+    .np-open { margin-left: 0; flex-basis: 100%; min-height: 36px; display: inline-flex; align-items: center; }
+    .np-rels li, .nl-row a { min-height: 36px; }
+    .nl-row a { display: inline-flex; align-items: center; }
+    .link-row .lr-sub { -webkit-line-clamp: 2; }
   }
 </style>
 </head>
@@ -589,7 +679,8 @@ function bootNetWeaver() {
 
 
   function entityCard(e, hit) {
-    const evN = asArr(e.event_ids).length;                  // 一定是數字：壞資料的 length 不得進 HTML
+    // 一定是數字：壞資料的 length 不得進 HTML
+    const evN = asArr(e.event_ids).length, clN = asArr(e.claims).length, srcN = asArr(e.source_ids).length;
     return `<a class="card role-${esc(e.role)}" href="#/entity/${esc(e.id)}">
       <div class="c-top">${catPill(e.category)} <span class="role-tag"><span class="role-dot ${esc(e.role)}"></span>${esc(ROLE[e.role]||e.role||"")}</span>${e.sensitivity==='domestic-named'?'<span class="pill sens" title="在地具名行為者：依公開研究中性收錄，可篩除">在地具名</span>':''}</div>
       <div class="name-zh">${esc(e.name_zh)}</div>
@@ -597,7 +688,9 @@ function bootNetWeaver() {
       <div class="summary">${esc(e.summary_zh || "")}</div>
       ${hit ? `<div class="hit">宣稱中提到：${hit}</div>` : ""}
       <div class="c-bottom">
-        <span class="m" title="現身事件數">⊙ ${evN} 事件</span>
+        ${evN ? `<span class="m" title="被記錄涉入的事件數">⊙ ${evN} 事件</span>` : ""}
+        ${clN ? `<span class="m" title="來源原文中關於它的逐字宣稱數">❝ ${clN} 條宣稱</span>`
+              : `<span class="m" title="這份檔案引用的來源數">${srcN} 份來源</span>`}
         <span class="m">${esc(ORIGIN[e.origin] || e.origin)}</span>
         ${confBadge(e.confidence)}
       </div>
@@ -605,7 +698,16 @@ function bootNetWeaver() {
   }
 
   // ===================== GALLERY =====================
-  const gState = { q: "", role: "all", cat: "all", origin: "all", hideSensitive: false };
+  const gState = { q: "", role: "all", cat: "all", origin: "all", hideSensitive: false, sort: "default", shown: 0 };
+  const ORD = Object.create(null); DB.entities.forEach((e, i) => { ORD[e.id] = i; });     // 登錄順序
+  const G_SORTS = [["default", "登錄順序"], ["recent", "最近登錄在前"], ["events", "事件多→少"], ["claims", "宣稱多→少"]];
+  const G_SORT_FN = Object.assign(Object.create(null), {
+    recent: (a, b) => ORD[b.id] - ORD[a.id],
+    events: (a, b) => asArr(b.event_ids).length - asArr(a.event_ids).length,
+    claims: (a, b) => asArr(b.claims).length - asArr(a.claims).length });
+  const G_PAGE = 24;                                      // 窄螢幕每批顯示的卡片數
+  const isNarrow = () => !!(window.matchMedia && window.matchMedia("(max-width: 620px)").matches);
+  const extraOn = () => gState.cat !== "all" || gState.origin !== "all" || gState.sort !== "default" || gState.hideSensitive;
 
   function renderGallery() {
     setTab("gallery");
@@ -613,7 +715,8 @@ function bootNetWeaver() {
     app.innerHTML = `
       <div class="page-head">
         <h1>行為者記錄簿（Actor Registry）</h1>
-        <p class="lead">台灣面對的境外資訊操弄 (FIMI) 中，被公開研究記錄的行為者。點任一卡片查看檔案與其現身的事件。<a href="#/about">如何閱讀角色、信心與各種標記 →</a></p>
+        <p class="lead">台灣面對的境外資訊操弄 (FIMI) 中，被公開研究記錄的行為者。<span class="lead-more">點任一卡片查看檔案與其現身的事件。</span></p>
+        <p class="lead-links"><a href="#/about">如何閱讀角色、信心與各種標記 →</a></p>
         <div class="stat-strip">
           <div class="s"><b>${DB.entities.length}</b><span>行為者</span></div>
           <div class="s"><b>${DB.events.length}</b><span>事件</span></div>
@@ -622,25 +725,32 @@ function bootNetWeaver() {
           ${META.updated?`<div class="s upd"><span>最後更新</span><b>${esc(META.updated)}</b></div>`:""}
         </div>
       </div>
-      <div class="filters">
+      <div class="filters${extraOn() ? " open" : ""}" id="g-filters">
         <input type="search" id="f-q" aria-label="搜尋行為者" placeholder="搜尋名稱、摘要、宣稱原文（空白=AND、OR、-排除）" value="${esc(gState.q)}" />
         <div class="role-chips" id="f-role">
           ${["all","attacker","collaborator","amplifier"].map(r =>
             `<button type="button" data-role="${r}" aria-pressed="${gState.role===r}" class="${gState.role===r?"on":""}">${r==="all"?"全部":ROLE[r]}</button>`).join("")}
         </div>
+        <button type="button" class="more-btn" id="f-more" aria-expanded="${extraOn() ? "true" : "false"}" aria-controls="f-extra">更多篩選<span class="n" id="f-more-n"></span></button>
+        <div class="f-extra" id="f-extra">
         <select id="f-cat" aria-label="類別">
           <option value="all">所有類別</option>
           ${cats.map(c => `<option value="${esc(c)}" ${gState.cat===c?"selected":""}>${esc(CAT[c]||c)}</option>`).join("")}
         </select>
-        <select id="f-origin" aria-label="來源地">
-          <option value="all">所有來源地</option>
+        <select id="f-origin" aria-label="所在地">
+          <option value="all">不限所在地</option>
           ${["PRC","TW","HK","other"].map(o => `<option value="${o}" ${gState.origin===o?"selected":""}>${ORIGIN[o]}</option>`).join("")}
         </select>
+        <select id="f-sort" aria-label="排序">
+          ${G_SORTS.map(([v, label]) => `<option value="${v}" ${gState.sort===v?"selected":""}>排序：${label}</option>`).join("")}
+        </select>
         <label class="toggle"><input type="checkbox" id="f-sens" ${gState.hideSensitive?"checked":""} /> 隱藏在地具名</label>
+        </div>
         <span class="count" id="f-count" role="status"></span>
       </div>
       <div class="also" id="f-also"></div>
-      <div class="grid" id="grid"></div>`;
+      <div class="grid" id="grid"></div>
+      <div id="g-more"></div>`;
 
     const draw = () => { try {
       const q = gState.q.trim().toLowerCase();
@@ -652,10 +762,25 @@ function bootNetWeaver() {
         if (q && !matchBoolean(entityHay(e).all, gState.q)) return false;   // 名稱／摘要／指標＋逐字宣稱
         return true;
       });
-      document.getElementById("grid").innerHTML = list.length
-        ? list.map(e => entityCard(e, q ? claimSnippet(e, gState.q) : "")).join("")
+      const by = G_SORT_FN[gState.sort];
+      const sorted = by ? list.slice().sort(by) : list;
+      // 窄螢幕一次顯示一批（單欄 117 張卡要捲三十幾屏）；桌面全部顯示，瀏覽器的頁內搜尋才找得到每一張。
+      const page = isNarrow() ? G_PAGE : Infinity;
+      const shown = sorted.slice(0, Math.max(page, gState.shown));
+      document.getElementById("grid").innerHTML = shown.length
+        ? shown.map(e => entityCard(e, q ? claimSnippet(e, gState.q) : "")).join("")
         : `<div class="empty">沒有符合條件的行為者。</div>`;
+      const rest = sorted.length - shown.length;
+      document.getElementById("g-more").innerHTML = rest > 0
+        ? `<button type="button" class="more-cards" id="g-more-btn">再顯示 ${Math.min(G_PAGE, rest)} 個（還有 ${rest} 個）</button>` : "";
+      if (rest > 0) document.getElementById("g-more-btn").addEventListener("click", () => {
+        const from = shown.length; gState.shown = from + G_PAGE; draw();
+        const cards = document.getElementById("grid").querySelectorAll("a.card");   // 焦點移到新出現的第一張，鍵盤使用者不必從頭走
+        if (cards[from] && cards[from].focus) cards[from].focus({ preventScroll: true });
+      });
       document.getElementById("f-count").textContent = `${list.length} / ${DB.entities.length}`;
+      const nExtra = (gState.cat !== "all") + (gState.origin !== "all") + (gState.sort !== "default") + (gState.hideSensitive ? 1 : 0);
+      document.getElementById("f-more-n").textContent = nExtra ? `（已套用 ${nExtra}）` : "";   // 收合時也看得出有篩選在作用
       // 同一個搜尋在事件裡也有結果時指路過去——事件的名稱與說明不在行為者卡片上
       const nEv = q ? DB.events.filter(ev => matchBoolean(eventHay(ev), gState.q)).length : 0;
       // 查詢放在網址裡（#/events?q=…），另開分頁或複製連結也帶得過去
@@ -663,16 +788,22 @@ function bootNetWeaver() {
         ? `另有 <b>${nEv}</b> 個事件符合這個搜尋 · <a href="#/events?q=${esc(encodeURIComponent(gState.q.trim()))}">到事件清單查看 →</a>` : "";
     } catch (err) { renderError(err); } };
 
-    document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; draw(); });
-    document.getElementById("f-cat").addEventListener("change", e => { gState.cat = e.target.value; draw(); });
-    document.getElementById("f-origin").addEventListener("change", e => { gState.origin = e.target.value; draw(); });
-    document.getElementById("f-sens").addEventListener("change", e => { gState.hideSensitive = e.target.checked; draw(); });
+    const redraw = () => { gState.shown = 0; draw(); };     // 條件一變，從第一批重新開始
+    document.getElementById("f-q").addEventListener("input", e => { gState.q = e.target.value; redraw(); });
+    document.getElementById("f-cat").addEventListener("change", e => { gState.cat = e.target.value; redraw(); });
+    document.getElementById("f-origin").addEventListener("change", e => { gState.origin = e.target.value; redraw(); });
+    document.getElementById("f-sort").addEventListener("change", e => { gState.sort = e.target.value; redraw(); });
+    document.getElementById("f-sens").addEventListener("change", e => { gState.hideSensitive = e.target.checked; redraw(); });
+    document.getElementById("f-more").addEventListener("click", () => {
+      const box = document.getElementById("g-filters"), open = !box.classList.contains("open");
+      box.classList.toggle("open", open); document.getElementById("f-more").setAttribute("aria-expanded", String(open));
+    });
     document.querySelectorAll("#f-role button").forEach(b =>
       b.addEventListener("click", () => {                    // 只更新按鈕狀態與清單，不整頁重繪（否則鍵盤焦點會掉）
         gState.role = b.dataset.role;
         document.querySelectorAll("#f-role button").forEach(x => {
           x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
-        draw();
+        redraw();
       }));
     draw();
   }
@@ -742,16 +873,16 @@ function bootNetWeaver() {
     app.innerHTML = `
       <a class="back" href="#/gallery">← 返回記錄簿</a>
       <div class="dossier-head role-${esc(e.role)}">
-        <div class="file-meta">檔案 · ${esc(e.id)} · ${esc(CAT[e.category]||e.category)}</div>
+        <div class="file-meta">行為者檔案 · ${esc(CAT[e.category]||e.category)}</div>
         <h1>${esc(e.name_zh)}</h1>
         <div class="name-en">${esc(e.name_en||"")}</div>
         ${(e.aliases&&e.aliases.length)?`<div class="aliases">別名／代號：${e.aliases.map(esc).join("、")}</div>`:""}
         <div class="badges">
           ${rolePill(e.role)} ${catPill(e.category)}
-          <span class="pill">來源地：${esc(ORIGIN[e.origin]||e.origin)}</span>
+          <span class="pill">所在地：${esc(ORIGIN[e.origin]||e.origin)}</span>
           ${e.active_since?`<span class="pill">活動起：${esc(e.active_since)}</span>`:""}
           ${confBadge(e.confidence)}
-          ${e.sensitivity==='domestic-named'?`<span class="pill sens" title="在地具名行為者：依公開研究中性收錄為某敘事的放大者，非法律指控">在地具名 · 待審</span>`:""}
+          ${e.sensitivity==='domestic-named'?`<span class="pill sens" title="在地具名行為者：依公開研究中性收錄為某敘事的放大者，非法律指控；本站對這類記錄從嚴處理">在地具名</span>`:""}
         </div>
       </div>
 
@@ -811,6 +942,7 @@ function bootNetWeaver() {
 
       ${rels.length?`<div class="section" id="sec-rel">
         <h2 tabindex="-1">關聯實體（Related Entities）(${rels.length})</h2>
+        <div class="sec-tools"><a href="#/network?focus=${esc(encodeURIComponent(e.id))}">在關聯圖中看這些關係 →</a></div>
         ${rels.map(r=>`<a class="link-row" href="#/entity/${esc(r.e.id)}">
           <div class="lr-main"><div class="lr-title">${esc(r.e.name_zh)}</div>
             <div class="lr-sub">${esc(r.note||"")}</div></div>
@@ -840,7 +972,7 @@ function bootNetWeaver() {
     app.innerHTML = `
       <a class="back" href="#/events">← 返回事件清單</a>
       <div class="dossier-head">
-        <div class="file-meta">事件 · ${esc(ev.id)} · ${esc(EVTYPE[ev.type]||ev.type)}</div>
+        <div class="file-meta">事件 · ${esc(EVTYPE[ev.type]||ev.type)}</div>
         <h1>${esc(ev.name_zh)}</h1>
         <div class="name-en">${esc(ev.name_en||"")}</div>
         <div class="badges">
@@ -881,46 +1013,77 @@ function bootNetWeaver() {
   }
 
   // ===================== NETWORK GRAPH =====================
-  function renderNetwork() {
+  function renderNetwork(qs) {
     setTab("network");
+    // 明確關係（人工登錄）：圖與清單用同一份
+    const RELS = [];
+    DB.entities.forEach(e => asArr(e.related).forEach(r => {
+      if (r && E[r.target_id] && r.target_id !== e.id) RELS.push({ a: e, b: E[r.target_id], relation: r.relation }); }));
+    const inGraph = new Set(); RELS.forEach(r => { inGraph.add(r.a.id); inGraph.add(r.b.id); });
     app.innerHTML = `
       <div class="page-head">
         <h1>關聯網絡（Relationship Graph）</h1>
-        <p class="lead">節點為<strong>有明確關係</strong>的行為者（顏色＝角色），實線＝人工登錄的關係（操作／供應／隸屬／歸因…）。標籤滑過顯示、樞紐常駐；可拖曳、點擊進入檔案。
-        沒有明確關係的行為者不在此圖——請由記錄簿卡片牆進入。共現連結（同事件／同句被提及）預設隱藏，可用右下開關帶出；<strong>共現不等於合作或協調關係</strong>。</p>
+        <p class="lead">節點是<strong>有明確關係</strong>的行為者（顏色＝角色），實線是人工登錄的關係（操作／供應／隸屬／歸因…）。<strong>點一下節點</strong>會列出它的關係，再點一次開啟它的檔案；節點可以拖曳。
+        <span class="lead-more">沒有明確關係的行為者不在圖上，請由記錄簿進入。共現連結（同事件／同句被提及）預設隱藏，可用圖下方的開關帶出；</span><strong>共現不等於合作或協調關係</strong>。</p>
       </div>
       <div class="net-wrap">
-        <svg id="net-svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="net-svg" role="img" aria-label="關聯網絡圖：${inGraph.size} 個行為者、${RELS.length} 條明確關係。圖下方有內容相同的清單。"></svg>
+        <div class="net-panel" id="net-panel" role="status">點一下節點，這裡會列出它的關係。</div>
         <div class="net-legend">
           <span class="lg"><span class="role-dot attacker"></span>攻擊者</span>
           <span class="lg"><span class="role-dot collaborator"></span>協力者</span>
           <span class="lg"><span class="role-dot amplifier"></span>放大者</span>
-          <span class="lg"><span style="display:inline-block;width:18px;height:0;border-top:2px solid #3a455c"></span>明確關係</span>
-          <span class="lg"><span style="display:inline-block;width:18px;height:0;border-top:2px dashed #3a455c"></span>共同現身（事件）</span>
-          <span class="lg"><span style="display:inline-block;width:18px;height:0;border-top:2px dashed #3ecf8e"></span>引文共現（機器抽取）</span>
+          <span class="lg"><span class="lg-line"></span>明確關係</span>
+          <span class="lg"><span class="lg-line dash"></span>共同現身（事件）</span>
+          <span class="lg"><span class="lg-line dash q"></span>引文共現（機器抽取）</span>
           <label class="net-toggle"><input type="checkbox" id="co-toggle"> 顯示共現連結（事件／引文）</label>
         </div>
-      </div>`;
+      </div>
+      <details class="src-empty net-list" id="net-list">
+        <summary>以清單檢視全部 ${RELS.length} 條明確關係</summary>
+        <div class="nl-body">${RELS.map(r => `<div class="nl-row"><a href="#/entity/${esc(r.a.id)}">${esc(r.a.name_zh)}</a>
+          <span class="rel-label">${esc(REL[r.relation] || r.relation)} →</span><a href="#/entity/${esc(r.b.id)}">${esc(r.b.name_zh)}</a></div>`).join("")}</div>
+      </details>`;
     const _svg = document.getElementById("net-svg");
-    buildForceGraph(_svg);
+    const graph = buildForceGraph(_svg, document.getElementById("net-panel"));
     const _t = document.getElementById("co-toggle");
     if (_t) _t.addEventListener("change", e => { _svg.classList.toggle("show-co", e.target.checked); });
+    // #/network?focus=<id>：從行為者檔案連過來時，直接選取那個節點
+    const m = /(?:^|&)focus=([^&]*)/.exec(qs || "");
+    if (m) { let id = ""; try { id = decodeURIComponent(m[1]); } catch (e) { id = ""; } graph.select(id); }
   }
 
-  function buildForceGraph(svg) {
-    const W = 900, H = 600;
-    const COLOR = { attacker: "#f0594f", collaborator: "#e0a52b", amplifier: "#5b9bf5" };
+  // 選取節點時顯示的內容：名稱、角色、檔案連結，以及它的每一條明確關係（去向與來向）
+  function netPanelHtml(e) {
+    const out = asArr(e.related).filter(r => r && E[r.target_id] && r.target_id !== e.id).map(r => ({ rel: r.relation, o: E[r.target_id], incoming: false }));
+    const inc = DB.entities.flatMap(o => o.id === e.id ? [] : asArr(o.related).filter(r => r && r.target_id === e.id).map(r => ({ rel: r.relation, o, incoming: true })));
+    const rows = [...out, ...inc];
+    return `<div class="np-head"><span class="role-dot ${esc(e.role)}"></span><b>${esc(e.name_zh)}</b>
+        <span class="role-tag">${esc(ROLE[e.role] || e.role || "")}</span>
+        <a class="np-open" href="#/entity/${esc(e.id)}">查看檔案 →</a></div>
+      <ul class="np-rels">${rows.map(r => `<li><span class="rel-label">${r.incoming ? "← " : ""}${esc(REL[r.rel] || r.rel)}${r.incoming ? "" : " →"}</span>
+        <a href="#/entity/${esc(r.o.id)}">${esc(r.o.name_zh)}</a></li>`).join("")}</ul>`;
+  }
+
+  function buildForceGraph(svg, panel) {
+    // 畫布用實際像素（不是固定 900×600 再縮小）：手機上節點與標籤才是真實大小
+    const box = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+    const W = Math.round(Math.max(300, Math.min(1400, (box && box.width) || 900)));
+    const H = Math.round(Math.max(360, Math.min(900, (box && box.height) || 600)));
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     // 只納入「有明確關係」的行為者：孤島（僅共現或全無邊）不進關係圖，留在卡片牆。
     const allIds = new Set(DB.entities.map(e => e.id));
     const relIds = new Set();
     DB.entities.forEach(e => (e.related||[]).forEach(r => {
-      if (allIds.has(r.target_id)) { relIds.add(e.id); relIds.add(r.target_id); }
+      if (allIds.has(r.target_id) && r.target_id !== e.id) { relIds.add(e.id); relIds.add(r.target_id); }
     }));
     const ents = DB.entities.filter(e => relIds.has(e.id));
     const N = ents.length;
+    const R0 = Math.min(W, H) * 0.3;
     const nodes = ents.map((e, i) => {
       const ang = (i / Math.max(1, N)) * Math.PI * 2;      // 等角度分布於圓周
-      const rad = 90 + (i % 3) * 40;                        // 微錯開半徑，避免完全同心
+      const rad = R0 * (0.55 + (i % 3) * 0.22);             // 微錯開半徑，避免完全同心
       return {
         id: e.id, name: e.name_zh, role: e.role,
         r: 8 + Math.min(10, (e.event_ids||[]).length * 2.4),
@@ -978,28 +1141,58 @@ function bootNetWeaver() {
     });
     const deg = {};                                   // 明確關係度數（不含共現）→ 決定樞紐標籤
     edges.forEach(e => { if (!e.co) { deg[e.a]=(deg[e.a]||0)+1; deg[e.b]=(deg[e.b]||0)+1; } });
+
+    // ---- 選取：點一下選取（亮出自己與鄰居、在面板列出關係），再點一次開啟檔案。
+    // 觸控沒有「滑過」，鍵盤與螢幕閱讀器則走圖下方的清單。
+    let sel = -1;
+    const select = (id) => {
+      const i = idx[id] == null ? -1 : idx[id];
+      sel = i;
+      const nb = new Set();
+      edges.forEach((e, k) => { const on = i >= 0 && !e.co && (e.a === i || e.b === i);
+        edgeEls[k].classList.toggle("on", on); if (on) nb.add(e.a === i ? e.b : e.a); });
+      nodeEls.forEach((g, k) => { g.classList.toggle("sel", k === i); g.classList.toggle("nb", nb.has(k)); });
+      svg.classList.toggle("has-sel", i >= 0);
+      if (panel) panel.innerHTML = i >= 0 ? netPanelHtml(E[nodes[i].id]) : "點一下節點，這裡會列出它的關係。";
+      return i >= 0;
+    };
     const nodeEls = nodes.map((n, ni) => {
-      const g = mk("g", { class: "net-node" + ((deg[ni]||0) >= 3 ? " hub" : "") });
-      const c = mk("circle", { r: n.r, fill: COLOR[n.role] || "#888", "fill-opacity": .9, stroke: "#0b0e14", "stroke-width": 1.5 });
+      const g = mk("g", { class: "net-node " + (ROLE[n.role] ? n.role : "other") + ((deg[ni]||0) >= 3 ? " hub" : "") });
+      const hit = mk("circle", { class: "hit", r: Math.max(n.r, 22) });     // 隱形的觸控範圍：直徑至少 44px
+      const c = mk("circle", { class: "dot", r: n.r });
       const t = mk("text", { class: "net-node-label", "text-anchor": "middle", dy: n.r + 13 });
       t.textContent = n.name;
-      g.appendChild(c); g.appendChild(t);
-      g.addEventListener("click", () => { if (!g._dragged) location.hash = "#/entity/" + n.id; });
+      n.label = t;
+      g.appendChild(hit); g.appendChild(c); g.appendChild(t);
+      g.addEventListener("click", (ev) => {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (g._dragged) return;
+        if (sel === ni) location.hash = "#/entity/" + n.id; else select(n.id);
+      });
       enableDrag(g, n, svg, W, H);
       gNodes.appendChild(g);
       return g;
     });
+    svg.addEventListener("click", () => { if (sel >= 0) select(null); });   // 點空白處取消選取
 
     // ---- force simulation (Fruchterman–Reingold-ish) ----
-    const k = Math.min(115, Math.sqrt((W * H) / Math.max(1, nodes.length)) * 0.5);
+    // 理想間距以「不比 3:2 更扁／更瘦」的有效面積計算；向中心的拉力依長寬比調整，讓節點群的形狀貼合畫布
+    // （否則寬畫布上節點會被推到上下邊界排成一列）。
+    const effW = Math.min(W, H * 1.5), effH = Math.min(H, W * 1.5);
+    // 下限 46：節點直徑 16–36px，間距再小就一定重疊（小畫布上算出來只有三十出頭）
+    const k = Math.max(46, Math.min(115, Math.sqrt((effW * effH) / Math.max(1, nodes.length)) * 0.5));
+    const gx = 0.03 * Math.max(1, Math.min(2.2, H / W)), gy = 0.03 * Math.max(1, Math.min(2.2, W / H));
+    const REACH = k * 3.2, PADX = Math.min(56, W * 0.12);   // 左右留白：節點不貼邊
+    const EDGE = Math.min(110, W * 0.3);                    // 離左右邊緣這麼近時，標籤改往內側排
     let alpha = 1, ticks = 0;
     function tick() { try { tickBody(); } catch (err) { renderError(err); } }
-    function tickBody() {
+    function step() {
       // repulsion
       for (let i=0;i<nodes.length;i++) {
         for (let j=i+1;j<nodes.length;j++) {
           const a = nodes[i], b = nodes[j];
           let dx = a.x-b.x, dy = a.y-b.y, d = Math.hypot(dx,dy) || 0.01;
+          if (d > REACH) continue;                          // 推力只在近距離作用：否則沒有連線的小群會被一路推到邊界
           const f = (k*k)/d * 0.5;
           dx/=d; dy/=d;
           a.vx += dx*f*alpha; a.vy += dy*f*alpha;
@@ -1019,38 +1212,70 @@ function bootNetWeaver() {
       nodes.forEach(n => {
         if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; }
         else {
-          n.vx += (W/2 - n.x) * 0.03 * alpha;
-          n.vy += (H/2 - n.y) * 0.03 * alpha;
+          n.vx += (W/2 - n.x) * gx * alpha;
+          n.vy += (H/2 - n.y) * gy * alpha;
           n.vx *= 0.82; n.vy *= 0.82;
           n.x += Math.max(-20, Math.min(20, n.vx));
           n.y += Math.max(-20, Math.min(20, n.vy));
-          n.x = Math.max(n.r+4, Math.min(W-n.r-4, n.x));
+          n.x = Math.max(PADX, Math.min(W-PADX, n.x));
           n.y = Math.max(n.r+4, Math.min(H-n.r-30, n.y));
         }
       });
-      // paint
+      // 防重疊：位置更新後，太近的兩個節點直接推開（各退一半；被拖著的那個不動）
+      for (let pass=0;pass<2;pass++) for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = a.x-b.x, dy = a.y-b.y, d = Math.hypot(dx,dy);
+        const gap = a.r + b.r + 10 - d;
+        if (gap <= 0) continue;
+        if (d < 0.01) { dx = 1; dy = 0; d = 1; }             // 完全重合：隨便選一個方向分開
+        dx/=d; dy/=d;
+        const wa = a.fx != null ? 0 : (b.fx != null ? 1 : 0.5), wb = b.fx != null ? 0 : (a.fx != null ? 1 : 0.5);
+        a.x = Math.max(PADX, Math.min(W-PADX, a.x + dx*gap*wa)); a.y = Math.max(a.r+4, Math.min(H-a.r-30, a.y + dy*gap*wa));
+        b.x = Math.max(PADX, Math.min(W-PADX, b.x - dx*gap*wb)); b.y = Math.max(b.r+4, Math.min(H-b.r-30, b.y - dy*gap*wb));
+      }
+      alpha *= 0.985; ticks++;
+    }
+    function paint() {
       edges.forEach((e, i) => { const a = nodes[e.a], b = nodes[e.b];
         edgeEls[i].setAttribute("x1", a.x); edgeEls[i].setAttribute("y1", a.y);
         edgeEls[i].setAttribute("x2", b.x); edgeEls[i].setAttribute("y2", b.y); });
       nodes.forEach((n, i) => nodeEls[i].setAttribute("transform", `translate(${n.x},${n.y})`));
-
-      alpha *= 0.985; ticks++;
+      // 靠左右邊緣的節點，標籤往內側排（置中會被畫布切掉）
+      nodes.forEach(n => {
+        const side = n.x < EDGE ? "start" : n.x > W - EDGE ? "end" : "middle";
+        if (side === n.side) return;
+        n.side = side; n.label.setAttribute("text-anchor", side);
+        n.label.setAttribute("x", side === "start" ? -n.r : side === "end" ? n.r : 0);
+      });
+    }
+    function tickBody() {
+      step(); paint();
       if (alpha > 0.02 && ticks < 600) requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
-    svg._reheat = () => { alpha = Math.max(alpha, 0.5); requestAnimationFrame(tick); };
+    const settle = () => { try { while (alpha > 0.02 && ticks < 600) step(); paint(); } catch (err) { renderError(err); } };
+    paint();                                                // 先畫出初始位置：分頁在背景、動畫還沒開始時，節點也不會全疊在左上角
+    // 系統設定「減少動態效果」時不播動畫，直接算到穩定後畫一次
+    if (REDUCED) settle(); else requestAnimationFrame(tick);
+    svg._reheat = () => { alpha = Math.max(alpha, 0.5); ticks = Math.min(ticks, 400);
+      if (REDUCED) settle(); else requestAnimationFrame(tick); };
+    return { select, nodes: nodes.length };
   }
 
   function enableDrag(g, n, svg, W, H) {
-    let active = false;
+    let active = false, sx = 0, sy = 0;
     const pt = (ev) => { const r = svg.getBoundingClientRect();
       return { x: (ev.clientX - r.left)/r.width*W, y: (ev.clientY - r.top)/r.height*H }; };
     g.addEventListener("pointerdown", (ev) => {
-      active = true; g._dragged = false; g.setPointerCapture(ev.pointerId);
-      svg.classList.add("grabbing"); const p = pt(ev); n.fx = p.x; n.fy = p.y; ev.stopPropagation();
+      active = true; g._dragged = false; sx = ev.clientX; sy = ev.clientY;
+      if (g.setPointerCapture) g.setPointerCapture(ev.pointerId);
+      ev.stopPropagation();
     });
     g.addEventListener("pointermove", (ev) => {
-      if (!active) return; g._dragged = true; const p = pt(ev); n.fx = p.x; n.fy = p.y;
+      if (!active) return;
+      // 手指點下去難免抖動：移動超過 6px 才算拖曳，否則仍是「點一下」
+      if (!g._dragged && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      g._dragged = true; svg.classList.add("grabbing");
+      const p = pt(ev); n.fx = p.x; n.fy = p.y;
       if (svg._reheat) svg._reheat();
     });
     const end = (ev) => { if (!active) return; active = false; svg.classList.remove("grabbing");
@@ -1359,7 +1584,18 @@ function bootNetWeaver() {
   function setTab(name) {
     document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === name));
   }
+  // 「← 返回」：若上一頁正是它要回去的清單，就用瀏覽器的返回——清單會回到原本捲到的位置與篩選；
+  // 否則（直接開這一頁、或從別處過來）照連結走。連結本身不變，另開分頁、複製連結都照常。
+  const NAV = { prev: null, cur: null };                  // 上一個、目前的站內頁面（null＝還沒有）
+  const normHash = h => { const p = String(h || "").replace(/^#\/?/, "").split("?")[0]; return "#/" + (p || "gallery"); };
+  app.addEventListener("click", ev => {
+    const a = ev.target && ev.target.closest ? ev.target.closest("a.back") : null;
+    if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (NAV.prev !== null && normHash(NAV.prev) === a.getAttribute("href") && window.history && window.history.length > 1) {
+      ev.preventDefault(); window.history.back(); }
+  });
   function route() {
+    NAV.prev = NAV.cur; NAV.cur = location.hash;
     const h = location.hash.replace(/^#\/?/, "");
     const [path, qs] = h.split("?");
     const [view, arg] = path.split("/");
@@ -1383,7 +1619,7 @@ function bootNetWeaver() {
         case "narratives": return renderNarratives();
         case "narrative": return renderNarrative(arg);
         case "sources": return renderSources();
-        case "network": return renderNetwork();
+        case "network": return renderNetwork(qs);
         case "about": return renderAbout();
         default: return notFound();
       }

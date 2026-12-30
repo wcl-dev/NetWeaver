@@ -388,9 +388,16 @@ function bootNetWeaver() {
   const DB = window.NETWEAVER_DB;
   // 開機先把四個集合整理成「物件的陣列」。行為者清單不存在或為空＝資料壞了，要講出來（丟例外 → 載入器顯示錯誤）；
   // 其餘集合缺了或混進 null，不該讓每一頁都起不來。
-  if (!DB || !Array.isArray(DB.entities) || !DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或為空");
+  if (!DB || typeof DB !== "object") throw new Error("NETWEAVER_DB 不存在");
+  const isRec = x => !!x && typeof x === "object" && !Array.isArray(x) && typeof x.id === "string" && x.id !== "";
   for (const k of ["entities", "events", "sources", "narratives"])
-    DB[k] = (Array.isArray(DB[k]) ? DB[k] : []).filter(x => x && typeof x === "object");
+    DB[k] = (Array.isArray(DB[k]) ? DB[k] : []).filter(isRec);      // 先濾掉 null／陣列／沒有 id 的項目，再判斷是否為空
+  if (!DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或沒有任何有效的行為者");
+  // 陣列欄位若不是陣列或混進 null（壞資料），一律整理成乾淨的陣列：頁面要開得起來；資料正確性由管線的不變量測試把關。
+  const ARR_FIELDS = { entities: ["aliases", "indicators", "related", "event_ids", "source_ids", "claims"],
+    events: ["participant_ids", "narratives", "source_ids"], narratives: ["source_ids"] };
+  for (const k in ARR_FIELDS) DB[k].forEach(x => ARR_FIELDS[k].forEach(f => {
+    x[f] = Array.isArray(x[f]) ? x[f].filter(v => v != null) : []; }));
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
   const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";
@@ -1051,7 +1058,7 @@ function bootNetWeaver() {
           <div class="lg-item"><b><span class="role-dot amplifier"></span>放大者</b>其內容或言論出現在相關論述傳播過程中的一方：包括自己轉述、擴散的，也包括言論被他人引用、轉傳的。被列為放大者，不代表與攻擊者有合作或受其指使。</div>
         </div>
 
-        <p><strong>信心（高／中／低）</strong>是策展時對這筆記錄的證據強度與爭議程度所做的判斷，會參考來源的數量與原文的用語（如「可能」「疑似」）。它不是對行為者的定罪程度。</p>
+        <p><strong>信心（高／中／低）</strong>是策展時對這筆記錄的證據強度與爭議程度所做的判斷，主要看來源的性質（例如政府或平台的正式揭露、研究機構報告、新聞報導）與原文的用語是否保留（如「可能」「疑似」）。它不是對行為者的定罪程度。</p>
 
         <p><strong>在地具名</strong>指台灣在地、被報告具名提到的個人或媒體。本站只以「在某報告中被點名」的方式中性收錄，可在記錄簿勾選「隱藏在地具名」篩除。</p>
 
@@ -1101,9 +1108,11 @@ function bootNetWeaver() {
     if (!g) return "";
     for (const t of g) {
       if (t.startsWith("-") || h.base.includes(t)) continue;
-      const re = new RegExp(reEsc(t), "i");                 // 在原文上比對：toLowerCase 可能改變字串長度，位置會對不上
+      const re = new RegExp(reEsc(t), "gi");                // 在原文上比對：toLowerCase 可能改變字串長度，位置會對不上
       for (const c of h.claims) {
-        const m = re.exec(c);
+        // 不分大小寫的比對比 includes 寬（例：ς 與 σ），只採用轉小寫後與查詢詞完全相同的那一處
+        re.lastIndex = 0; let m;
+        while ((m = re.exec(c))) { if (m[0].toLowerCase() === t) break; if (!m[0].length) re.lastIndex++; }
         if (!m) continue;
         const i = m.index, n = m[0].length, a = Math.max(0, i - 36), b = Math.min(c.length, i + n + 64);
         return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + n)) + "</mark>"
@@ -1327,7 +1336,7 @@ function bootNetWeaver() {
     window.scrollTo(0, 0);
     try {
       // 每頁有自己的分頁標題（書籤、瀏覽紀錄、分享時才分得出是哪一頁）
-      const T = { events: "事件", narratives: "敘事", sources: "來源", network: "關聯網絡", about: "關於" };
+      const T = Object.assign(Object.create(null), { events: "事件", narratives: "敘事", sources: "來源", network: "關聯網絡", about: "關於" });
       const named = view === "entity" ? E[arg] : view === "event" ? EV[arg] : view === "narrative" ? NARR[arg] : null;
       const title = named ? named.name_zh : (T[view] || "");
       document.title = (title ? title + "｜" : "") + BASE_TITLE;

@@ -34,15 +34,17 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
-  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {};
+  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [];
+  const stats = { focus: 0, scroll: 0, transform: 0 };      // 實際發生的動作次數——只驗「沒出錯」會放過被停用的功能
   let lastScript = null;
   function makeEl() {
     return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, firstChild: null,
       classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
       addEventListener(t, fn) { (this._l[t] = this._l[t] || []).push(fn); }, removeEventListener() {},
-      setAttribute() {}, getAttribute() { return null; }, appendChild(c) { return c; }, removeChild() {},
+      setAttribute(k) { if (k === "transform") stats.transform++; }, getAttribute() { return null; },
+      appendChild(c) { return c; }, removeChild() {},
       querySelector() { return makeEl(); }, querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
-      focus() {}, scrollIntoView() {}, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
+      focus() { stats.focus++; }, scrollIntoView() { stats.scroll++; }, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
       setPointerCapture() {} };
   }
   // 只支援前端實際用到的幾個選擇器：從 HTML 字串數出元素，回傳可掛監聽器的假元素
@@ -60,7 +62,7 @@ function makeCtx(opts = {}) {
     location: { hash: "", reload() {} },
     requestAnimationFrame(cb) { rafQ.push(cb); return rafQ.length; },
     document: {
-      title: "", head: makeEl(),
+      title: "", head: Object.assign(makeEl(), { appendChild(c) { appended.push(c); return c; } }),
       getElementById(id) {
         if (!staticIds.has(id) && !Object.values(els).some(e => e.innerHTML.includes('id="' + id + '"'))) missing.add(id);
         return els[id] || (els[id] = makeEl());
@@ -79,8 +81,10 @@ function makeCtx(opts = {}) {
   if (opts.mutate) opts.mutate(ctx.NETWEAVER_DB);
   vm.runInContext(script, ctx);                     // 定義 bootNetWeaver 並執行載入器
   const app = els.app;
-  return { ctx, els, app, handlers, missing, queried, DB: ctx.NETWEAVER_DB,
+  return { ctx, els, app, handlers, missing, queried, stats, DB: ctx.NETWEAVER_DB,
     script: () => lastScript,
+    loaded: () => appended.includes(lastScript),          // script 有沒有真的被掛上文件（沒掛上瀏覽器就不會載入）
+    boot() { if (appended.includes(lastScript)) lastScript.onload(); },
     go(hash) { ctx.location.hash = hash; handlers.hashchange(); },
     isErr: () => app.innerHTML.includes('role="alert"'),
     last(id, t) { return els[id]._l[t][els[id]._l[t].length - 1]; },
@@ -91,7 +95,9 @@ function makeCtx(opts = {}) {
 const P = makeCtx(), { els, app, DB } = P;
 ok(app.innerHTML.includes("載入資料中"), "載入器應先放上「載入資料中…」");
 ok(P.script() && /^data\/db\.js\?t=\d+$/.test(P.script().src), "載入器建立的 script 應指向 data/db.js?t=<時間戳>，實際：" + (P.script() && P.script().src));
-P.script().onload();
+ok(P.loaded(), "載入器必須把 script 掛到 document.head，否則瀏覽器不會載入資料");
+if (!P.loaded()) { console.log(JSON.stringify({ checks, fails, nFails: fails.length, pages: 0 })); process.exit(0); }   // 沒載入就無從測下去
+P.boot();
 ok(!P.isErr() && app.innerHTML.includes("行為者記錄簿"), "開機後應顯示記錄簿");
 ok(typeof P.handlers.hashchange === "function", "應註冊 hashchange");
 
@@ -117,8 +123,10 @@ ok(count(app.innerHTML, /href="#\/narrative\//g) === DB.narratives.length, "敘�
 P.go("#/sources");
 ok(!P.isErr() && app.innerHTML.includes("<h1>來源"), "來源清單出錯或缺標題");
 ok(count(els["src-list"].innerHTML, /<details class="src-block"/g) === DB.sources.length, "來源清單列數應等於來源數");
+const t0 = P.stats.transform;
 P.go("#/network"); P.flush(3);                      // 跑幾格動畫：tick 丟例外要抓得到
 ok(!P.isErr() && app.innerHTML.includes("<h1>關聯網絡"), "關聯圖出錯或缺標題");
+ok(P.stats.transform > t0, "關聯圖動畫應更新節點位置（tick 沒有在跑）");
 P.go("#/about");
 ok(!P.isErr() && app.innerHTML.includes("關於 NetWeaver") && app.innerHTML.includes("如何閱讀本站"), "關於頁出錯或缺圖例");
 ok(P.ctx.document.title.startsWith("關於｜"), "關於頁分頁標題不對");
@@ -174,13 +182,21 @@ const big = DB.entities.slice().sort((a, b) => (b.claims || []).length - (a.clai
 P.go("#/entity/" + big.id);
 const gotos = P.queried["[data-goto]"] || [], toggles = P.queried["[data-src-all]"] || [];
 ok(gotos.length >= 3 && gotos.every(b => b._l.click), "宣稱最多的行為者頁應有頁內目錄且都掛了 click");
+const f0 = P.stats.focus, s0 = P.stats.scroll;
 gotos.forEach(b => b._l.click[0]());                // 目標 id 不存在會被記進 missing
+ok(P.stats.scroll - s0 === gotos.length && P.stats.focus - f0 === gotos.length, "頁內目錄每次點擊都應捲動並把焦點移到該節標題");
 ok(toggles.length === 2 && toggles.every(b => b._l.click), "來源超過三份時應有展開／收合全部");
-toggles.forEach(b => b._l.click[0]());
+for (const want of ["open", "close"]) {
+  const b = toggles.find(x => x.dataset.srcAll === want);
+  if (b && b._l.click) b._l.click[0]();
+  const ds = P.queried["details.src-block"] || [];
+  ok(ds.length > 3 && ds.every(d => d.open === (want === "open")), "「" + (want === "open" ? "展開" : "收合") + "全部報告」應改變每個來源塊的狀態");
+}
 ok(count(app.innerHTML, /<details class="src-block" open>/g) === 3, "有宣稱的來源應只預設展開前三份");
 
 // ---- 找不到頁面／怪 id／資料毀損 ----
 P.go("#/nope"); ok(app.innerHTML.includes("找不到頁面"), "未知路由應顯示找不到頁面");
+P.go("#/constructor"); ok(app.innerHTML.includes("找不到頁面") && P.ctx.document.title.startsWith("NetWeaver"), "未知路由的分頁標題不應是內建屬性的內容：" + P.ctx.document.title);
 P.go("#/entity/does-not-exist"); ok(app.innerHTML.includes("找不到此行為者"), "未知行為者應顯示找不到");
 P.go("#/entity/constructor"); ok(app.innerHTML.includes("找不到此行為者"), "id 為 constructor 不應被當成存在的行為者");
 P.go("#/narrative/toString"); ok(app.innerHTML.includes("找不到此敘事"), "id 為 toString 不應被當成存在的敘事");
@@ -197,24 +213,34 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
 // ================= B. 壞資料：集合缺漏、混入 null、與內建屬性同名的 id =================
 const B = makeCtx({ mutate(db) {
   db.entities.push(null);
-  db.entities[0].claims = (db.entities[0].claims || []).concat([{ source_id: "constructor", about: "x", text: "y" }]);
+  db.entities[0].claims = (db.entities[0].claims || []).concat([{ source_id: "constructor", about: "x", text: "y" }, null,
+    { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ς then σ" }]);
+  db.entities[0].event_ids = { length: "<em>oops</em>" };   // 不是陣列
+  db.entities[1].aliases = "not-an-array";
   db.events = [null, { id: "e1", name_zh: "測試事件", type: "exposure", date: "2026", narratives: ["toString"], participant_ids: ["nope"], source_ids: ["hasOwnProperty"] }];
   delete db.narratives;
 } });
-B.script().onload();
+B.boot();
 ok(!B.isErr() && B.app.innerHTML.includes("行為者記錄簿"), "集合缺漏或混入 null 時仍應開得起來");
+ok(!B.els.grid.innerHTML.includes("oops"), "不是陣列的 event_ids 不得進到卡片的 HTML");
+B.last("f-q", "input")({ target: { value: "σ" } });
+ok(B.els.grid.innerHTML.includes("then <mark>σ</mark>") && !B.els.grid.innerHTML.includes("<mark>ς</mark>"), "片段應標在轉小寫後與查詢詞完全相同的那一處");
+B.last("f-q", "input")({ target: { value: "" } });
+B.go("#/entity/" + B.DB.entities[1].id); ok(!B.isErr(), "欄位型別錯誤（aliases 不是陣列）不應讓檔案頁出錯");
 ok(count(B.els.grid.innerHTML, /class="card /g) === B.DB.entities.length && B.DB.entities.every(Boolean), "null 行為者應被濾掉、其餘照常顯示");
 for (const h of ["#/events", "#/event/e1", "#/narratives", "#/sources", "#/network", "#/about", "#/entity/" + B.DB.entities[0].id]) {
   B.go(h); if (h === "#/network") B.flush(2);
   ok(!B.isErr(), "壞資料下此頁不應出錯：" + h); }
 
 // ================= C. 行為者清單為空／資料檔沒載到：要講出來 =================
-const C = makeCtx({ mutate(db) { db.entities = []; } });
-C.script().onload();
-ok(C.app.innerHTML.includes('role="alert"') && C.app.innerHTML.includes("頁面啟動時發生錯誤") && C.app.innerHTML.includes("重新載入"),
-   "行為者清單為空時應顯示啟動錯誤與重新載入鈕，不可靜靜顯示一本空記錄簿");
+for (const [label, bad] of [["空陣列", []], ["全是 null", [null, null]], ["項目是陣列", [[]]], ["項目沒有 id", [{ name_zh: "x" }]]]) {
+  const C = makeCtx({ mutate(db) { db.entities = bad; } });
+  C.boot();
+  ok(C.app.innerHTML.includes('role="alert"') && C.app.innerHTML.includes("頁面啟動時發生錯誤") && C.app.innerHTML.includes("重新載入"),
+     "行為者清單無有效項目（" + label + "）時應顯示啟動錯誤與重新載入鈕，不可靜靜顯示一本空記錄簿");
+}
 const D = makeCtx({ skipDb: true });
-D.script().onload();
+D.boot();
 ok(D.app.innerHTML.includes('role="alert"') && D.app.innerHTML.includes("資料沒有載入成功"), "資料檔沒載到時應顯示載入失敗訊息");
 
 console.log(JSON.stringify({ checks, fails: fails.slice(0, 14), nFails: fails.length,

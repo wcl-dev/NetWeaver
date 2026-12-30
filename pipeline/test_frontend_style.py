@@ -13,6 +13,9 @@
      （<head> 的 theme-color 與網站圖示是瀏覽器在套用樣式前就要讀的，例外。）
   ⑤ 圓角一律用級距變數（--r-xs／--r-sm／--r-md／--radius／--r-pill），或 0／50%。
   ⑥ 手指點得到：觸控裝置與窄螢幕上，主要控制項有 44px 的最小高度規則。
+  ⑦ 彩色左邊條保持筆直：有 2px 以上彩色左邊條、而其他邊不是同色的區塊，圓角必須「左邊平、右邊圓」
+     （`0 X X 0`）或不設圓角——整圈圓角會讓邊條在上下兩端彎成括號（2026-12 把圓角加大時在宣稱區塊上遇到）。
+     整圈邊框與左邊條同色的（如警示塊）是完整的圓角框，不在此限。
 
 另含負向自測：每條規則都拿一段故意寫壞的樣式確認抓得到。
 用法：python3 pipeline/test_frontend_style.py
@@ -123,6 +126,22 @@ def radius_violations(css):
     return out
 
 
+def left_bar_violations(css):
+    out = []
+    for sel, body in rules(css):
+        m = re.search(r"border-left\s*:\s*([\d.]+)px\s+solid\s+var\(--([a-z0-9-]+)\)", body)
+        if not m or float(m.group(1)) < 2:
+            continue
+        ring = re.search(r"(?<![-a-z])border\s*:\s*[\d.]+px\s+solid\s+var\(--([a-z0-9-]+)\)", body)
+        if ring and ring.group(1) == m.group(2):
+            continue                                              # 整圈同色：完整的圓角框
+        rad = re.search(r"border-radius\s*:\s*([^;]+)", body)
+        parts = rad.group(1).split() if rad else []
+        if parts and not (parts == ["0"] or (len(parts) == 4 and parts[0] == "0" and parts[3] == "0")):
+            out.append(f"{sel[:60]} 有彩色左邊條，圓角卻是 {' '.join(parts)}")
+    return out
+
+
 def touch_violations(css):
     m = re.search(r"@media\s*\(pointer:\s*coarse\)\s*,\s*\(max-width:\s*620px\)\s*\{([\s\S]*?)\n  \}", css)
     if not m:
@@ -138,7 +157,7 @@ assert len(TOK) >= 15, f":root 色碼變數解析不到：{TOK}"
 for name, items in (("對比", contrast_violations(TOK)), ("非文字色當文字色", text_color_violations(STYLE)),
                     ("字級小於 12px", font_violations(STYLE)), ("<style> 內寫死的色碼", literal_colors(STYLE, True)),
                     ("<script> 內寫死的色碼", literal_colors(SCRIPT, False)), ("圓角未用級距變數", radius_violations(STYLE)),
-                    ("觸控目標", touch_violations(STYLE))):
+                    ("觸控目標", touch_violations(STYLE)), ("彩色左邊條的圓角", left_bar_violations(STYLE))):
     assert not items, f"樣式守門違規［{name}］{len(items)} 項：{items[:6]}"
 
 # 負向自測：每條規則都要抓得到故意寫壞的樣式
@@ -161,6 +180,16 @@ assert literal_colors(BAD, True) == ["#123456"]
 assert literal_colors('const c = "#f0594f"; location.hash = "#/entity/" + id; x.style.color = "rgb(1, 2, 3)"; // #abcdef 註解', False) == ["#f0594f", "rgb(1, 2, 3)"]
 assert touch_violations("@media (pointer: coarse), (max-width: 620px) {\n    nav.tabs a { min-height: 44px; }\n  }\n")
 assert touch_violations(".x { min-height: 44px; }")
+LB = """
+  .bent { border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); border-radius: var(--r-sm); }
+  .straight { border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .quote { border-left: 2px solid var(--accent-dim); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+  .box { border: 1px solid var(--collaborator); border-left: 4px solid var(--collaborator); border-radius: var(--r-md); }
+  .hair { border-left: 1px solid var(--border-soft); border-radius: var(--r-sm); }
+  .square { border-left: 3px solid var(--accent); }
+"""
+lb = left_bar_violations(LB)
+assert len(lb) == 1 and ".bent" in lb[0], lb
 
 print(f"前端樣式守門：通過（{len(TOK)} 個色碼變數；對比 {sum(len(v) for v in TEXT_ON.values()) + sum(len(v) for v in GRAPHIC_ON.values())} 組／"
-      "只用文字色當文字／字級 ≥12px／無寫死色碼／圓角用級距／觸控 44px；含負向自測）")
+      "只用文字色當文字／字級 ≥12px／無寫死色碼／圓角用級距／觸控 44px／彩色左邊條筆直；含負向自測）")

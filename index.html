@@ -12,6 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M9 22L16 9l7 13z' fill='none' stroke='%233fb6a8' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='3.4' fill='%233fb6a8'/%3E%3Ccircle cx='9' cy='22' r='3.4' fill='%23f0594f'/%3E%3Ccircle cx='23' cy='22' r='3.4' fill='%235b9bf5'/%3E%3C/svg%3E" />
 <style>
   :root {
+    color-scheme: dark;        /* 瀏覽器的原生控制項（核取方塊、下拉選單、捲軸）跟著用深色 */
     --bg: #0b0e14;
     --panel: #121723;
     --panel-2: #1a2130;
@@ -36,7 +37,7 @@
     --warn-soft: #3a2e15; --warn-border: #5a4520; --warn-text: #d7c79c;
     --edge: #3a455c; --edge-quote: #3ecf8e;
     /* 圓角級距：標記／輸入與按鈕／列與區塊／卡片與面板／膠囊 */
-    --r-xs: 4px; --r-sm: 7px; --r-md: 8px; --radius: 10px; --r-pill: 20px;
+    --r-xs: 6px; --r-sm: 10px; --r-md: 12px; --radius: 16px; --r-pill: 999px;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --sans: -apple-system, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   }
@@ -187,7 +188,7 @@
   .ind-list { list-style: none; padding: 0; margin: 0; }
   .ind-list li {
     background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent-dim);
-    padding: 9px 13px; margin-bottom: 7px; border-radius: var(--r-sm); font-size: 13.5px; color: var(--text-2);
+    padding: 9px 13px; margin-bottom: 7px; border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 13.5px; color: var(--text-2);
   }
 
   .link-row {
@@ -271,7 +272,8 @@
   .qco-quote { border-left: 2px solid var(--accent-dim); padding: 8px 12px; margin-bottom: 8px;
     font-size: 13.5px; color: var(--text); line-height: 1.55; background: var(--panel); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
   .qco-src { margin-top: 5px; font-family: var(--mono); font-size: 12px; color: var(--label); }
-  .claim { background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 0 0 7px 12px; border-radius: var(--r-sm); font-size: 14px; color: var(--text); line-height: 1.55; }
+  .claim { background: var(--panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--accent); padding: 10px 14px; margin: 0 0 7px 12px; border-radius: 0 var(--r-sm) var(--r-sm) 0; font-size: 14px; color: var(--text); line-height: 1.55; }
+  /* 有彩色左邊條的區塊（宣稱、證據指標、引文）一律「左邊平、右邊圓」：圓角加大後，邊條才不會彎成括號 */
   /* 敘述角色：邊條顏色分層，證據份量重的在上、顏色實 */
   .claim.k-member { border-left-color: var(--accent-dim); }
   .claim.k-cite   { border-left-color: var(--muted-2); }
@@ -282,13 +284,11 @@
   .claim.k-desc .claim-kind { color: var(--accent); border-color: var(--accent-dim); background: var(--accent-soft); }
   /* 鍵盤焦點：摺疊控制與連結都要看得見焦點 */
   summary:focus-visible, a:focus-visible, button:focus-visible, .link-row:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+    outline: 2px solid var(--accent); outline-offset: 2px; }   /* 不設圓角：外框順著元素自己的形狀，聚焦時形狀不會跳 */
   /* 卡片、事件列、參與者 chip 是真正的連結：鍵盤可達、可開新分頁、可複製連結 */
   a.card, a.link-row, a.chip { color: inherit; text-decoration: none; }
   a.card { display: block; }
   a.card:hover, a.link-row:hover, a.chip:hover { text-decoration: none; }
-  a.card:focus-visible { border-radius: var(--radius); }
-  a.chip:focus-visible { border-radius: var(--r-pill); }
   /* 空狀態說明、載入失敗的重試鈕 */
   .none-note { color: var(--label); font-size: 13.5px; margin: 0; }
   .empty .retry { margin-top: 14px; background: var(--accent); color: var(--on-accent); border: none; border-radius: var(--r-sm);
@@ -304,7 +304,7 @@
     padding: 0 14px; min-height: 36px; font-size: 13px; font-family: var(--sans); cursor: pointer; }
   .toc button:hover { border-color: var(--accent-dim); }
   .toc button .n { color: var(--label); font-family: var(--mono); font-size: 12px; margin-left: 6px; }
-  .sec-tools { display: flex; gap: 16px; align-items: center; margin: 0 0 8px; }
+  .sec-tools { display: flex; gap: 16px; align-items: center; margin: 0 0 8px; font-size: 13px; }
   .text-btn { background: none; border: none; color: var(--accent); font-size: 13px; font-family: var(--sans);
     cursor: pointer; padding: 0; min-height: 36px; }
   .text-btn:hover { text-decoration: underline; }

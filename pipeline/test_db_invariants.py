@@ -11,11 +11,12 @@
   ⑥ entities／events／sources／narratives 內 id 不重複
   ⑦ entity.event_ids 必須恰等於「participant_ids 含該實體的事件」——前端實體頁直接讀 event_ids，
      事件加了參與者卻沒補 event_ids，該實體頁就不列出這個事件（2026-11 世界新聞稿社漏過一次）
-  ⑧ 形狀：四個集合都是「物件的陣列」；每筆的 id 是可放進網址的代號（英數開頭，只含英數與 . _ -）；
-     行為者／事件／敘事有 name_zh、來源有 title；陣列欄位是不含 null 的陣列；claim 有字串的 text 與 source_id；
-     related 的每一項有字串的 target_id。前端為了不讓讀者看到壞頁，會把形狀不對的欄位整理成空陣列、
-     把沒名稱的記錄以 id 顯示——那會讓「資料壞了」看起來像「本來就沒有」，所以要在這裡（CI）擋下。
-     形狀先驗；不過關就不往下做參照檢查（那些檢查假設形狀正確）。
+  ⑧ 形狀（欄位型別表 SCHEMA）：四個集合都是「物件的陣列」；每筆的 id 是可放進網址的代號（英數開頭，只含英數與
+     . _ -，整串比對）；必填欄位是非空字串；其餘欄位若出現，型別必須與表相符（字串／布林／字串陣列／物件陣列，
+     物件陣列的每個欄位也是字串）；role、confidence 在值域內；不在表裡的欄位視為違規（多半是打錯欄位名——
+     新增欄位時，這張表和 index.html 開機時的 SCHEMA 都要加）。
+     前端為了不讓讀者看到壞頁，會把型別不對的欄位整理掉、把沒名稱的記錄以 id 顯示——那會讓「資料壞了」看起來像
+     「本來就沒有」，所以要在這裡（CI）擋下。形狀先驗；不過關就不往下做參照檢查（那些檢查假設形狀正確）。
 另含負向自測：對刻意弄壞的合成 db，每一類違規都必須被抓到（避免檢查本身形同虛設）。
 用法：python3 pipeline/test_db_invariants.py"""
 import json, pathlib, re
@@ -28,40 +29,68 @@ def load_db():
     return json.loads(src[src.index("{", src.index("window.NETWEAVER_DB")): src.rindex("}") + 1])
 
 
-ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-NAME_FIELD = {"entities": "name_zh", "events": "name_zh", "narratives": "name_zh", "sources": "title"}
-ARR_FIELDS = {"entities": ("aliases", "indicators", "related", "event_ids", "source_ids", "claims"),
-              "events": ("participant_ids", "narratives", "source_ids"), "narratives": ("source_ids",)}
+ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")        # 用 fullmatch：$ 會放過尾端的換行
+ROLES, CONF = {"attacker", "collaborator", "amplifier"}, {"high", "medium", "low"}
+SCHEMA = {
+    "entities": {"req": ("name_zh", "role", "category", "confidence"),
+                 "str": ("name_zh", "name_en", "category", "role", "origin", "summary_zh", "description_zh",
+                         "active_since", "confidence", "sensitivity"),
+                 "bool": ("strict_match",),
+                 "str_arr": ("aliases", "indicators", "event_ids", "source_ids"),
+                 "obj_arr": {"related": {"req": ("target_id", "relation"), "opt": ("note",)},
+                             "claims": {"req": ("text", "source_id"), "opt": ("about",)}},
+                 "enum": {"role": ROLES, "confidence": CONF}},
+    "events": {"req": ("name_zh", "type", "date", "confidence"),
+               "str": ("name_zh", "name_en", "date", "period", "type", "summary_zh", "confidence"),
+               "str_arr": ("narratives", "participant_ids", "source_ids"), "enum": {"confidence": CONF}},
+    "sources": {"req": ("title",), "str": ("title", "org", "url", "date", "type", "license")},
+    "narratives": {"req": ("name_zh",), "str": ("name_zh", "name_en", "summary_zh", "parent"), "str_arr": ("source_ids",)},
+}
 
 
 def shape_violations(db):
     out = []
-    for kind in ("entities", "events", "sources", "narratives"):
+    for kind, S in SCHEMA.items():
         recs = db.get(kind)
         if not isinstance(recs, list):
             out.append((kind, "不是陣列")); continue
         if kind == "entities" and not recs:
             out.append((kind, "沒有任何行為者"))
+        known = {"id", *S.get("str", ()), *S.get("bool", ()), *S.get("str_arr", ()), *S.get("obj_arr", {})}
         for i, o in enumerate(recs):
             if not isinstance(o, dict):
                 out.append((kind, f"第 {i} 筆不是物件")); continue
             oid = o.get("id")
-            if not (isinstance(oid, str) and ID_RE.match(oid)):
+            if not (isinstance(oid, str) and ID_RE.fullmatch(oid)):
                 out.append((kind, f"第 {i} 筆 id 不合格：{oid!r}")); continue
-            nf = NAME_FIELD[kind]
-            if not (isinstance(o.get(nf), str) and o[nf].strip()):
-                out.append((kind, f"{oid} 缺 {nf}"))
-            for f in ARR_FIELDS.get(kind, ()):
-                if f in o and not (isinstance(o[f], list) and all(x is not None for x in o[f])):
-                    out.append((kind, f"{oid}.{f} 不是乾淨的陣列"))
-            if kind == "entities":
-                for j, c in enumerate(o["claims"] if isinstance(o.get("claims"), list) else []):
-                    if c is not None and not (isinstance(c, dict) and isinstance(c.get("text"), str)
-                                              and isinstance(c.get("source_id"), str)):
-                        out.append((kind, f"{oid}.claims[{j}] 形狀不對"))
-                for j, r in enumerate(o["related"] if isinstance(o.get("related"), list) else []):
-                    if r is not None and not (isinstance(r, dict) and isinstance(r.get("target_id"), str)):
-                        out.append((kind, f"{oid}.related[{j}] 形狀不對"))
+            for f in sorted(set(o) - known):
+                out.append((kind, f"{oid}.{f} 是未知欄位"))
+            for f in S["req"]:
+                if not (isinstance(o.get(f), str) and o[f].strip()):
+                    out.append((kind, f"{oid} 缺 {f}"))
+            for f in S.get("str", ()):
+                if f in o and not isinstance(o[f], str):
+                    out.append((kind, f"{oid}.{f} 不是字串"))
+            for f in S.get("bool", ()):
+                if f in o and not isinstance(o[f], bool):
+                    out.append((kind, f"{oid}.{f} 不是布林"))
+            for f, allowed in S.get("enum", {}).items():
+                if isinstance(o.get(f), str) and o[f].strip() and o[f] not in allowed:
+                    out.append((kind, f"{oid}.{f} 不在值域內：{o[f]!r}"))
+            for f in S.get("str_arr", ()):
+                if f in o and not (isinstance(o[f], list) and all(isinstance(x, str) for x in o[f])):
+                    out.append((kind, f"{oid}.{f} 不是字串陣列"))
+            for f, sub in S.get("obj_arr", {}).items():
+                if f not in o:
+                    continue
+                if not isinstance(o[f], list):
+                    out.append((kind, f"{oid}.{f} 不是陣列")); continue
+                for j, c in enumerate(o[f]):
+                    good = (isinstance(c, dict) and all(isinstance(c.get(g), str) for g in sub["req"])
+                            and all(isinstance(c[g], str) for g in sub["opt"] if g in c)
+                            and not set(c) - set(sub["req"]) - set(sub["opt"]))
+                    if not good:
+                        out.append((kind, f"{oid}.{f}[{j}] 形狀不對"))
     return out
 
 
@@ -156,28 +185,44 @@ assert ("e2", "v1") in b["event_ids_mismatch"] and ("e1", "ghost-event") in b["e
 assert ("e1", "v1") not in b["event_ids_mismatch"], "e1 的 event_ids 含 v1 且 v1 參與者含 e1，不該誤報"
 
 # ③ 形狀的負向自測：每一類壞形狀都必須被抓到；形狀正確的合成 db 不得誤報
-assert shape_violations({"entities": [{"id": "ok-1", "name_zh": "名"}], "events": [], "sources": [], "narratives": []}) == [], \
-    "形狀正確（選填的陣列欄位可省略）不該誤報"
+OK_ENT = {"id": "ok-1", "name_zh": "名", "role": "attacker", "category": "cib-network", "confidence": "low"}
+OK_EV = {"id": "ev-1", "name_zh": "事件", "type": "exposure", "date": "2026", "confidence": "high"}
+empty = lambda **kw: {"entities": [dict(OK_ENT)], "events": [], "sources": [], "narratives": [], **kw}
+assert shape_violations(empty()) == [], "形狀正確（選填欄位可省略）不該誤報"
+ent = lambda **kw: {**OK_ENT, **kw}
 bad_shape = {
-    "entities": [None,                                                   # 不是物件
-                 {"id": "a/b", "name_zh": "X"},                           # id 放進網址會斷掉
-                 {"id": "no-name"},                                       # 沒有名稱
-                 {"id": "e1", "name_zh": "名", "claims": "oops", "aliases": [None]},
-                 {"id": "e2", "name_zh": "名", "claims": [{"text": "t"}], "related": [{"note": ""}]}],
+    "entities": [None,                                                    # 不是物件
+                 ent(id="a/b"),                                           # id 放進網址會斷掉
+                 {"id": "no-name", "role": "attacker", "category": "x", "confidence": "low"},
+                 ent(id="e1", claims="oops", aliases=[None], name_en=7, strict_match="yes", role="operator",
+                     source_ids=[{}], typo_field=1),
+                 ent(id="e2", claims=[{"text": "t"}, {"text": "t", "source_id": "s", "about": 3},
+                                      {"text": "t", "source_id": "s", "extra": "x"}],
+                     related=[{"note": ""}], indicators="x")],
     "events": {"id": "x"},                                                # 集合不是陣列
-    "sources": [{"id": "s 1", "title": "t"}, {"id": "s2"}],                # id 含空白／缺 title
-    "narratives": [{"id": "n1", "name_zh": " ", "source_ids": "s"}],       # 名稱只有空白／欄位不是陣列
+    "sources": [{"id": "s 1", "title": "t"}, {"id": "s2"}, {"id": "s3", "title": "t", "date": 2024}],
+    "narratives": [{"id": "n1", "name_zh": " ", "source_ids": "s", "parent": 5}],
 }
 s = set(shape_violations(bad_shape))
 for want in [("entities", "第 0 筆不是物件"), ("entities", "第 1 筆 id 不合格：'a/b'"), ("entities", "no-name 缺 name_zh"),
-             ("entities", "e1.claims 不是乾淨的陣列"), ("entities", "e1.aliases 不是乾淨的陣列"),
-             ("entities", "e2.claims[0] 形狀不對"), ("entities", "e2.related[0] 形狀不對"),
+             ("entities", "e1.claims 不是陣列"), ("entities", "e1.aliases 不是字串陣列"), ("entities", "e1.name_en 不是字串"),
+             ("entities", "e1.strict_match 不是布林"), ("entities", "e1.role 不在值域內：'operator'"),
+             ("entities", "e1.source_ids 不是字串陣列"), ("entities", "e1.typo_field 是未知欄位"),
+             ("entities", "e2.claims[0] 形狀不對"), ("entities", "e2.claims[1] 形狀不對"), ("entities", "e2.claims[2] 形狀不對"),
+             ("entities", "e2.related[0] 形狀不對"), ("entities", "e2.indicators 不是字串陣列"),
              ("events", "不是陣列"), ("sources", "第 0 筆 id 不合格：'s 1'"), ("sources", "s2 缺 title"),
-             ("narratives", "n1 缺 name_zh"), ("narratives", "n1.source_ids 不是乾淨的陣列")]:
+             ("sources", "s3.date 不是字串"),
+             ("narratives", "n1 缺 name_zh"), ("narratives", "n1.source_ids 不是字串陣列"), ("narratives", "n1.parent 不是字串")]:
     assert want in s, (want, sorted(s))
-assert ("entities", "沒有任何行為者") in shape_violations({"entities": [], "events": [], "sources": [], "narratives": []})
-for bad_id in ("", "-x", "constructor/1", "a?b", "a#b", "中文", 7, None):
-    assert shape_violations({"entities": [{"id": bad_id, "name_zh": "名"}], "events": [], "sources": [], "narratives": []}), bad_id
+assert ("entities", "沒有任何行為者") in shape_violations(empty(entities=[]))
+for bad_id in ("", "-x", "constructor/1", "a?b", "a#b", "中文", "bad\n", " x", 7, None):
+    assert shape_violations(empty(entities=[ent(id=bad_id)])), repr(bad_id)
+for good_id in ("constructor", "x", "X", "a.b_c-1", "2026-x"):
+    assert not shape_violations(empty(entities=[ent(id=good_id)])), good_id
+assert ("events", "ev-1.date 不是字串") in shape_violations(empty(events=[{**OK_EV, "date": 2024}]))       # 數字日期會讓事件清單排序出錯
+assert ("events", "ev-1.period 不是字串") in shape_violations(empty(events=[{**OK_EV, "period": {}}]))
+assert ("events", "ev-1.confidence 不在值域內：'certain'") in shape_violations(empty(events=[{**OK_EV, "confidence": "certain"}]))
+assert shape_violations(empty(events=[dict(OK_EV)])) == []
 
-print("db.js 不變量：通過（形狀：集合／id／名稱／陣列欄位／claim；claim 來源已登錄且在實體清單內／"
+print("db.js 不變量：通過（形狀：集合／id／必填／各欄位型別／值域／未知欄位；claim 來源已登錄且在實體清單內／"
       "各 source_ids 皆登錄／claim 非空／參照不懸空／id 不重複／event_ids 與事件參與者一致；含負向自測）")

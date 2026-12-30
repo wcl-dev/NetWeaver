@@ -39,6 +39,7 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 | `pipeline/curate.py` | 527 | 策展狀態機：approve/reject/defer/compile/auto/judge；upsert 進 db.js | 否 |
 | `pipeline/register.py` | 539 | 名冊那一側：roster、忽略清單、簡繁對應、add-actor/alias/relation | 否 |
 | `pipeline/dbmeta.py` | 29 | 寫入 db.js 時自動更新 `meta.updated`（寫入當日）與 `meta.counts`；兩個寫入點（register／curate 的 `save_db`）都呼叫 | 否 |
+| `scripts/mutate_frontend_smoke.py` | 81 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（40 種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
 | `pipeline/export_stix.py` | 171 | 整本 db.js → 單一 STIX bundle | 否 |
 | `pipeline/urlnorm.py` | 52 | URL 正規化比對鍵（去追蹤參數）——來源去重的權威 | 否 |
 | `index.html` | 單檔 | 前端 app（渲染、名稱比對、force graph）；讀 db.js | 否 |
@@ -158,10 +159,10 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 - **搜尋**：`entityHay()` 把名稱／摘要／指標（base）與逐字宣稱（claims）分開存——只在宣稱命中時 `claimSnippet()` 回傳加 `<mark>` 的片段（已 escape）顯示在卡片上；`eventHay()` 涵蓋事件名稱、說明、參與者、敘事、來源。記錄簿搜尋時若事件也有結果，會指路到事件清單並帶入同一查詢。三個清單頁（事件／來源／記錄簿）的篩選狀態各自保存在 `evState`／`srcState`／`gState`。
 - **檔案頁**：頁內目錄（`.toc`，按鈕以 `scrollIntoView` 跳轉並把焦點移到該節標題——用 hash 會和路由衝突）；有宣稱的來源塊只展開前三份（`renderSrcBlock(b, open)`），附全部展開／收合。
 - **敘事與來源頁**：`NARR_EVENTS`（敘事→事件）與 `SRC_USE`（來源→行為者／事件／敘事／宣稱數）在開機時建好。敘事頁只列「標記了它的事件」，**不**由事件參與者推論「誰在傳播這個敘事」。
-- **開機時整理資料**：`bootNetWeaver()` 先把 entities／events／sources／narratives 整理成「物件的陣列」（濾掉 null、缺的補空陣列）；**先過濾、再判斷是否為空**：行為者清單沒有任何有效項目則丟例外，由載入器顯示錯誤（不靜靜顯示一本空記錄簿）。陣列欄位不是陣列或混進 null 時整理成乾淨的陣列、沒有名稱的記錄以英文名或 id 顯示，並在主控台留警告——**這只是不讓讀者看到壞頁，不是把關**：整理過的欄位和「本來就沒有」看起來一樣，所以資料形狀由 `pipeline/test_db_invariants.py` ⑧ 在 CI 擋下（id 必須是可放進網址的代號）。**以 id 為鍵的查表一律用無原型物件**（`byId()`、`NARR_EVENTS`、`SRC_USE`、`byS`、`qco`…）——一般物件會把 `constructor`、`toString` 這類 id 當成已存在。
+- **開機時整理資料**：`bootNetWeaver()` 先把 entities／events／sources／narratives 整理成「有 id 的物件的陣列」，**先過濾、再判斷是否為空**：行為者清單沒有任何有效項目則丟例外，由載入器顯示錯誤（不靜靜顯示一本空記錄簿）。接著照**欄位型別表 `SCHEMA`** 整理每筆記錄：字串欄位若是數字／布林轉成字串、其他型別變空字串；字串陣列與物件陣列不是陣列→空陣列、項目型別不對→濾掉；沒有名稱的記錄以英文名或 id 顯示；有整理就在主控台留一筆警告。之後各頁可以放心把字串當字串、陣列當陣列用。**這只是不讓讀者看到壞頁，不是把關**：整理過的欄位和「本來就沒有」看起來一樣，所以資料形狀由 `pipeline/test_db_invariants.py` ⑧ 在 CI 擋下——那裡有同一張表（外加必填、值域、id 必須是可放進網址的代號、**未知欄位視為違規**）。**新增欄位時兩張表都要加。** **以 id 為鍵的查表一律用無原型物件**（`byId()`、`NARR_EVENTS`、`SRC_USE`、`byS`、`qco`…）——一般物件會把 `constructor`、`toString` 這類 id 當成已存在。
 - **布林查詢**：`queryGroups()` 把查詢拆成 OR 群組、`groupOk()` 判單一群組；`claimSnippet()` 只在「名稱／摘要本身不符合、靠宣稱才符合」時回傳片段，且以真正成立的那一組為準，命中位置用 `RegExp(…, "i")` 在原文上找（`toLowerCase()` 可能改變字串長度）。
 - **事件年份篩選**以 `evSpan()`（date 與 period 內年份的最小～最大）判斷，不是只看 `date`；記錄簿→事件的指路連結把查詢放在網址（`#/events?q=…`），`route()` 解析後寫入 `evState`。
-- **冒煙測試**：`pipeline/test_frontend_smoke.py` 在 node 的假 DOM 裡用真實 db.js 走訪每一頁（每個行為者／事件／敘事＋各清單＋錯誤頁），並觸發搜尋、篩選、頁內目錄、展開收合、角色篩選、關聯圖動畫，另以三份壞資料驗證開機行為。假 DOM 的紀律：要取的 id 必須真的在渲染出的 HTML 裡、載入器必須指向 data/db.js 且真的掛上文件、每個清單頁驗自己的標題、前提不成立時明確失敗；同一份 HTML 查到同一批假元素、元素內的 `querySelector` 真的比對該節 HTML——**互動一律驗結果**（狀態真的改變、焦點真的落在帶 tabindex 的標題、節點座標各不相同），不只驗「沒出錯」或「呼叫過」。改這支測試時，用「故意改壞前端」確認它會失敗。新增頁面、路由或互動時要把它加進去。
+- **冒煙測試**：`pipeline/test_frontend_smoke.py` 在 node 的假 DOM 裡用真實 db.js 走訪每一頁（每個行為者／事件／敘事＋各清單＋錯誤頁），並觸發搜尋、篩選、頁內目錄、展開收合、角色篩選、關聯圖動畫，另以壞資料驗證開機行為。**期望值一律由資料推得，驗內容而不只驗反應**：每一頁該列出的連結一個都不能少（行為者頁的事件／關聯／宣稱數、事件頁的參與者／敘事／來源、敘事頁的事件／上下層、來源頁每份來源的引用處與排序）、選單的選項等於資料裡的值、篩選後的列數等於資料算出的數、目錄的每個按鈕捲到並聚焦自己那一節、展開收合「開→關→開」每一步的狀態、節點座標各不相同。假 DOM 的紀律：要取的 id 必須真的在渲染出的 HTML 裡、載入器必須指向 data/db.js 且真的掛上文件、同一份 HTML 查到同一批假元素、元素內的 `querySelector` 真的比對該節 HTML、前提不成立時明確失敗。**這支測試本身有沒有效，用 `python3 scripts/mutate_frontend_smoke.py` 檢查**：它把一批已知會傷到讀者的改壞方式逐一套到 index.html 的暫存副本上，每一種都必須讓冒煙測試失敗（手動執行、CI 不跑）。改了冒煙測試或新增前端功能時要跑，並替新功能加一條改壞方式。
 - **版本資訊不手寫**：數量由前端從陣列算，更新日讀 `meta.updated`（`dbmeta.stamp()` 於寫入時戳記）。
 - 引文共現、force graph 都在這檔算。**共同被提及 ≠ 有關係**：圖說與檔案頁都明講。
 

@@ -37,7 +37,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
   const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [];
-  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set() };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
+  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], focused: [] };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
   const selCache = {};
   let lastScript = null;
   function makeEl() {
@@ -54,12 +54,12 @@ function makeCtx(opts = {}) {
         const j = m.indexOf('<div class="section"', i + 1);
         const tag = m.slice(i, j < 0 ? m.length : j).match(new RegExp("<" + sel + "(\\s[^>]*)?>"));
         if (!tag) return null;
-        const e = makeEl(), attrs = tag[1] || "";
-        e.focus = () => { if (/\btabindex=/.test(attrs)) stats.focus++; };   // 標題沒有 tabindex 時，瀏覽器的 focus() 不會有作用
+        const e = makeEl(), attrs = tag[1] || "", secId = this._id;
+        e.focus = () => { if (/\btabindex=/.test(attrs)) { stats.focus++; stats.focused.push(secId); } };   // 標題沒有 tabindex 時，瀏覽器的 focus() 不會有作用
         return e;
       },
       querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
-      focus() { stats.focus++; }, scrollIntoView() { stats.scroll++; }, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
+      focus() { stats.focus++; }, scrollIntoView() { stats.scroll++; stats.scrolled.push(this._id || null); }, getBoundingClientRect() { return { left: 0, top: 0, width: 900, height: 600 }; },
       setPointerCapture() {} };
   }
   // 只支援前端實際用到的幾個選擇器：從 HTML 字串數出元素，回傳可掛監聽器的假元素
@@ -118,18 +118,44 @@ P.boot();
 ok(!P.isErr() && app.innerHTML.includes("行為者記錄簿"), "開機後應顯示記錄簿");
 ok(typeof P.handlers.hashchange === "function", "應註冊 hashchange");
 
-for (const e of DB.entities) { P.go("#/entity/" + e.id);
-  ok(!P.isErr() && app.innerHTML.includes("<h1>" + esc(e.name_zh) + "</h1>"), "行為者頁出錯或標題不對：" + e.id);
-  ok(P.ctx.document.title.startsWith(e.name_zh + "｜"), "行為者頁分頁標題不對：" + e.id); }
-for (const ev of DB.events) { P.go("#/event/" + ev.id);
-  ok(!P.isErr() && app.innerHTML.includes("<h1>" + esc(ev.name_zh) + "</h1>"), "事件頁出錯或標題不對：" + ev.id); }
-for (const n of DB.narratives) { P.go("#/narrative/" + n.id);
-  ok(!P.isErr() && app.innerHTML.includes("<h1>" + esc(n.name_zh) + "</h1>"), "敘事頁出錯或標題不對：" + n.id); }
-
 const count = (s, re) => (s.match(re) || []).length;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const SRCS = Object.create(null); DB.sources.forEach(s => { SRCS[s.id] = s; });
+const httpUrl = u => /^https?:\/\//i.test(String(u || "").trim());
+// 期望值一律由資料推得：頁面該列出的連結，一個都不能少
+for (const e of DB.entities) { P.go("#/entity/" + e.id); const h = app.innerHTML;
+  ok(!P.isErr() && h.includes("<h1>" + esc(e.name_zh) + "</h1>"), "行為者頁出錯或標題不對：" + e.id);
+  ok(P.ctx.document.title.startsWith(e.name_zh + "｜"), "行為者頁分頁標題不對：" + e.id);
+  ok((e.event_ids || []).every(id => h.includes('href="#/event/' + id + '"')), "行為者頁應列出它的每個事件：" + e.id);
+  ok((e.related || []).every(r => h.includes('href="#/entity/' + r.target_id + '"')), "行為者頁應列出每個關聯實體：" + e.id);
+  ok(count(h, /<div class="claim k-/g) === (e.claims || []).length, "行為者頁的宣稱數應等於資料（" + (e.claims || []).length + "）：" + e.id);
+  if (!(e.claims || []).length) ok(count(h, /class="src-chip"/g) === (e.source_ids || []).length, "沒有宣稱的行為者頁應以來源標籤列出每份來源：" + e.id);
+  const secs = [...h.matchAll(/class="section" id="(sec-[a-z]+)"/g)].map(m => m[1]), toc = [...h.matchAll(/data-goto="([^"]+)"/g)].map(m => m[1]);
+  ok(same(secs, toc), "頁內目錄的項目應與頁面上的各節一一對應：" + e.id + "｜節 " + secs + "｜目錄 " + toc); }
+for (const ev of DB.events) { P.go("#/event/" + ev.id); const h = app.innerHTML;
+  ok(!P.isErr() && h.includes("<h1>" + esc(ev.name_zh) + "</h1>"), "事件頁出錯或標題不對：" + ev.id);
+  ok((ev.participant_ids || []).every(id => h.includes('href="#/entity/' + id + '"')), "事件頁應列出每個參與行為者：" + ev.id);
+  ok((ev.narratives || []).every(id => h.includes('href="#/narrative/' + id + '"')), "事件頁應連到每個涉及的敘事：" + ev.id);
+  ok((ev.source_ids || []).every(id => SRCS[id] && (!httpUrl(SRCS[id].url) || h.includes('href="' + esc(SRCS[id].url.trim()) + '"'))), "事件頁應連到每份來源：" + ev.id);
+  ok(count(h, /class="src-chip"/g) === (ev.source_ids || []).length, "事件頁「本檔依據」的來源標籤數應等於資料（" + (ev.source_ids || []).length + "）：" + ev.id); }
+for (const n of DB.narratives) { P.go("#/narrative/" + n.id); const h = app.innerHTML;
+  ok(!P.isErr() && h.includes("<h1>" + esc(n.name_zh) + "</h1>"), "敘事頁出錯或標題不對：" + n.id);
+  const tagged = DB.events.filter(ev => (ev.narratives || []).includes(n.id)), kids = DB.narratives.filter(k => k.parent === n.id);
+  ok(tagged.every(ev => h.includes('href="#/event/' + ev.id + '"')) && h.includes("標記了這個敘事的事件 (" + tagged.length + ")"),
+     "敘事頁應列出標記了它的每個事件（" + tagged.length + "）：" + n.id);
+  ok(kids.every(k => h.includes('href="#/narrative/' + k.id + '"')) && (!n.parent || h.includes('href="#/narrative/' + n.parent + '"')),
+     "敘事頁應連到上層與每個子分類：" + n.id);
+  ok(count(h, /class="src-chip"/g) === (n.source_ids || []).length, "敘事頁「本檔依據」的來源標籤數應等於資料（" + (n.source_ids || []).length + "）：" + n.id); }
+ok(DB.narratives.some(n => DB.events.some(ev => (ev.narratives || []).includes(n.id))) && DB.narratives.some(n => n.parent),
+   "測試前提不成立：資料裡要有被事件標記的敘事與有上層的敘事");
+
 P.go("#/gallery");
 ok(!P.isErr() && app.innerHTML.includes("<h1>行為者記錄簿"), "記錄簿出錯或缺標題");
 ok(count(els.grid.innerHTML, /class="card /g) === DB.entities.length, "記錄簿卡片數應等於行為者數");
+const cardOf = Object.create(null);
+els.grid.innerHTML.split('<a class="card ').slice(1).forEach(seg => { const m = seg.match(/href="#\/entity\/([^"]+)"/); if (m) cardOf[m[1]] = seg; });
+ok(DB.entities.every(e => cardOf[e.id] && cardOf[e.id].includes(">" + esc(e.name_zh) + "<") && cardOf[e.id].includes("⊙ " + (e.event_ids || []).length + " 事件")),
+   "每張卡片應顯示該行為者的名稱與事件數");
 ok(!els.grid.innerHTML.includes("宣稱中提到"), "沒有搜尋時卡片不應出現命中片段");
 P.go("#/events");
 ok(!P.isErr() && app.innerHTML.includes("<h1>事件與行動"), "事件清單出錯或缺標題");
@@ -140,6 +166,37 @@ ok(count(app.innerHTML, /href="#\/narrative\//g) === DB.narratives.length, "敘�
 P.go("#/sources");
 ok(!P.isErr() && app.innerHTML.includes("<h1>來源"), "來源清單出錯或缺標題");
 ok(count(els["src-list"].innerHTML, /<details class="src-block"/g) === DB.sources.length, "來源清單列數應等於來源數");
+const byDate = list => list.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+const srcBlocks = () => els["src-list"].innerHTML.split('<details class="src-block">').slice(1);
+const cites = s => ({ ents: DB.entities.filter(e => (e.source_ids || []).includes(s.id) || (e.claims || []).some(c => c.source_id === s.id)),
+  evs: DB.events.filter(ev => (ev.source_ids || []).includes(s.id)), narrs: DB.narratives.filter(n => (n.source_ids || []).includes(s.id)),
+  claims: DB.entities.reduce((k, e) => k + (e.claims || []).filter(c => c.source_id === s.id).length, 0) });
+{ const want = byDate(DB.sources), got = srcBlocks();
+  ok(got.length === want.length && want.every((s, i) => got[i].includes(">" + esc(s.title) + "<")), "來源清單應依日期新→舊列出每份來源");
+  ok(want.every((s, i) => { const c = cites(s), b = got[i] || "";
+    return c.ents.every(e => b.includes('href="#/entity/' + e.id + '"')) && c.evs.every(ev => b.includes('href="#/event/' + ev.id + '"'))
+      && c.narrs.every(n => b.includes('href="#/narrative/' + n.id + '"')) && b.includes(c.claims ? ">" + c.claims + " 條宣稱<" : "無逐字宣稱")
+      && (!httpUrl(s.url) || b.includes('href="' + esc(s.url.trim()) + '"')); }), "每份來源應列出引用它的行為者、事件、敘事、宣稱數與原始連結");
+  ok(want.some(s => cites(s).evs.length) && want.some(s => cites(s).narrs.length) && want.some(s => cites(s).claims),
+     "測試前提不成立：資料裡要有被事件、敘事、宣稱引用的來源"); }
+const selOpts = id => { const m = app.innerHTML.match(new RegExp('<select id="' + id + '"[^>]*>([\\s\\S]*?)</select>')); return m ? [...m[1].matchAll(/<option value="([^"]*)"/g)].map(x => x[1]) : null; };
+const srcYears = [...new Set(DB.sources.map(s => String(s.date || "").slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+ok(same(selOpts("src-year"), ["all", ...srcYears]), "來源年份選單應列出每個有來源的年份，實際：" + selOpts("src-year"));
+ok(same((selOpts("src-type") || []).slice().sort(), ["all", ...new Set(DB.sources.map(s => s.type))].sort()), "來源類型選單應列出每種類型");
+{ const y = srcYears[1], tp = DB.sources[0].type, word = "graphika";
+  const nRows = () => count(els["src-list"].innerHTML, /<details class="src-block"/g);
+  P.last("src-year", "change")({ target: { value: y } });
+  ok(nRows() === DB.sources.filter(s => String(s.date || "").startsWith(y)).length && els["src-count"].textContent === nRows() + " / " + DB.sources.length, "來源年份篩選（" + y + "）的列數不對");
+  P.last("src-year", "change")({ target: { value: "all" } });
+  P.last("src-type", "change")({ target: { value: tp } });
+  ok(nRows() === DB.sources.filter(s => s.type === tp).length, "來源類型篩選（" + tp + "）的列數不對");
+  P.last("src-type", "change")({ target: { value: "all" } });
+  const hits = DB.sources.filter(s => (s.title + " " + s.org).toLowerCase().includes(word));
+  ok(hits.length > 0 && hits.length < DB.sources.length, "測試前提不成立：要有一部分來源的標題或機構含 " + word);
+  P.last("src-q", "input")({ target: { value: word } });
+  ok(nRows() === hits.length && hits.every(s => els["src-list"].innerHTML.includes(">" + esc(s.title) + "<")), "來源搜尋（" + word + "）應列出標題或機構符合的每份來源");
+  P.last("src-q", "input")({ target: { value: "" } });
+  ok(nRows() === DB.sources.length, "清空來源搜尋後應回到全部"); }
 const t0 = P.stats.transform; P.stats.tvals.clear();
 P.go("#/network"); P.flush(3);                      // 跑幾格動畫：tick 丟例外要抓得到
 ok(!P.isErr() && app.innerHTML.includes("<h1>關聯網絡"), "關聯圖出錯或缺標題");
@@ -150,6 +207,9 @@ ok(tv.length >= 10 && tv.every(v => new RegExp("^translate\\(" + NUM + "," + NUM
 P.go("#/about");
 ok(!P.isErr() && app.innerHTML.includes("關於 NetWeaver") && app.innerHTML.includes("如何閱讀本站"), "關於頁出錯或缺圖例");
 ok(P.ctx.document.title.startsWith("關於｜"), "關於頁分頁標題不對");
+const nAttr = DB.entities.reduce((k, e) => k + (e.related || []).filter(r => r.relation === "attributed-to").length, 0);
+ok(nAttr > 0 && app.innerHTML.includes("（目前 " + nAttr + " 筆）"), "關於頁的人工核可歸因筆數應等於資料（" + nAttr + "）");
+ok(["攻擊者", "協力者", "放大者"].every(w => app.innerHTML.includes(w)) && app.innerHTML.includes(DB.meta.updated), "關於頁應有三種角色的說明與資料更新日");
 
 // ---- 搜尋與篩選：期望值由資料推得 ----
 const withClaim = DB.entities.find(e => (e.claims || []).some(c => /GNews\.cz/.test(c.text || "")));
@@ -172,9 +232,12 @@ if (evHit) {
   P.last("f-q", "input")({ target: { value: "Taiwan Gossip Net" } });
   ok(els["f-also"].innerHTML.includes("個事件符合") && els["f-also"].innerHTML.includes('href="#/events?q=Taiwan%20Gossip%20Net"'),
      "事件裡有結果時應指路到事件清單，且查詢在網址裡");
+  const alsoN = +((els["f-also"].innerHTML.match(/<b>(\d+)<\/b>/) || [])[1]);
   P.go("#/events?q=Taiwan%20Gossip%20Net");
   ok(app.innerHTML.includes('value="Taiwan Gossip Net"') && els["ev-list"].innerHTML.includes('href="#/event/' + evHit.id + '"')
      && count(els["ev-list"].innerHTML, /class="link-row"/g) < DB.events.length, "由網址帶入的查詢應套用到事件清單");
+  ok(alsoN === count(els["ev-list"].innerHTML, /class="link-row"/g) && els["ev-count"].textContent === alsoN + " / " + DB.events.length,
+     "記錄簿說的「另有 N 個事件」應等於事件清單實際列出的數量（" + alsoN + "）");
   P.last("ev-q", "input")({ target: { value: "" } });
 }
 P.go("#/gallery"); P.last("f-q", "input")({ target: { value: "" } });
@@ -190,6 +253,14 @@ if (atk && atk._l.click) { atk._l.click[0]();
 const span = ev => { const ys = ((String(ev.date || "") + " " + String(ev.period || "")).match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
   return ys.length ? [Math.min(...ys), Math.max(...ys)] : null; };
 P.go("#/events");
+const evYears = new Set(); DB.events.forEach(ev => { const s = span(ev); if (s) for (let y = s[0]; y <= s[1]; y++) evYears.add(String(y)); });
+ok(same(selOpts("ev-year"), ["all", ...[...evYears].sort().reverse()]), "事件年份選單應列出每個有事件涵蓋的年份，實際：" + selOpts("ev-year"));
+ok(same((selOpts("ev-type") || []).slice().sort(), ["all", ...new Set(DB.events.map(ev => ev.type))].sort()), "事件類型選單應列出每種類型");
+{ const tp = DB.events[0].type; P.last("ev-type", "change")({ target: { value: tp } });
+  ok(count(els["ev-list"].innerHTML, /class="link-row"/g) === DB.events.filter(ev => ev.type === tp).length, "事件類型篩選（" + tp + "）的列數不對");
+  P.last("ev-type", "change")({ target: { value: "all" } }); }
+ok(same([...els["ev-list"].innerHTML.matchAll(/class="link-row" href="#\/event\/([^"]+)"/g)].map(m => m[1]),
+        DB.events.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).map(ev => ev.id)), "事件清單應依日期新→舊排列");
 for (const y of ["2024", "2022"]) {
   P.last("ev-year", "change")({ target: { value: y } });
   ok(count(els["ev-list"].innerHTML, /class="link-row"/g) === DB.events.filter(ev => { const s = span(ev); return s && s[0] <= +y && +y <= s[1]; }).length,
@@ -202,8 +273,11 @@ const big = DB.entities.slice().sort((a, b) => (b.claims || []).length - (a.clai
 P.go("#/entity/" + big.id);
 const gotos = P.queried["[data-goto]"] || [], toggles = P.queried["[data-src-all]"] || [];
 ok(gotos.length >= 3 && gotos.every(b => b._l.click), "宣稱最多的行為者頁應有頁內目錄且都掛了 click");
-const f0 = P.stats.focus, s0 = P.stats.scroll;
+const f0 = P.stats.focus, s0 = P.stats.scroll; P.stats.scrolled.length = 0; P.stats.focused.length = 0;
 gotos.forEach(b => b._l.click[0]());                // 目標 id 不存在會被記進 missing
+const wantSecs = gotos.map(b => b.dataset.goto);
+ok(new Set(wantSecs).size === wantSecs.length && same(P.stats.scrolled, wantSecs) && same(P.stats.focused, wantSecs),
+   "頁內目錄的每個按鈕應捲到並聚焦「自己那一節」｜按鈕 " + wantSecs + "｜捲到 " + P.stats.scrolled + "｜聚焦 " + P.stats.focused);
 ok(P.stats.scroll - s0 === gotos.length && P.stats.focus - f0 === gotos.length,
    "頁內目錄每次點擊都應捲動，並把焦點移到該節內帶 tabindex 的標題（捲動 " + (P.stats.scroll - s0) + "、聚焦 " + (P.stats.focus - f0) + "／" + gotos.length + "）");
 ok(toggles.length === 2 && toggles.every(b => b._l.click), "來源超過三份時應有展開／收合全部");
@@ -239,9 +313,14 @@ const B = makeCtx({ mutate(db) {
     { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ς then σ" },
     { source_id: db.sources[0].id, about: db.entities[0].name_zh, text: "ςσσ tail" }]);
   db.entities.push({ id: "no-name" });                       // 只有 id 的記錄
+  db.entities[2].name_en = 7;                                // 數字名稱：名稱索引會對每個名稱做字串運算
+  db.entities[3].aliases = ["ok", 5, null, { x: 1 }];
+  db.sources[1].date = 2024; db.sources[1].title = 99;
   db.entities[0].event_ids = { length: "<em>oops</em>" };   // 不是陣列
   db.entities[1].aliases = "not-an-array";
-  db.events = [null, { id: "e1", name_zh: "測試事件", type: "exposure", date: "2026", narratives: ["toString"], participant_ids: ["nope"], source_ids: ["hasOwnProperty"] }];
+  db.events = [null, { id: "e1", name_zh: "測試事件", type: "exposure", date: "2026", narratives: ["toString"], participant_ids: ["nope"], source_ids: ["hasOwnProperty"] },
+    { id: "e2", name_zh: "數字日期", type: "exposure", date: 2024, period: {}, summary_zh: 5 },     // 數字日期：清單排序會呼叫字串方法
+    { id: "e3", name_zh: "數字日期二", type: "exposure", date: 2025, participant_ids: [db.entities[0].id, 9] }];
   delete db.narratives;
 } });
 B.boot();
@@ -258,9 +337,16 @@ B.go("#/gallery");
 B.go("#/entity/" + B.DB.entities[1].id); ok(!B.isErr(), "欄位型別錯誤（aliases 不是陣列）不應讓檔案頁出錯");
 B.go("#/gallery");
 ok(count(B.els.grid.innerHTML, /class="card /g) === B.DB.entities.length && B.DB.entities.every(Boolean), "null 行為者應被濾掉、其餘照常顯示");
-for (const h of ["#/events", "#/event/e1", "#/narratives", "#/sources", "#/network", "#/about", "#/entity/" + B.DB.entities[0].id]) {
+for (const h of ["#/events", "#/event/e1", "#/event/e2", "#/event/e3", "#/narratives", "#/sources", "#/network", "#/about",
+                 "#/entity/" + B.DB.entities[0].id, "#/entity/" + B.DB.entities[2].id, "#/entity/" + B.DB.entities[3].id]) {
   B.go(h); if (h === "#/network") B.flush(2);
   ok(!B.isErr(), "壞資料下此頁不應出錯：" + h); }
+B.go("#/events");
+ok(same([...B.els["ev-list"].innerHTML.matchAll(/href="#\/event\/([^"]+)"/g)].map(m => m[1]), ["e1", "e3", "e2"]), "數字日期應當成字串處理並照常排序");
+B.go("#/event/e2");
+ok(B.app.innerHTML.includes("時間：2024") && !B.app.innerHTML.includes("[object Object]"), "型別不對的 period 不得以 [object Object] 顯示");
+for (const e of B.DB.entities.filter(e => (e.claims || []).length).slice(0, 12)) { B.go("#/entity/" + e.id);
+  ok(!B.isErr(), "別的記錄的名稱型別不對，不應讓有宣稱的檔案頁出錯：" + e.id); }
 
 // ================= C. 行為者清單為空／資料檔沒載到：要講出來 =================
 for (const [label, bad] of [["空陣列", []], ["全是 null", [null, null]], ["項目是陣列", [[]]], ["項目沒有 id", [{ name_zh: "x" }]]]) {

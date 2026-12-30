@@ -393,21 +393,41 @@ function bootNetWeaver() {
   for (const k of ["entities", "events", "sources", "narratives"])
     DB[k] = (Array.isArray(DB[k]) ? DB[k] : []).filter(isRec);      // 先濾掉 null／陣列／沒有 id 的項目，再判斷是否為空
   if (!DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或沒有任何有效的行為者");
-  // 陣列欄位若不是陣列或混進 null（壞資料），一律整理成乾淨的陣列；沒有名稱的記錄以英文名或 id 顯示。
+  // 欄位型別表：開機時照表整理一次，之後各頁可以放心把字串當字串、陣列當陣列用（.localeCompare、.replace、.map…）。
+  // 型別不對的純量轉成字串（數字、布林）或空字串；陣列欄位不是陣列→空陣列、項目型別不對→濾掉；沒有名稱的記錄以英文名或 id 顯示。
   // 這只是不讓讀者看到壞掉的頁面，不是把關：整理過的欄位會和「本來就沒有」看起來一樣，
-  // 所以資料形狀（id 格式、名稱、陣列欄位）由 pipeline/test_db_invariants.py 在 CI 擋下，這裡另在主控台留一筆警告。
-  const ARR_FIELDS = { entities: ["aliases", "indicators", "related", "event_ids", "source_ids", "claims"],
-    events: ["participant_ids", "narratives", "source_ids"], narratives: ["source_ids"] };
+  // 所以資料形狀由 pipeline/test_db_invariants.py ⑧ 在 CI 擋下（同一張表；新增欄位時兩邊都要加），這裡另在主控台留一筆警告。
+  const SCHEMA = {
+    entities: { str: ["name_zh", "name_en", "category", "role", "origin", "summary_zh", "description_zh", "active_since", "confidence", "sensitivity"],
+      strArr: ["aliases", "indicators", "event_ids", "source_ids"],
+      objArr: { related: ["target_id", "relation", "note"], claims: ["text", "source_id", "about"] } },
+    events: { str: ["name_zh", "name_en", "date", "period", "type", "summary_zh", "confidence"],
+      strArr: ["narratives", "participant_ids", "source_ids"], objArr: {} },
+    sources: { str: ["title", "org", "url", "date", "type", "license"], strArr: [], objArr: {} },
+    narratives: { str: ["name_zh", "name_en", "summary_zh", "parent"], strArr: ["source_ids"], objArr: {} },
+  };
   let nFixed = 0;
-  for (const k in ARR_FIELDS) DB[k].forEach(x => ARR_FIELDS[k].forEach(f => {
-    const v = x[f];
-    if (v !== undefined && !(Array.isArray(v) && v.every(i => i != null))) nFixed++;
-    x[f] = Array.isArray(v) ? v.filter(i => i != null) : []; }));
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const isScalar = v => typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+  const fixStr = (o, f) => { const v = o[f];
+    if (v === undefined || typeof v === "string") return;
+    o[f] = (typeof v === "number" || typeof v === "boolean") ? String(v) : ""; nFixed++; };
+  for (const k in SCHEMA) DB[k].forEach(x => {
+    const S = SCHEMA[k];
+    S.str.forEach(f => fixStr(x, f));
+    S.strArr.forEach(f => { const v = x[f];
+      if (v !== undefined && !(Array.isArray(v) && v.every(i => typeof i === "string"))) nFixed++;
+      x[f] = Array.isArray(v) ? v.filter(isScalar).map(String) : []; });
+    for (const f in S.objArr) { const v = x[f];
+      if (v !== undefined && !(Array.isArray(v) && v.every(isObj))) nFixed++;
+      x[f] = Array.isArray(v) ? v.filter(isObj) : [];
+      x[f].forEach(o => S.objArr[f].forEach(g => fixStr(o, g))); }
+  });
   for (const k of ["entities", "events", "narratives"]) DB[k].forEach(x => {
-    if (typeof x.name_zh === "string" && x.name_zh.trim()) return;
-    x.name_zh = (typeof x.name_en === "string" && x.name_en.trim()) ? x.name_en : x.id; nFixed++; });
-  if (nFixed && window.console && console.warn)
-    console.warn("NetWeaver：資料裡有 " + nFixed + " 處形狀不對（欄位不是陣列或記錄沒有名稱），已整理後顯示；請跑 pipeline/test_db_invariants.py");
+    if (x.name_zh && x.name_zh.trim()) return;
+    x.name_zh = (x.name_en && x.name_en.trim()) ? x.name_en : x.id; nFixed++; });
+  if (nFixed && window.console && typeof window.console.warn === "function")
+    window.console.warn("NetWeaver：資料裡有 " + nFixed + " 處形狀不對（欄位型別不符或記錄沒有名稱），已整理後顯示；請跑 pipeline/test_db_invariants.py");
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
   const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";

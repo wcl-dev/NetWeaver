@@ -211,8 +211,8 @@
   .src-chip .src-org { color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
   /* ---- v2: operator 分組 / roll-up ---- */
   .op-block { margin-bottom: 12px; }
-  .op-block .op-lbl { font-size: 12px; color: var(--muted); margin: 0 0 7px; display: flex; align-items: center; gap: 7px; }
-  .op-block.primary .op-lbl { color: var(--attacker); font-weight: 600; }
+  .op-block .op-lbl { font-size: 13px; color: var(--text); margin: 0 0 7px; display: flex; align-items: center; gap: 7px; }
+  .op-note { font-size: 12px; color: var(--label); border: 1px solid var(--border); border-radius: 4px; padding: 0 6px; }
   .rollup-chain { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 400; }
   .brand .v2 { font-family: var(--mono); font-size: 10px; color: #0b0e14; background: var(--accent); border-radius: 4px; padding: 1px 6px; margin-left: 4px; }
   .brand .v2:empty { display: none; }                  /* 資料沒載到時不留一塊空的色塊 */
@@ -679,7 +679,7 @@ function bootNetWeaver() {
       </div>`:""}
 
       <div class="section">
-        <h2>${isOperator ? '主導／涉入的行動（Operations）' : '被點名參與的事件（Appearances）'} (${events.length})</h2>
+        <h2>${isOperator ? '被記錄涉入的事件與行動（Events）' : '被點名參與的事件（Appearances）'} (${events.length})</h2>
         ${events.length?events.map(ev=>`<a class="link-row" href="#/event/${esc(ev.id)}">
           <div class="lr-main"><div class="lr-title">${esc(ev.name_zh)}</div>
             <div class="lr-sub">${esc(EVTYPE[ev.type]||ev.type)}${ev.summary_zh?" · "+esc(ev.summary_zh):""}</div></div>
@@ -769,13 +769,17 @@ function bootNetWeaver() {
       <div class="section">
         <h2>參與行為者（Actors）(${parts.length})</h2>
         ${(() => {
-          const ops = parts.filter(p => p.role === 'attacker');
-          const sup = parts.filter(p => p.role !== 'attacker');
           const chip = p => `<a class="chip" href="#/entity/${esc(p.id)}"><span class="role-dot ${esc(p.role)}"></span>${esc(p.name_zh)}</a>`;
-          let h = "";
-          if (ops.length) h += `<div class="op-block primary"><div class="op-lbl"><span class="role-dot attacker"></span>主導者（Operator）</div><div class="chips">${ops.map(chip).join("")}</div></div>`;
-          if (sup.length) h += `<div class="op-block"><div class="op-lbl">協力・放大・管道（Supporting）</div><div class="chips">${sup.map(chip).join("")}</div></div>`;
-          return h || `<p class="none-note">沒有已登錄的參與行為者：來源未指認操作者，或所涉對象未列入本記錄簿的名冊。</p>`;
+          // 分組只用本站既有的角色分類，不替行為者在「這起事件」裡安排分工：原本把 role=attacker 的參與者
+          // 一律標成「主導者（Operator）」，那是由實體角色推出來的事件層主張，來源未必這樣說。
+          const GROUPS = [["attacker", "攻擊者"], ["collaborator", "協力者"], ["amplifier", "放大者"]];
+          const block = (label, dot, ps) => ps.length
+            ? `<div class="op-block"><div class="op-lbl">${dot ? `<span class="role-dot ${dot}"></span>` : ""}${label}<span class="op-note">本站分類</span></div><div class="chips">${ps.map(chip).join("")}</div></div>` : "";
+          const h = GROUPS.map(([r, label]) => block(label, r, parts.filter(p => p.role === r))).join("")
+            + block("其他", "", parts.filter(p => !GROUPS.some(([r]) => r === p.role)));
+          return h
+            ? h + `<p class="none-note" style="margin-top:10px">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任；實際情形請看上方的事件說明與來源。</p>`
+            : `<p class="none-note">沒有已登錄的參與行為者：來源未指認操作者，或所涉對象未列入本記錄簿的名冊。</p>`;
         })()}
       </div>
 

@@ -432,14 +432,18 @@ function bootNetWeaver() {
     const n = reEsc(about || ""); if (!n) return "desc";
     if (new RegExp(`(據|根據|引述|援引|轉述|According to|according to)[^。]{0,12}${n}`).test(text)) return "cite";
     if (/(研究團隊|本研究|本次)[^。]{0,24}(將|方法是|收集|排除|比對|接下來|補充)/.test(text)) return "method";
-    if (isLatinText(text) && !text.includes("、")) {
-      // 英文只認「例示詞帶出的列舉」：such as／including／e.g.／namely 之後，名字是列舉中的一項
-      // （項與項之間只隔逗號或 and／or）。單純「, X,」不算——那常是同位語（"On Tuesday, Huya, a broadcaster, …"）；
-      // 例示詞之後跨到下一個子句也不算（"including Alpha, but Huya denied…"）；名字須是完整的詞（Huya 不中 Huyana）。
-      // 其餘一律視為描述，寧可不降級。含頓號的中英混排（「平台：A、B、C」）不走這裡，照中文規則。
-      const ITEM = "[^,.;:()]{1,40}?", SEP = "(?:,\\s*(?:and\\s+|or\\s+)?|\\s+and\\s+|\\s+or\\s+)";
+    if (isLatinText(text)) {
+      // 與名字緊鄰的頓號＝中文式列舉（「平台：A、B、C」），即使句子以拉丁字母為主。
+      if (new RegExp(`、\\s*${n}|${n}\\s*(?:[（(][^）)]{0,16}[）)])?\\s*、`).test(text)) return "member";
+      // 英文只認「例示詞帶出的列舉」中的一項，而且名字必須在列舉裡收尾：後面只能是逗號／分號／句號／右括號，
+      // 或 and／or 接下一項。名字後面接動作的都是在描述它（"including Alpha, Huya retracted…"
+      // "The evidence includes Huya fabricating…"），不算列名。名字須是完整的詞（Huya 不中 Huyana、Huya_TV）。
+      // 其餘一律視為描述——標成列名會被排到後面、顯示變淡，寧可不降級。
+      const PAR = "(?:\\s*\\([^)]{0,20}\\))?";
+      const ITEM = "[^,.;:()]{1,40}?" + PAR, SEP = "(?:,\\s*(?:and\\s+|or\\s+)?|\\s+and\\s+|\\s+or\\s+)";
+      const END = PAR + "(?:\\s*[,;.)]|\\s*$|\\s+(?:and|or)\\s)";
       const listy = new RegExp(
-        `(?:such as|including|includes?|included|e\\.g\\.,?|namely)\\s+(?:${ITEM}${SEP}){0,6}${n}(?![A-Za-z0-9])`, "i");
+        `(?:such as|including|includes?|included|e\\.g\\.,?|namely,?)\\s+(?:${ITEM}${SEP}){0,6}${n}(?![A-Za-z0-9_])${END}`, "i");
       return listy.test(text) ? "member" : "desc";
     }
     // 名字後面常卡一個時間戳再接頓號（「聯合新聞網（12:40）、自由時報（16:44）亦跟進報導」），

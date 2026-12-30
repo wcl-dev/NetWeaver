@@ -55,6 +55,14 @@ CASES = [
     ("desc", "Huya", "The report covers platforms including Alpha, but Huya denied involvement.", "例示詞之後跨到下一個子句 → 描述"),
     ("desc", "Huya", "Sources including Huyana spoke.", "名字只是另一個字的一部分 → 描述"),
     ("member", "Haixun", "平台：Borderless Group、Haixun、Noxparable。", "中英混排的頓號列舉 → 走中文規則，列名"),
+    # 名字後面接動作 → 描述（Codex 第二輪複審的反例）
+    ("desc", "Huya", "After interviewing sources including Alpha, Huya retracted its report.", "前導片語後的主詞 → 描述"),
+    ("desc", "Huya", "The report covers platforms including Alpha, and Huya denied involvement.", "「, and」帶出獨立子句 → 描述"),
+    ("desc", "Huya", "The evidence includes Huya fabricating interviews.", "例示詞後接的是它的作為 → 描述"),
+    ("desc", "Huya", "Huya disputed the report, which includes Huya_TV.", "Huya_TV 不是 Huya → 描述"),
+    ("desc", "Huya", "Huya removed posts about 甲、乙 on Tuesday, Huya confirmed.", "句中別處的頓號不改變判斷 → 描述"),
+    ("member", "Huya", "Two platforms were named, namely, Alpha and Huya.", "namely 後有逗號 → 列名"),
+    ("member", "Huya", "The sites included Alpha (TW), Huya and Beta.", "前一項帶括號註記 → 列名"),
     ("cite", "Reuters", "According to Reuters, the accounts were removed in October.", "英文引述 → 引為消息來源"),
     ("desc", "Noxparable", "", "空字串不出錯"),
 ]

@@ -21,6 +21,8 @@ MUT = {
  "拿掉空清單檢查": ('  if (!DB.entities.length) throw new Error("NETWEAVER_DB.entities 不存在或沒有任何有效的行為者");', '  /* no check */'),
  "拿掉名稱備援": ('x.name_zh = (x.name_en && x.name_en.trim()) ? x.name_en : x.id; nFixed++; });', 'nFixed++; });'),
  "字串欄位不整理": ('S.str.forEach(f => fixStr(x, f));', ''),
+ "警告不檢查 console.warn 是不是函式": ('typeof window.console.warn === "function"', 'window.console.warn'),
+ "整理後不留警告": ('window.console.warn("NetWeaver：資料裡有 "', 'void ("NetWeaver：資料裡有 "'),
  "字串陣列不整理": ('x[f] = Array.isArray(v) ? v.filter(isScalar).map(String) : []; });', '});'),
  # --- 關聯圖 ---
  "動畫被停用": ('    function tickBody() {', '    function tickBody() { return;'),

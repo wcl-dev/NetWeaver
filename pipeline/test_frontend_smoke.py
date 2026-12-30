@@ -323,8 +323,13 @@ const B = makeCtx({ mutate(db) {
     { id: "e3", name_zh: "數字日期二", type: "exposure", date: 2025, participant_ids: [db.entities[0].id, 9] }];
   delete db.narratives;
 } });
+B.ctx.console.warn = true;                               // 有整理就會留警告；console.warn 不是函式時不得讓開機失敗
 B.boot();
-ok(!B.isErr() && B.app.innerHTML.includes("行為者記錄簿"), "集合缺漏或混入 null 時仍應開得起來");
+ok(!B.isErr() && B.app.innerHTML.includes("行為者記錄簿"), "集合缺漏或混入 null 時仍應開得起來（即使 console.warn 不是函式）");
+{ let msg = ""; const W = makeCtx({ mutate(db) { db.entities[0].name_en = 7; } }); W.ctx.console.warn = (...a) => { msg = a.join(" "); }; W.boot();
+  ok(!W.isErr() && /1 處形狀不對/.test(msg), "整理過壞欄位時應在主控台留一筆警告並說明處數，實際：" + msg);
+  const Q = makeCtx(); let quiet = true; Q.ctx.console.warn = () => { quiet = false; }; Q.boot();
+  ok(quiet, "正式資料不應觸發任何整理警告"); }
 ok(!B.els.grid.innerHTML.includes("oops"), "不是陣列的 event_ids 不得進到卡片的 HTML");
 B.last("f-q", "input")({ target: { value: "σ" } });
 ok(B.els.grid.innerHTML.includes("then <mark>σ</mark>") && !B.els.grid.innerHTML.includes("<mark>ς</mark>"), "片段應標在轉小寫後與查詢詞完全相同的那一處");

@@ -13,7 +13,7 @@
      事件加了參與者卻沒補 event_ids，該實體頁就不列出這個事件（2026-11 世界新聞稿社漏過一次）
   ⑧ 形狀（欄位型別表 SCHEMA）：四個集合都是「物件的陣列」；每筆的 id 是可放進網址的代號（英數開頭，只含英數與
      . _ -，整串比對）；必填欄位是非空字串；其餘欄位若出現，型別必須與表相符（字串／布林／字串陣列／物件陣列，
-     物件陣列的每個欄位也是字串）；role、confidence 在值域內；不在表裡的欄位視為違規（多半是打錯欄位名——
+     物件陣列的每個欄位也是字串）；字串陣列不得有重複項目；role、confidence 在值域內；不在表裡的欄位視為違規（多半是打錯欄位名——
      新增欄位時，這張表和 index.html 開機時的 SCHEMA 都要加）。
      前端為了不讓讀者看到壞頁，會把型別不對的欄位整理掉、把沒名稱的記錄以 id 顯示——那會讓「資料壞了」看起來像
      「本來就沒有」，所以要在這裡（CI）擋下。形狀先驗；不過關就不往下做參照檢查（那些檢查假設形狀正確）。
@@ -80,6 +80,8 @@ def shape_violations(db):
             for f in S.get("str_arr", ()):
                 if f in o and not (isinstance(o[f], list) and all(isinstance(x, str) for x in o[f])):
                     out.append((kind, f"{oid}.{f} 不是字串陣列"))
+                elif f in o and len(set(o[f])) != len(o[f]):       # 同一個參與者／來源／事件列兩次，頁面就會顯示兩次
+                    out.append((kind, f"{oid}.{f} 有重複項目"))
             for f, sub in S.get("obj_arr", {}).items():
                 if f not in o:
                     continue
@@ -223,6 +225,9 @@ assert ("events", "ev-1.date 不是字串") in shape_violations(empty(events=[{*
 assert ("events", "ev-1.period 不是字串") in shape_violations(empty(events=[{**OK_EV, "period": {}}]))
 assert ("events", "ev-1.confidence 不在值域內：'certain'") in shape_violations(empty(events=[{**OK_EV, "confidence": "certain"}]))
 assert shape_violations(empty(events=[dict(OK_EV)])) == []
+assert ("events", "ev-1.participant_ids 有重複項目") in shape_violations(empty(events=[{**OK_EV, "participant_ids": ["ok-1", "ok-1"]}]))
+assert ("entities", "ok-1.source_ids 有重複項目") in shape_violations(empty(entities=[ent(source_ids=["s", "t", "s"])]))
+assert shape_violations(empty(entities=[ent(source_ids=["s", "t"], aliases=[])])) == []
 
-print("db.js 不變量：通過（形狀：集合／id／必填／各欄位型別／值域／未知欄位；claim 來源已登錄且在實體清單內／"
+print("db.js 不變量：通過（形狀：集合／id／必填／各欄位型別／值域／未知欄位／陣列無重複；claim 來源已登錄且在實體清單內／"
       "各 source_ids 皆登錄／claim 非空／參照不懸空／id 不重複／event_ids 與事件參與者一致；含負向自測）")

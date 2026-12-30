@@ -39,7 +39,7 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 | `pipeline/curate.py` | 527 | 策展狀態機：approve/reject/defer/compile/auto/judge；upsert 進 db.js | 否 |
 | `pipeline/register.py` | 539 | 名冊那一側：roster、忽略清單、簡繁對應、add-actor/alias/relation | 否 |
 | `pipeline/dbmeta.py` | 29 | 寫入 db.js 時自動更新 `meta.updated`（寫入當日）與 `meta.counts`；兩個寫入點（register／curate 的 `save_db`）都呼叫 | 否 |
-| `scripts/mutate_frontend_smoke.py` | 81 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（40 種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
+| `scripts/mutate_frontend_smoke.py` | 81 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（40 多種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
 | `pipeline/export_stix.py` | 171 | 整本 db.js → 單一 STIX bundle | 否 |
 | `pipeline/urlnorm.py` | 52 | URL 正規化比對鍵（去追蹤參數）——來源去重的權威 | 否 |
 | `index.html` | 單檔 | 前端 app（渲染、名稱比對、force graph）；讀 db.js | 否 |

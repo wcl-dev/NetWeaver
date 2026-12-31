@@ -51,16 +51,6 @@ window.NETWEAVER_DB = {
           "note": "與國安部、政工部共同指導科技企業蒐集台灣資料"
         },
         {
-          "target_id": "golaxy",
-          "relation": "runs",
-          "note": "NSB 2025：網信辦指導中科天璣（GoLaxy）以爬蟲技術蒐集臺灣社情數據建立人物資料庫"
-        },
-        {
-          "target_id": "meiya-pico",
-          "relation": "runs",
-          "note": "NSB 2025：網信辦等指導美亞柏科進行數據蒐集與分析"
-        },
-        {
           "target_id": "zhongkedianji",
           "relation": "runs",
           "note": "NSB 2025：網信辦／統戰部／網路空間部隊委託中科點擊以生成式 AI 運營逾萬組機器人帳號"
@@ -127,16 +117,6 @@ window.NETWEAVER_DB = {
           "target_id": "cac",
           "relation": "affiliated-with",
           "note": "與網信辦共同指導科技企業側寫台灣"
-        },
-        {
-          "target_id": "golaxy",
-          "relation": "runs",
-          "note": "NSB 2025：國安部與網信辦等指導中科天璣蒐集臺灣社情數據"
-        },
-        {
-          "target_id": "meiya-pico",
-          "relation": "runs",
-          "note": "NSB 2025：國安部等指導美亞柏科進行數據蒐集"
         }
       ],
       "event_ids": [
@@ -192,11 +172,6 @@ window.NETWEAVER_DB = {
           "target_id": "golaxy",
           "relation": "linked-to",
           "note": "GoLaxy 文件列311基地/61716部隊為相關機關"
-        },
-        {
-          "target_id": "golaxy",
-          "relation": "runs",
-          "note": "NSB 2025：政治工作部與網信辦等指導中科天璣蒐集臺灣社情數據"
         }
       ],
       "event_ids": [

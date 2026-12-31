@@ -8,7 +8,7 @@
 window.NETWEAVER_DB = {
   "meta": {
     "version": "0.4.0",
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "note": "本版新增：抽取→審核→發布產線、歸因人工核可工作流（4 則 attributed-to）、簡繁對應、來源與宣稱合併＋引文共現介面；並收錄尚比亞案與 OpenAI June 2026 報告的 PRC 影響力行動。",
     "counts": {
       "entities": 117,
@@ -48,17 +48,17 @@ window.NETWEAVER_DB = {
         {
           "target_id": "mss",
           "relation": "affiliated-with",
-          "note": "與國安部、政工部共同指揮科技企業蒐集台灣資料"
+          "note": "與國安部、政工部共同指導科技企業蒐集台灣資料"
         },
         {
           "target_id": "golaxy",
-          "relation": "supplies-tech-to",
-          "note": "NSB 2025：網信辦指揮中科天璣（GoLaxy）以爬蟲技術蒐集臺灣社情數據建立人物資料庫"
+          "relation": "runs",
+          "note": "NSB 2025：網信辦指導中科天璣（GoLaxy）以爬蟲技術蒐集臺灣社情數據建立人物資料庫"
         },
         {
           "target_id": "meiya-pico",
-          "relation": "supplies-tech-to",
-          "note": "NSB 2025：網信辦等指揮美亞柏科進行數據蒐集與分析"
+          "relation": "runs",
+          "note": "NSB 2025：網信辦等指導美亞柏科進行數據蒐集與分析"
         },
         {
           "target_id": "zhongkedianji",
@@ -126,17 +126,17 @@ window.NETWEAVER_DB = {
         {
           "target_id": "cac",
           "relation": "affiliated-with",
-          "note": "與網信辦共同指揮科技企業側寫台灣"
+          "note": "與網信辦共同指導科技企業側寫台灣"
         },
         {
           "target_id": "golaxy",
-          "relation": "supplies-tech-to",
-          "note": "NSB 2025：國安部與網信辦等指揮中科天璣蒐集臺灣社情數據"
+          "relation": "runs",
+          "note": "NSB 2025：國安部與網信辦等指導中科天璣蒐集臺灣社情數據"
         },
         {
           "target_id": "meiya-pico",
-          "relation": "supplies-tech-to",
-          "note": "NSB 2025：國安部等指揮美亞柏科進行數據蒐集"
+          "relation": "runs",
+          "note": "NSB 2025：國安部等指導美亞柏科進行數據蒐集"
         }
       ],
       "event_ids": [
@@ -195,8 +195,8 @@ window.NETWEAVER_DB = {
         },
         {
           "target_id": "golaxy",
-          "relation": "supplies-tech-to",
-          "note": "NSB 2025：政治工作部與網信辦等指揮中科天璣蒐集臺灣社情數據"
+          "relation": "runs",
+          "note": "NSB 2025：政治工作部與網信辦等指導中科天璣蒐集臺灣社情數據"
         }
       ],
       "event_ids": [
@@ -611,7 +611,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "cac",
           "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、國安部、政治工作部指揮蒐集臺灣社情數據"
+          "note": "NSB 2025：受網信辦、國安部、政治工作部指導蒐集臺灣社情數據"
         },
         {
           "target_id": "cac",
@@ -740,7 +740,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "cac",
           "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、國安部、政治工作部指揮蒐集臺灣社情數據"
+          "note": "NSB 2025：受網信辦、國安部、政治工作部指導蒐集臺灣社情數據"
         },
         {
           "target_id": "golaxy",

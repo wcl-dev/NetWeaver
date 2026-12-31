@@ -83,7 +83,7 @@
         "PLA Political Work Department (PWD)",
         "總政治部"
       ],
-      "description": "主導解放軍對台「三戰」（輿論戰、心理戰、法律戰）的政治工作機關。",
+      "description": "負責解放軍政治工作的機關，前身為總政治部；研究指原屬該部的 311 基地是對台「三戰」（輿論戰、心理戰、法律戰）基地。",
       "confidence": 85,
       "identity_class": "organization",
       "x_netweaver_evidence": [
@@ -1384,11 +1384,6 @@
         "Yuyuantantian",
         "玉渊谭天",
         "Yuyuan Tantian",
-        "朝陽少俠",
-        "補壹刀",
-        "Chaoyang Shaoxia",
-        "Buyidao",
-        "Yuyuantantian / Chaoyang Shaoxia / Buyidao",
         "玉淵潭天"
       ],
       "description": "中央電視台／中央廣播電視總台(CMG)旗下的官媒「自媒體」品牌帳號。",
@@ -1873,12 +1868,12 @@
         "Warming High-Tech",
         "Womin High-Tech (Warming High-Tech)"
       ],
-      "description": "中國輿情／大數據廠商，NSB 指其於臺灣選舉期間受命彙整候選人言論、活動、民調與社群聲量以評估選情。",
+      "description": "中國輿情／大數據廠商；國安局指其彙整臺灣選舉期間候選人言行、民調數據與網路聲量以評估選情。",
       "confidence": 60,
       "identity_class": "organization",
       "x_netweaver_evidence": [
         {
-          "quote": "「沃民高新」等企業，則彙整我國選舉期間候選",
+          "quote": "「沃民高新」等企業，則彙整我國選舉期間候選\n2\n\n人言行動態、民調數據、網路聲量等資訊，評估相關選情發\n展，並蒐集國人使用社群媒體之貼文、留言及按讚數等數\n據，藉以分析臺灣民眾對特定內政、兩岸及國際議題之觀\n點，進而掌握我社會輿論風向。",
           "source_url": "https://www.nsb.gov.tw/zh/assets/documents/%E6%96%B0%E8%81%9E%E7%A8%BF/023b202c-8bc9-4b19-a8eb-c0d0b5809f99.pdf"
         }
       ]
@@ -6191,7 +6186,7 @@
         "大陸微視",
         "大陸微視網絡科技江蘇有限公司"
       ],
-      "description": "大陸微視網絡科技江蘇有限公司；據調查局資安工作站 2022 偵辦，董事長具解放軍退伍背景，與香港中華微視共同出資取得在台「中華微視」67% 股權、涉指示其在台散布外宣與不實訊息。",
+      "description": "大陸微視網絡科技江蘇有限公司。調查局資安工作站 2022 年偵辦指其與香港微視、在台「中華微視」有高度關聯，共同在社群平台對台投放訊息；其董事長（報導稱具解放軍退伍背景）涉嫌與中華微視負責人簽訂協議，約定與香港微視出資人民幣 300 萬元取得該公司 67% 股權，中華微視已收受中方提供的 50 萬元。以上為偵辦中的指控。",
       "confidence": 60,
       "identity_class": "organization",
       "x_netweaver_evidence": [
@@ -6217,7 +6212,7 @@
         "香港中華微視有限公司",
         "香港微視"
       ],
-      "description": "香港中華微視有限公司；據調查局資安工作站 2022 偵辦，與大陸微視共同出資、涉指示在台「中華微視」推動中方外宣業務。",
+      "description": "香港中華微視有限公司（香港微視）。調查局資安工作站 2022 年偵辦指其與大陸微視、在台「中華微視」有高度關聯，共同在社群平台對台投放訊息；其董事長（報導稱具解放軍退伍背景）涉嫌與中華微視負責人簽訂協議，約定與大陸微視出資人民幣 300 萬元取得該公司 67% 股權。以上為偵辦中的指控。",
       "confidence": 60,
       "identity_class": "organization"
     },
@@ -7885,6 +7880,19 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
+      "id": "relationship--89e96093-2540-5552-b19a-1764060d6521",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--29388f4c-ea85-51c2-ad04-21daf561e6e7",
+      "target_ref": "identity--58393605-4e3e-590e-8eeb-ee919ef32cf3",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
       "id": "relationship--c2e0a59e-258b-5ddd-a242-dcfa27ca899e",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
@@ -7989,6 +7997,32 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
+      "id": "relationship--83c01c34-9b24-5f6f-8e96-68ddf1afa698",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--db1e2b44-3747-5611-9966-fdcd48df303a",
+      "target_ref": "identity--6e707f15-56d1-529a-bbb1-468666211e10",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--2af78f49-11a8-58f2-9e3f-0772c059204d",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--db1e2b44-3747-5611-9966-fdcd48df303a",
+      "target_ref": "identity--d5762685-0ffa-5124-a092-4716e525f52f",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
       "id": "relationship--53d8a726-58bb-5030-952d-b9d5fc6a656e",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
@@ -8021,6 +8055,19 @@
       "relationship_type": "linked-to",
       "source_ref": "identity--0bb54359-576f-5fd9-91a0-fe8eb6294fe4",
       "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--ecb0cd0a-f0a8-5092-911d-46115bbb152c",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--0bb54359-576f-5fd9-91a0-fe8eb6294fe4",
+      "target_ref": "identity--72b5abb9-7053-5933-8da7-f4c4194a138a",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8149,12 +8196,38 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
+      "id": "relationship--e8b405cd-e242-5b4e-b903-dcffe90e1330",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
+      "target_ref": "identity--72b5abb9-7053-5933-8da7-f4c4194a138a",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
       "id": "relationship--08e7e595-6365-5aff-a998-b035454ced64",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
       "source_ref": "identity--b3bb40f1-3c64-5c81-8e67-d5b9506992af",
       "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--a57e9aa9-8ada-5beb-823f-40b4f6037b87",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "linked-to",
+      "source_ref": "identity--b3bb40f1-3c64-5c81-8e67-d5b9506992af",
+      "target_ref": "identity--72b5abb9-7053-5933-8da7-f4c4194a138a",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -10957,8 +11030,10 @@
       "published": "2026-03-04T00:00:00.000Z",
       "object_refs": [
         "campaign--e577e0a3-2f26-5fce-aa1e-80a2c695ebd0",
+        "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
         "identity--168f683e-9557-5435-bd6c-c1bb6cd1f009",
         "identity--289f872d-ccb9-5065-bf8f-e2ad17d573f4",
+        "identity--6e707f15-56d1-529a-bbb1-468666211e10",
         "identity--b934a1f7-1e61-5d99-8cc7-6980dff21040",
         "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
         "identity--db1e2b44-3747-5611-9966-fdcd48df303a",
@@ -12014,7 +12089,6 @@
         "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
         "intrusion-set--d27786ce-aee8-542d-be0f-a30a9e55a3c6",
         "x-dad-channel--6195fcc7-6017-5ec3-8f02-865316ce2aed",
-        "x-dad-channel--658ab5e9-2e8e-5cfd-9220-ad84f8ce7100",
         "x-dad-narrative--113ca3a5-8c87-5aa9-97d6-a0243cfc4fb5",
         "x-dad-narrative--353ca78b-e7ea-5764-a6eb-d1f59c0fbe8e",
         "x-dad-narrative--bc959643-6dab-57f5-8298-482ac0d71081",

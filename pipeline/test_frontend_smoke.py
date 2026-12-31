@@ -338,8 +338,10 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
      "右欄的「行為者最多的事件」應是參與者最多的四個，日期、名稱、人數都對");
   ok(/<svg class="nm-edges" id="nm-edges" aria-hidden="true">/.test(h) && /<aside class="nm-panel" id="nm-panel" role="status"/.test(h), "線是裝飾（關係另有文字清單），右欄的變動應會被報讀");
   // ④ 選取行為者：亮出每個鄰居、每條相連的線、它現身的每個事件；右欄逐筆列出關係（方向、登錄備註）與事件
-  const T = DB.entities.find(e => nbOf(e.id).size >= 3 && RELS.some(r => r.from === e.id && r.note) && RELS.some(r => r.to === e.id && r.note) && evsOf(e.id).length >= 2);
-  ok(!!T, "測試前提不成立：要有一個鄰居 ≥3、去向來向都有備註、事件 ≥2 的行為者");
+  // 範例要同時滿足「某個對象登錄了三筆以上關係」：那是下面逐筆比對（備註不掛錯筆）真正要用到的情況
+  const T = DB.entities.find(e => nbOf(e.id).size >= 3 && RELS.some(r => r.from === e.id && r.note) && RELS.some(r => r.to === e.id && r.note) && evsOf(e.id).length >= 2
+    && [...PAIRS.entries()].some(([k, recs]) => k.split("|").includes(e.id) && recs.length >= 3));
+  ok(!!T, "測試前提不成立：要有一個鄰居 ≥3、去向來向都有備註、事件 ≥2、且與某個對象登錄了三筆以上關係的行為者");
   const mine = RELS.filter(r => r.from === T.id || r.to === T.id), pills = pillsOf(P), marks = marksOf(P);
   const hash0 = P.ctx.location.hash;
   hitOn(P, "nm-map", PICK, { ent: T.id });

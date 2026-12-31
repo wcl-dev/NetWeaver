@@ -7820,36 +7820,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--287e7917-de5d-56e0-b9c3-96f62eb45427",
+      "id": "relationship--c8b0d4b9-d8d2-517d-899c-b1d99038b4de",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
-      "source_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--8ddb8434-e2fb-5c6a-92bc-bf6a6e81167a",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "target_ref": "identity--6e707f15-56d1-529a-bbb1-468666211e10",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--45d79afa-a099-59ce-93ca-8a548773d791",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
       "source_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
       "target_ref": "identity--c876f115-c569-565f-8159-b5ee6229be14",
       "object_marking_refs": [
@@ -7859,10 +7833,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--74b71318-bf4e-53d5-8bb9-4e9eb7d41f68",
+      "id": "relationship--ab4e6aca-4eab-55b5-918f-4083ea4f3c23",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
+      "relationship_type": "linked-to",
       "source_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
       "target_ref": "identity--58393605-4e3e-590e-8eeb-ee919ef32cf3",
       "object_marking_refs": [
@@ -7872,10 +7846,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--3bed2a9e-9f46-5f57-8199-d2d5770b5c48",
+      "id": "relationship--c4de21be-0fd8-5104-8834-d4b7ecdb51fc",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
+      "relationship_type": "linked-to",
       "source_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
       "target_ref": "identity--e1473e52-3565-5d64-bd5c-43909252578b",
       "object_marking_refs": [
@@ -7885,64 +7859,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--4b6b96e1-6826-5dfa-b8f7-2a234fcd6be3",
+      "id": "relationship--085de61b-6056-5212-8d71-0395204901b8",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
-      "source_ref": "identity--6e707f15-56d1-529a-bbb1-468666211e10",
-      "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--e5eecd24-0e83-5181-a717-3dc0513d2183",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--6e707f15-56d1-529a-bbb1-468666211e10",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--62aa8071-4cd0-52f6-aebb-a55dff1fdf08",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--d5762685-0ffa-5124-a092-4716e525f52f",
-      "target_ref": "x-dad-channel--a89fe2c1-41dd-5477-bf23-77b8e22d60b7",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--572bb4fd-3dd7-5880-aedb-2ae4e58ddb8a",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "linked-to",
-      "source_ref": "identity--d5762685-0ffa-5124-a092-4716e525f52f",
-      "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--84278916-c054-5d2e-a5aa-144f906a84c2",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
       "source_ref": "identity--29388f4c-ea85-51c2-ad04-21daf561e6e7",
-      "target_ref": "identity--5c4ab834-f222-5b1b-b57b-49611c8df6ae",
+      "target_ref": "identity--c876f115-c569-565f-8159-b5ee6229be14",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -7963,90 +7885,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--3d0850be-8f88-5dc9-9d5b-5102ad065700",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--29388f4c-ea85-51c2-ad04-21daf561e6e7",
-      "target_ref": "identity--c876f115-c569-565f-8159-b5ee6229be14",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--ca2c19ab-43cf-5a26-93ea-1dc48d2dd64b",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--29388f4c-ea85-51c2-ad04-21daf561e6e7",
-      "target_ref": "identity--e1473e52-3565-5d64-bd5c-43909252578b",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
       "id": "relationship--c2e0a59e-258b-5ddd-a242-dcfa27ca899e",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "runs",
       "source_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
       "target_ref": "intrusion-set--e2b77b7d-320c-511b-b836-069be233aab5",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--a845e5ee-5e0e-5b84-bc77-966d9ab48ea7",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "target_ref": "identity--0bb54359-576f-5fd9-91a0-fe8eb6294fe4",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--244e9180-f6bf-50f3-ba87-e51a5a53c747",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "target_ref": "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--55129476-a559-51d5-b6e5-78db1476f956",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "target_ref": "identity--b3bb40f1-3c64-5c81-8e67-d5b9506992af",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--25945b0b-92a5-5a9e-bd60-27600849faef",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--5c4ab834-f222-5b1b-b57b-49611c8df6ae",
-      "target_ref": "identity--29388f4c-ea85-51c2-ad04-21daf561e6e7",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8093,64 +7937,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--8dc032c2-3083-568e-b625-e4072920d5c3",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--4617b35b-4df3-5d6a-affe-99b75df62f18",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--4991cab2-369c-5c7f-a9de-1cc226a3ca69",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "target_ref": "identity--d5762685-0ffa-5124-a092-4716e525f52f",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
       "id": "relationship--deaa48d1-b0d7-52f4-833e-2950296d2b0a",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "affiliated-with",
       "source_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
       "target_ref": "identity--5c4ab834-f222-5b1b-b57b-49611c8df6ae",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--efb96805-dd83-5eb4-a7ec-39d978dd7f1a",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "target_ref": "identity--6e707f15-56d1-529a-bbb1-468666211e10",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8184,25 +7976,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--76e3b269-f439-5cf2-a0c3-870644c3b5dc",
+      "id": "relationship--3000fbe6-63c1-5a59-ab6e-d83d45add845",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
+      "relationship_type": "linked-to",
       "source_ref": "identity--db1e2b44-3747-5611-9966-fdcd48df303a",
       "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--bbbf032c-2a35-5aa2-afe3-143deb6a97fd",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "identity--db1e2b44-3747-5611-9966-fdcd48df303a",
-      "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8214,19 +7993,6 @@
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "supplies-tech-to",
-      "source_ref": "identity--289f872d-ccb9-5065-bf8f-e2ad17d573f4",
-      "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--9b5fa124-e5a1-5090-b423-4e46906e4124",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
       "source_ref": "identity--289f872d-ccb9-5065-bf8f-e2ad17d573f4",
       "target_ref": "identity--c4b9c9c9-b127-5702-8dee-54f028e6a8ea",
       "object_marking_refs": [
@@ -8249,51 +8015,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--83d7f003-7128-50b3-8905-4235f579c135",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--e1473e52-3565-5d64-bd5c-43909252578b",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--93907cb0-b8df-5950-91a2-3144a1458d09",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--0bb54359-576f-5fd9-91a0-fe8eb6294fe4",
-      "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
       "id": "relationship--f8f8b7d7-b9ef-517c-8450-ddeb2df7406e",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
       "source_ref": "identity--0bb54359-576f-5fd9-91a0-fe8eb6294fe4",
       "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--cdcc2ba0-e503-54a3-83af-ff32e6935662",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "linked-to",
-      "source_ref": "intrusion-set--8b4647b7-a0b9-5c7c-93b5-5d0f70f5745c",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8327,19 +8054,6 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--16b42e15-6b93-5184-b5be-bf0f04648ced",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "intrusion-set--e2b77b7d-320c-511b-b836-069be233aab5",
-      "target_ref": "intrusion-set--1a0c6010-5df8-5ef7-9ea3-63fabb1e512f",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
       "id": "relationship--e30f6689-d98a-5b6e-bc72-096b87128de0",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
@@ -8351,19 +8065,6 @@
       ],
       "x_netweaver_review": "approved",
       "x_netweaver_review_date": "2026-08-30"
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--22435631-c7fe-51d4-a471-17a48c7f2861",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "x-dad-channel--658ab5e9-2e8e-5cfd-9220-ad84f8ce7100",
-      "target_ref": "x-dad-channel--daa27372-69ac-5f49-be6c-b0071011ae8b",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
     },
     {
       "type": "relationship",
@@ -8383,10 +8084,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--c6eea81d-f399-5eb1-ae58-09b9b442fc5e",
+      "id": "relationship--be953051-6f8f-53f3-ae33-c4cf7902d821",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
+      "relationship_type": "linked-to",
       "source_ref": "x-dad-channel--a89fe2c1-41dd-5477-bf23-77b8e22d60b7",
       "target_ref": "identity--d5762685-0ffa-5124-a092-4716e525f52f",
       "object_marking_refs": [
@@ -8396,10 +8097,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--66e6af54-a7d2-5a8b-a1d5-59e750aa18ef",
+      "id": "relationship--3e90d6f2-d07b-551a-bb4a-d5f0b5ed1fbd",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
+      "relationship_type": "linked-to",
       "source_ref": "identity--8830a540-0da8-5479-9368-e835a7b8a7a5",
       "target_ref": "identity--c876f115-c569-565f-8159-b5ee6229be14",
       "object_marking_refs": [
@@ -8409,10 +8110,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--b93acc82-dd24-505c-b04f-68d41b313461",
+      "id": "relationship--36628b70-93f7-50b6-84c3-34e1204d4b18",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
+      "relationship_type": "linked-to",
       "source_ref": "identity--8830a540-0da8-5479-9368-e835a7b8a7a5",
       "target_ref": "identity--58393605-4e3e-590e-8eeb-ee919ef32cf3",
       "object_marking_refs": [
@@ -8422,64 +8123,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--5a42e2f9-f370-5120-bbfc-897019b35839",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "runs",
-      "source_ref": "identity--8830a540-0da8-5479-9368-e835a7b8a7a5",
-      "target_ref": "identity--e1473e52-3565-5d64-bd5c-43909252578b",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--2bf02771-6745-5979-9a6e-5463247f483c",
+      "id": "relationship--87a3be6f-acda-5959-b5aa-22aaf7c65cc2",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
-      "source_ref": "identity--56ac0d98-b858-5623-8c27-fea2e94a1b5f",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--6fe230ee-5323-5549-873c-ad990d71c15d",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--c876f115-c569-565f-8159-b5ee6229be14",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--c3744b91-fb6c-5bbb-a875-b02faa6f4663",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--58393605-4e3e-590e-8eeb-ee919ef32cf3",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--eb43883f-6da0-55a0-9ee1-932b2cabcda6",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
-      "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
+      "source_ref": "identity--8830a540-0da8-5479-9368-e835a7b8a7a5",
+      "target_ref": "identity--e1473e52-3565-5d64-bd5c-43909252578b",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8492,19 +8141,6 @@
       "modified": "2026-01-01T00:00:00.000Z",
       "relationship_type": "linked-to",
       "source_ref": "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
-      "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--f26532bf-b63c-53b0-b18c-6e674db4a998",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
-      "source_ref": "identity--b3bb40f1-3c64-5c81-8e67-d5b9506992af",
       "target_ref": "identity--2c620a9f-e1ec-5283-8efa-1e78d476d0bb",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
@@ -8526,25 +8162,12 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--dcc6465c-2618-54a1-be92-be1b96a48d81",
+      "id": "relationship--c82d8caa-4ce1-595e-bd33-ca81144418e8",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "operated-by",
+      "relationship_type": "linked-to",
       "source_ref": "intrusion-set--d27786ce-aee8-542d-be0f-a30a9e55a3c6",
       "target_ref": "identity--d48c2385-046e-581f-8e0f-cfc178d2444e",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
-      "id": "relationship--f2ce15d8-e3d0-5547-9867-408e06109de5",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "x-dad-channel--6195fcc7-6017-5ec3-8f02-865316ce2aed",
-      "target_ref": "identity--5c4ab834-f222-5b1b-b57b-49611c8df6ae",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]
@@ -8591,19 +8214,6 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--5b6bc8db-9b09-5c4e-8d1f-8bbb28017ef9",
-      "created": "2026-01-01T00:00:00.000Z",
-      "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
-      "source_ref": "x-dad-channel--8d56e9bd-1733-53f0-9084-0c177411434b",
-      "target_ref": "identity--033d3c58-85fb-54c8-8685-2f6830a6248a",
-      "object_marking_refs": [
-        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
-      ]
-    },
-    {
-      "type": "relationship",
-      "spec_version": "2.1",
       "id": "relationship--295b4e9d-db1c-59f7-a10e-2e36ecd3040d",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
@@ -8617,10 +8227,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--ef561c7f-e2dd-54ef-9c57-3f78ac791cbf",
+      "id": "relationship--ccfd794d-a74e-52a9-bf83-675b7e62953a",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "affiliated-with",
+      "relationship_type": "linked-to",
       "source_ref": "intrusion-set--1a0c6010-5df8-5ef7-9ea3-63fabb1e512f",
       "target_ref": "intrusion-set--e2b77b7d-320c-511b-b836-069be233aab5",
       "object_marking_refs": [
@@ -8749,10 +8359,10 @@
     {
       "type": "relationship",
       "spec_version": "2.1",
-      "id": "relationship--ff209b16-b477-59d4-995b-7eb9d68ae945",
+      "id": "relationship--f2fb31fe-d41f-5bb5-bb0d-d4c32cb7aba1",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "relationship_type": "subsidiary-of",
+      "relationship_type": "affiliated-with",
       "source_ref": "x-dad-channel--66294ada-7bb7-5947-a4c1-39acd3cbd017",
       "target_ref": "identity--b1522f3e-dbb4-5b06-9d0b-285e7645ec2a",
       "object_marking_refs": [

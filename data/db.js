@@ -41,29 +41,19 @@ window.NETWEAVER_DB = {
       "active_since": "2014–至今",
       "related": [
         {
-          "target_id": "golaxy",
-          "relation": "linked-to",
-          "note": "GoLaxy 外洩文件顯示其向網信辦尋求指導與資金"
-        },
-        {
-          "target_id": "mss",
-          "relation": "affiliated-with",
-          "note": "與國安部、政工部共同指導科技企業蒐集台灣資料"
-        },
-        {
           "target_id": "zhongkedianji",
-          "relation": "runs",
-          "note": "NSB 2025：網信辦／統戰部／網路空間部隊委託中科點擊以生成式 AI 運營逾萬組機器人帳號"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         },
         {
           "target_id": "beijing-xingguang",
-          "relation": "runs",
-          "note": "NSB 2025：委託北京星光建立網民資料庫並運營機器人帳號"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         },
         {
           "target_id": "onesight",
-          "relation": "runs",
-          "note": "NSB 2025：委託一網互通以自動化程式運營逾萬組機器人帳號傳散爭訊"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         }
       ],
       "event_ids": [
@@ -107,18 +97,7 @@ window.NETWEAVER_DB = {
       "description_zh": "國安部是中國對外情報與反間諜的主管機關。台灣國安局2025年報告將國安部列為指揮中國科技企業蒐集台灣政治人物資料、建立側寫資料庫的單位之一。2025年外洩的GoLaxy內部文件亦顯示該公司向國安部等機關尋求指導與資金，並在2024台灣大選前運用AI虛擬人物操作輿論。其被記錄的角色以情報蒐集與工具背後支持為主。",
       "indicators": [],
       "active_since": "1983–至今",
-      "related": [
-        {
-          "target_id": "golaxy",
-          "relation": "linked-to",
-          "note": "GoLaxy 文件顯示其向國安部尋求指導與資金"
-        },
-        {
-          "target_id": "cac",
-          "relation": "affiliated-with",
-          "note": "與網信辦共同指導科技企業側寫台灣"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "election-op-2024",
         "golaxy-leak-2025"
@@ -162,18 +141,7 @@ window.NETWEAVER_DB = {
         "311基地下轄多個團級單位對台從事三戰 (GTI 2017)"
       ],
       "active_since": "2003 (三戰法規)–至今",
-      "related": [
-        {
-          "target_id": "voice-of-strait",
-          "relation": "runs",
-          "note": "海峽之聲被連結至政工部/311基地心戰體系"
-        },
-        {
-          "target_id": "golaxy",
-          "relation": "linked-to",
-          "note": "GoLaxy 文件列311基地/61716部隊為相關機關"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "joint-sword-2024",
         "golaxy-leak-2025"
@@ -220,24 +188,14 @@ window.NETWEAVER_DB = {
       "active_since": "長期 (2015年後地位升高)",
       "related": [
         {
-          "target_id": "tao",
-          "relation": "affiliated-with",
-          "note": "與國台辦同為涉台統戰核心協調者 (ASPI)"
+          "target_id": "zhongkedianji",
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         },
         {
           "target_id": "onesight",
           "relation": "linked-to",
-          "note": "其下中新社曾委託 OneSight 增加海外社群粉絲"
-        },
-        {
-          "target_id": "zhongkedianji",
-          "relation": "runs",
-          "note": "NSB 2025：統戰部與網信辦、網路空間部隊委託中科點擊運營機器人帳號"
-        },
-        {
-          "target_id": "onesight",
-          "relation": "runs",
-          "note": "NSB 2025：委託一網互通運營逾萬組機器人帳號"
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         }
       ],
       "event_ids": [
@@ -299,22 +257,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "spamouflage",
           "relation": "runs",
-          "note": "Meta/DOJ/NSB 將 Spamouflage/Dragonbridge 連結至公安部相關人員"
-        },
-        {
-          "target_id": "haixun",
-          "relation": "runs",
-          "note": "NSB 2025：中宣部與公安部利用海訊社架設冒充國際媒體之假網站"
-        },
-        {
-          "target_id": "haimai",
-          "relation": "runs",
-          "note": "NSB 2025：公安部利用海賣架設假外媒網站"
-        },
-        {
-          "target_id": "huya-pr",
-          "relation": "runs",
-          "note": "NSB 2025：公安部利用虎牙架設假外媒網站"
+          "note": "國安局 2025 年報告：中共公安部「運用」「龍橋」網路水軍集團。Meta 與美國司法部的說法層級不同，見 Spamouflage 條目「連結至公安部」那一筆的備註。"
         }
       ],
       "event_ids": [
@@ -366,13 +309,7 @@ window.NETWEAVER_DB = {
         "IORG 指國台辦發言人陳斌華為民主失敗論敘事源頭之一"
       ],
       "active_since": "1988–至今",
-      "related": [
-        {
-          "target_id": "ufwd",
-          "relation": "affiliated-with",
-          "note": "與統戰部同為涉台統戰核心協調者"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "democracy-failure-campaign",
         "joint-sword-2024",
@@ -571,47 +508,27 @@ window.NETWEAVER_DB = {
         {
           "target_id": "cac",
           "relation": "linked-to",
-          "note": "文件顯示向網信辦尋求指導與資金"
+          "note": "國安局 2025 年報告：網信辦是「指導」中科天璣等公司的單位之一（並列敘述，未逐一配對）。DTL（外洩文件分析）：文件中開發者希望加強與網信辦、中宣部、中央軍委科技委、國安部的合作，以釐清任務並增加資源；文件第 379 頁的「進行中專案與客戶」概覽列有網信辦。"
         },
         {
           "target_id": "mss",
           "relation": "linked-to",
-          "note": "文件顯示向國安部尋求指導與資金"
+          "note": "國安局 2025 年報告：國安部是「指導」中科天璣等公司的單位之一（並列敘述，未逐一配對）。DTL：文件中開發者希望加強與國安部等單位的合作，以釐清任務並增加資源。"
         },
         {
           "target_id": "pla-pwd",
           "relation": "linked-to",
-          "note": "文件列311基地/61716部隊為相關機關"
-        },
-        {
-          "target_id": "cac",
-          "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、國安部、政治工作部指導蒐集臺灣社情數據"
-        },
-        {
-          "target_id": "cac",
-          "relation": "affiliated-with",
-          "note": "DTL：與中央網信辦（CAC）有合作往來"
-        },
-        {
-          "target_id": "pla-pwd",
-          "relation": "affiliated-with",
-          "note": "DTL：與中央軍委科技委（CMC STC）、解放軍 311 基地／61716 部隊（福州心理戰）合作；投資方曙光（Sugon）據美國國防部與解放軍有連結"
+          "note": "國安局 2025 年報告：解放軍政治工作部是「指導」中科天璣等公司的單位之一（並列敘述，未逐一配對）。另，DTL：文件第 379 頁的客戶概覽列有 311 基地（61716 部隊）與中央軍委科技委；DTL 沒有提到政治工作部，311 基地歸在「解放軍政治工作部」條目下是本站的歸類。"
         },
         {
           "target_id": "tao",
           "relation": "affiliated-with",
-          "note": "DTL：與國務院台灣事務辦公室合作往來"
-        },
-        {
-          "target_id": "mss",
-          "relation": "affiliated-with",
-          "note": "DTL 文件提及與國家安全部的合作"
+          "note": "DTL：外洩文件第 379 頁的「進行中專案與客戶」概覽列有國台辦。"
         },
         {
           "target_id": "cas",
           "relation": "affiliated-with",
-          "note": "范德堡文件：GoLaxy（中科天璣）由中國科學院創立（spin-off）"
+          "note": "The Record：中科天璣由中國科學院創立。DTL：稱其為中科院計算技術研究所的衍生公司（spin-off）。"
         }
       ],
       "event_ids": [
@@ -710,17 +627,12 @@ window.NETWEAVER_DB = {
         {
           "target_id": "golaxy",
           "relation": "supplies-tech-to",
-          "note": "GoLaxy 文件列為合作夥伴 (供應內容未明、非台灣專屬)"
+          "note": "DTL：外洩文件第 317 頁的合作夥伴表（2022 年 12 月一場會議的資料，主題是對台資訊操弄的開放課題）列出美亞柏科的合作項目：機制與策略設計、敘事與主題資料庫建置、虛擬人設生成技術，參考報價人民幣 510 萬元。表中所列是合作項目與報價。"
         },
         {
           "target_id": "cac",
-          "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、國安部、政治工作部指導蒐集臺灣社情數據"
-        },
-        {
-          "target_id": "golaxy",
-          "relation": "affiliated-with",
-          "note": "DTL GoLaxy 文件分析中與 GoLaxy 並列的技術供應商"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、國安部、解放軍政治工作部等單位「指導」中科天璣、美亞柏科等科技公司，以爬蟲與自動化程式蒐集網路資料、建立資料庫。原文是並列敘述，沒有逐一配對。"
         }
       ],
       "event_ids": [
@@ -767,12 +679,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "golaxy",
           "relation": "supplies-tech-to",
-          "note": "GoLaxy 文件列其子公司為合作夥伴 (一般性)"
-        },
-        {
-          "target_id": "golaxy",
-          "relation": "affiliated-with",
-          "note": "DTL GoLaxy 文件分析中並列的 AI 技術供應商"
+          "note": "DTL：外洩文件第 317 頁的合作夥伴表列出科大訊飛的子公司合肥訊飛數碼的合作項目：敘事與主題資料庫建置、虛擬人設生成技術，參考報價人民幣 3,589 萬元。對象是子公司；表中所列是合作項目與報價。"
         }
       ],
       "event_ids": [
@@ -822,11 +729,6 @@ window.NETWEAVER_DB = {
           "target_id": "ufwd",
           "relation": "linked-to",
           "note": "其客戶中新社隸屬統戰部 (ProPublica)"
-        },
-        {
-          "target_id": "cac",
-          "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、統戰部、網路空間部隊委託運營機器人帳號"
         }
       ],
       "event_ids": [],
@@ -900,13 +802,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "mps",
-          "relation": "operated-by",
-          "note": "NSB 2025：受中宣部與公安部利用架設冒充國際媒體之假網站"
-        },
-        {
-          "target_id": "mps",
           "relation": "linked-to",
-          "note": "台灣 NSB：中央宣傳部與公安部利用海訊社等行銷公司製作偽新聞網站"
+          "note": "國安局 2025 年報告：中宣部、公安部「透由」海訊社、海賣、虎牙等公關公司創建虛假網站、偽冒國際媒體。原文是並列敘述，沒有逐一配對。"
         }
       ],
       "event_ids": [
@@ -1143,13 +1040,7 @@ window.NETWEAVER_DB = {
         "經營『pray for you』FB 粉專等，以颱風救災假訊息與『蝴蝶攻擊』假冒在地、嫁禍越南志工／在野，製造社會分化 (FactLink 2025)"
       ],
       "active_since": "2023-07 至 2026 (帳號建立期)",
-      "related": [
-        {
-          "target_id": "cac",
-          "relation": "linked-to",
-          "note": "DTL：『documented ties to the CCP government』，曾與國有秦皇島廣播電視台簽署合作並共同經營公司（2020–2022）"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "borderless-exposure",
         "nsb-cognitive-2025",
@@ -1489,17 +1380,12 @@ window.NETWEAVER_DB = {
         {
           "target_id": "mps",
           "relation": "operated-by",
-          "note": "Meta/DOJ/NSB 連結至公安部相關人員"
+          "note": "國安局 2025 年報告：中共公安部「運用」「龍橋」網路水軍集團。"
         },
         {
           "target_id": "mps",
           "relation": "linked-to",
           "note": "Meta Q2 2023 措辭：『links to individuals associated with Chinese law enforcement』；DOJ 2023/04 起訴 MPS『912 專項工作組』troll farm（DOJ 文件未使用 Spamouflage 或 Taiwan 字眼，連結為 Meta/CNN/研究者所做）"
-        },
-        {
-          "target_id": "durinbridge",
-          "relation": "affiliated-with",
-          "note": "Google GLASSBRIDGE：DURINBRIDGE 網站代為發布 DRAGONBRIDGE 推廣的《蔡英文秘史》與賴清德敘事"
         },
         {
           "target_id": "mps",
@@ -2120,11 +2006,6 @@ window.NETWEAVER_DB = {
       "active_since": "2019–至今",
       "related": [
         {
-          "target_id": "global-times",
-          "relation": "affiliated-with",
-          "note": "NSB 2024：朝陽少俠、補壹刀為《環球時報》設立之分身帳號"
-        },
-        {
           "target_id": "cmg-cctv",
           "relation": "attributed-to",
           "note": "中央社 CNA 報告記錄；2026-09-10 人工核可"
@@ -2206,8 +2087,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "pla-pwd",
-          "relation": "operated-by",
-          "note": "被連結至政工部/311基地心戰體系"
+          "relation": "linked-to",
+          "note": "GTI（2017）：311 基地以中國華藝廣播公司為商業外殼，華藝的內容包含海峽之聲；311 基地原屬總政治部，該文稱它可能已改隸戰略支援部隊、尚無定論。IORG 把海峽之聲標在「中共中央軍委」之下。各來源對確切隸屬的說法不一。"
         }
       ],
       "event_ids": [
@@ -2718,18 +2599,18 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "zhongkedianji",
-          "relation": "runs",
-          "note": "NSB 2025：網路空間部隊與網信辦、統戰部委託中科點擊運營逾萬組機器人帳號"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         },
         {
           "target_id": "beijing-xingguang",
-          "relation": "runs",
-          "note": "NSB 2025：委託北京星光建立網民資料庫並運營機器人帳號"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         },
         {
           "target_id": "onesight",
-          "relation": "runs",
-          "note": "NSB 2025：委託一網互通以生成式 AI 運營逾萬組機器人帳號"
+          "relation": "linked-to",
+          "note": "國安局 2025 年報告：網信辦、統戰部、解放軍網路空間部隊等單位「指導」中科點擊、北京星光、一網互通等科技公司，建立網民資料庫，並以自動化程式群控逾萬組假帳號。原文是並列敘述，沒有逐一配對；「逾萬組」是合計數字。"
         }
       ],
       "event_ids": [
@@ -2770,13 +2651,7 @@ window.NETWEAVER_DB = {
       "description_zh": "NSB 2025 報告指出，在臺灣選舉期間，沃民高新（NSB 英文版譯名 Warming High-Tech）等中國企業受命彙整候選人言論、活動、民調數據與社群媒體聲量以評估選情，並蒐集臺灣網民之社群貼文、留言與按讚數，分析其對特定內政、兩岸與國際議題的看法，藉以掌握臺灣社會輿論動向。",
       "indicators": [],
       "active_since": "",
-      "related": [
-        {
-          "target_id": "cac",
-          "relation": "linked-to",
-          "note": "NSB 2025 列為中共認知作戰協力之數據蒐集／輿情分析廠商"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "election-op-2024"
       ],
@@ -2809,13 +2684,7 @@ window.NETWEAVER_DB = {
         "受託運營機器人帳號數：逾 1 萬組（與北京星光、一網互通合計）（2025）"
       ],
       "active_since": "",
-      "related": [
-        {
-          "target_id": "cac",
-          "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、統戰部、網路空間部隊委託運營機器人帳號"
-        }
-      ],
+      "related": [],
       "event_ids": [],
       "source_ids": [
         "src-nsb-2026",
@@ -2849,13 +2718,7 @@ window.NETWEAVER_DB = {
       "description_zh": "NSB 2025 報告指出，北京星光與中科點擊、一網互通同受網信辦（CAC）、統戰部（UFWD）、解放軍網路空間部隊（CSF）委託，建立網民資料庫並運用生成式 AI 技術透過自動化程式管理逾 1 萬組機器人帳號傳散爭訊、操控輿論。",
       "indicators": [],
       "active_since": "",
-      "related": [
-        {
-          "target_id": "cac",
-          "relation": "operated-by",
-          "note": "NSB 2025：受網信辦、統戰部、網路空間部隊委託運營機器人帳號"
-        }
-      ],
+      "related": [],
       "event_ids": [],
       "source_ids": [
         "src-nsb-2026",
@@ -2901,13 +2764,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "mps",
-          "relation": "operated-by",
-          "note": "NSB 2025：受中宣部與公安部利用架設假外媒網站"
-        },
-        {
-          "target_id": "mps",
           "relation": "linked-to",
-          "note": "台灣 NSB：中央宣傳部與公安部利用海脈等行銷公司製作偽新聞網站"
+          "note": "國安局 2025 年報告：中宣部、公安部「透由」海訊社、海賣、虎牙等公關公司創建虛假網站、偽冒國際媒體。原文是並列敘述，沒有逐一配對。"
         }
       ],
       "event_ids": [
@@ -3017,13 +2875,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "mps",
-          "relation": "operated-by",
-          "note": "NSB 2025：受中宣部與公安部利用架設假外媒網站"
-        },
-        {
-          "target_id": "mps",
           "relation": "linked-to",
-          "note": "NSB：中央宣傳部與公安部利用虎牙等行銷公司製作偽新聞網站"
+          "note": "國安局 2025 年報告：中宣部、公安部「透由」海訊社、海賣、虎牙等公關公司創建虛假網站、偽冒國際媒體。原文是並列敘述，沒有逐一配對。"
         }
       ],
       "event_ids": [
@@ -3134,8 +2987,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "haimai",
-          "relation": "operated-by",
-          "note": "NSB 2024：由公關公司深圳海賣雲享創建"
+          "relation": "linked-to",
+          "note": "國安局 2024 年報告：中共委託公關公司「深圳海賣雲享」創建假捷克媒體《波希米亞日報》。"
         }
       ],
       "event_ids": [],
@@ -3172,13 +3025,7 @@ window.NETWEAVER_DB = {
         "與台海網同一體系"
       ],
       "active_since": "1949",
-      "related": [
-        {
-          "target_id": "tao",
-          "relation": "affiliated-with",
-          "note": "涉台官媒體系，與國台辦宣傳口徑一致"
-        }
-      ],
+      "related": [],
       "event_ids": [
         "joint-sword-2024",
         "defense-futility-report-2025",
@@ -3794,7 +3641,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "tvbs",
           "relation": "linked-to",
-          "note": "常見於 TVBS/旺中政論節目"
+          "note": "IORG：其 2023 年 1 月 9 日在「新聞大白話」節目的發言，隔日被中時新聞網引用（該節目屬 TVBS 是本站註記，IORG 該句未寫）。"
         }
       ],
       "event_ids": [
@@ -4382,12 +4229,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "yuyuantantian",
           "relation": "runs",
-          "note": "玉淵譚天為總台/央視旗下涉台品牌"
-        },
-        {
-          "target_id": "cac",
-          "relation": "affiliated-with",
-          "note": "黨管媒體體系"
+          "note": "中央社：中央廣播電視總台副台長證實「玉淵譚天」是該台打造的自媒體品牌。"
         }
       ],
       "event_ids": [
@@ -4903,8 +4745,8 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "spamouflage",
-          "relation": "affiliated-with",
-          "note": "GLASSBRIDGE：發布 DRAGONBRIDGE 推廣的台灣選舉敘事；Google 指 DURINBRIDGE 本身非 IO 主使者"
+          "relation": "linked-to",
+          "note": "Google：DURINBRIDGE 的網站上出現多篇 DRAGONBRIDGE 的文章，包含《蔡英文秘史》與選前關於賴清德的敘事。Google 稱 DURINBRIDGE 本身不是影響力行動的行為者，很可能是替某個客戶或合作夥伴刊登，沒有指明是誰。"
         }
       ],
       "event_ids": [
@@ -5011,7 +4853,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "pla-pwd",
           "relation": "affiliated-with",
-          "note": "同屬解放軍對台政治／心理作戰體系"
+          "note": "FactLink 引述國防大學教師：軍演的宣傳交給政治工作部門；過去由總政治部與信息支援部隊執行宣傳，現在由東部戰區融媒體中心主責。"
         },
         {
           "target_id": "cmg-cctv",
@@ -7403,13 +7245,13 @@ window.NETWEAVER_DB = {
       "related": [
         {
           "target_id": "dalu-vtv",
-          "relation": "subsidiary-of",
-          "note": "LTN 2022：大陸微視及香港微視共同出資人民幣300萬元、取得中華微視67%股權"
+          "relation": "affiliated-with",
+          "note": "自由時報 2022：檢調指中華微視負責人涉嫌與大陸微視、香港微視的董事長簽訂「戰略合作協議」，約定兩者出資人民幣 300 萬元取得中華微視 67% 股權；中華微視已收受人民幣 50 萬元。以上為偵辦中的指控。"
         },
         {
           "target_id": "hk-chinavtv",
           "relation": "affiliated-with",
-          "note": "LTN 2022：與香港中華微視共同受中方指示在台營運"
+          "note": "自由時報 2022：調查局資安工作站指「中華微視」粉專與大陸微視、香港微視有高度關聯，共同在社群平台對台投放訊息；中華微視並播送、推廣兩者的影音項目。"
         }
       ]
     },
@@ -7800,7 +7642,7 @@ window.NETWEAVER_DB = {
         {
           "target_id": "golaxy",
           "relation": "supplies-tech-to",
-          "note": "2021 年起資助並以超級電腦支援 GoLaxy 的 AI 影響力平台；美國防部列 Sugon 與解放軍有關聯"
+          "note": "中央社（引范德堡大學取得的文件）：2021 年中科天璣獲中科曙光資助；其對外開放的 AI 平台與曙光的超級電腦協同運作；曙光被美國國防部列為與中國軍方有關聯的企業。"
         }
       ]
     },

@@ -19,6 +19,7 @@
 |---|---|---|
 | `id` | string (kebab-case) | 唯一識別，如 `golaxy` |
 | `name_zh` / `name_en` | string | 中／英名稱 |
+| `canonical_key` | string? | 選填，**改過名才需要**。算 STIX id 用的固定 key，填第一次發布時的 `name_zh`；沒填就用現行 `name_zh`。見下方「改名」。 |
 | `aliases` | string[] | 別名、代號（如 Spamouflage / Dragonbridge） |
 | `category` | enum | 見下方 category 列表 |
 | `role` | enum | `attacker`（攻擊者）｜`collaborator`（協力者）｜`amplifier`（放大者） |
@@ -50,6 +51,7 @@
 |---|---|---|
 | `id` | string | 唯一識別 |
 | `name_zh` / `name_en` | string | 事件名 |
+| `canonical_key` | string? | 選填，**改過名才需要**。算 STIX id 用的固定 key，填第一次發布時的 `name_zh`；沒填就用現行 `name_zh`。見下方「改名」。 |
 | `date` | string | `YYYY` 或 `YYYY-MM` |
 | `period` | string | 期間（可空） |
 | `type` | enum | `election-op`｜`narrative-campaign`｜`platform-takedown`｜`exercise-linked`｜`exposure`｜`incident` |
@@ -86,9 +88,22 @@
 |---|---|---|
 | `id` | string | 如 `usa-skepticism` |
 | `name_zh` / `name_en` | string | 如 疑美論 |
+| `canonical_key` | string? | 選填，**改過名才需要**。算 STIX id 用的固定 key，填第一次發布時的 `name_zh`；沒填就用現行 `name_zh`。見下方「改名」。 |
 | `summary_zh` | string | 這個敘事在講什麼 |
 | `source_ids` | string[] | 選填。敘事定義／溯源的出處（多為 IORG）。讓敘事成為「有來源的一等物件」。 |
 | `parent` | string? | 選填。母敘事 id（如 `us-abandon` 的 parent 為 `us-skepticism`），支援巢狀敘事。 |
+
+## 改名（`name_zh`）
+
+公開的 STIX bundle 用名稱算物件 id，下游靠 id 合併資料，所以**改顯示名稱時 id 不能跟著變**。改 `name_zh` 時：
+
+1. 還沒有 `canonical_key` 的記錄，把**改名前的 `name_zh`** 填進 `canonical_key`；已經有的**不要動**（改第二次、第三次都一樣）。
+2. 行為者另外把改名前的名稱加進 `aliases`（名冊、過濾器、審核台靠它認得舊名）。事件與敘事沒有 `aliases` 欄，匯出時會自動把 `canonical_key` 放進 STIX 的 `aliases`。
+3. 重建 STIX（`python3 pipeline/export_stix.py`）並跑測試。
+
+守門：`pipeline/test_stix_id_stability.py` 比對 2026-12-31 當時每筆記錄的 id，改名忘了填 `canonical_key` 會被擋下（**之後新增的記錄不在那份基準裡**）；`pipeline/test_db_invariants.py` 擋 id 相撞（拿別筆的原名登錄新記錄）與行為者原名沒進 `aliases`。
+
+> 改 `category` 若換了 STIX 型別（如 `cib-network` → `state-media`），id 仍會變，因為型別是 id 的一部分。這屬於人工遷移，不是改名。
 
 ## 與國際標準的對照（未來匯出用）
 

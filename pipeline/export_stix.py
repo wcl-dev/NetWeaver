@@ -29,8 +29,15 @@ def load_db(path=None):
     return json.loads(src[i:j + 1])
 
 def _sid_for(e):
-    """實體的 STIX id：型別 ＋ name_zh 當 key，與逐篇 bundle 的 sid() 慣例一致。"""
-    return pipe.sid(KIND.get(e.get("category"), "identity"), e.get("name_zh") or e["id"])
+    """實體的 STIX id：型別 ＋ canonical_key（沒填就是 name_zh），與逐篇 bundle 的 sid() 慣例一致。"""
+    return pipe.sid(KIND.get(e.get("category"), "identity"), pipe.canonical_key(e))
+
+def _aka(rec):
+    """STIX aliases：英文名＋別名；改過名的記錄再補上 canonical_key（原名），下游才認得是同一個。"""
+    aka = [a for a in ([rec.get("name_en")] + (rec.get("aliases") or [])) if a]
+    key = rec.get("canonical_key")
+    if key and key != rec.get("name_zh") and key not in aka: aka.append(key)
+    return aka
 
 def build(db, ts="2026-01-01T00:00:00.000Z"):
     objs, used = [], set()
@@ -42,8 +49,7 @@ def build(db, ts="2026-01-01T00:00:00.000Z"):
         k = KIND.get(e.get("category"), "identity"); i = _sid_for(e); ent_sid[e["id"]] = i
         o = {"type": k, "spec_version": "2.1", "id": i, "created": ts, "modified": ts,
              "name": e.get("name_zh") or e["id"], "object_marking_refs": [mark_id]}
-        aka = [a for a in ([e.get("name_en")] + (e.get("aliases") or [])) if a]
-        if aka: o["aliases"] = aka
+        if _aka(e): o["aliases"] = _aka(e)
         if e.get("summary_zh"): o["description"] = e["summary_zh"]
         if e.get("confidence") in pipe.CONF: o["confidence"] = pipe.CONF[e["confidence"]]
         if k == "identity":
@@ -61,12 +67,12 @@ def build(db, ts="2026-01-01T00:00:00.000Z"):
         objs.append(o)
 
     for n in db.get("narratives", []):               # ---- 敘事 ----
-        i = pipe.sid("x-dad-narrative", n.get("name_zh") or n["id"]); na_sid[n["id"]] = i
+        i = pipe.sid("x-dad-narrative", pipe.canonical_key(n)); na_sid[n["id"]] = i
         used.add("x-dad-narrative")
         o = {"type": "x-dad-narrative", "spec_version": "2.1", "id": i, "created": ts, "modified": ts,
              "name": n.get("name_zh") or n["id"], "object_marking_refs": [mark_id],
              "extensions": {pipe.extdef_id("x-dad-narrative"): {"extension_type": "new-sdo"}}}
-        if n.get("name_en"): o["aliases"] = [n["name_en"]]
+        if _aka(n): o["aliases"] = _aka(n)
         if n.get("summary_zh"): o["description"] = n["summary_zh"]
         objs.append(o)
     for n in db.get("narratives", []):                # parent 需全部 id 就位後再掛
@@ -74,10 +80,10 @@ def build(db, ts="2026-01-01T00:00:00.000Z"):
             next(o for o in objs if o["id"] == na_sid[n["id"]])["parent"] = na_sid[n["parent"]]
 
     for v in db.get("events", []):                    # ---- 行動（§3：操作＝campaign）----
-        i = pipe.sid("campaign", v.get("name_zh") or v["id"]); ev_sid[v["id"]] = i
+        i = pipe.sid("campaign", pipe.canonical_key(v)); ev_sid[v["id"]] = i
         o = {"type": "campaign", "spec_version": "2.1", "id": i, "created": ts, "modified": ts,
              "name": v.get("name_zh") or v["id"], "object_marking_refs": [mark_id]}
-        if v.get("name_en"): o["aliases"] = [v["name_en"]]
+        if _aka(v): o["aliases"] = _aka(v)
         if v.get("summary_zh"): o["description"] = v["summary_zh"]
         if v.get("date"): o["first_seen"] = pipe.iso(v["date"])
         if v.get("confidence") in pipe.CONF: o["confidence"] = pipe.CONF[v["confidence"]]

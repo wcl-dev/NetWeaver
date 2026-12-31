@@ -197,10 +197,16 @@ STIX 是 Campaign 中心；前端 operator 三層是它的投影。**因預設�
 
 | 類別 | ID 規則 |
 |---|---|
-| 具名實體（identity/threat-actor/intrusion-set/x-dad-channel/x-dad-narrative/tool/infrastructure） | `UUIDv5(NS, "<type>:<curated-canonical-slug>")`；**slug 為策展 canonical**，改名走 `aliases` 不改 id；拆／併走人工遷移 |
+| 具名物件（identity/threat-actor/intrusion-set/x-dad-channel/x-dad-narrative/campaign/tool/infrastructure） | `UUIDv5(NS, "<type>:<canonical key>")`；**key 由策展固定**，改名走 `aliases` 不改 id；拆／併走人工遷移 |
 | Report（來源） | `UUIDv5(NS, 正規化 source_url)`；無 url 用 `sha256(內容)+date` |
 | SCO（url/ipv4/email/domain…） | STIX 2.1 **決定性 observable UUIDv5**（依 spec 的 contributing properties，如 `url.value`） |
 | SRO（關係） | `UUIDv5(NS, "<relationship_type>:<source_id>:<target_id>")`；**證據更新走 `modified`，不新增 id**；關係 `confidence` 取保守值（min confirmed），逐來源 confidence/hedge 存於 `x_netweaver_evidence[]` |
+
+**canonical key 怎麼來**：
+
+- **整本匯出**（`export_stix.py`）：db.js 記錄的 `canonical_key`；沒填就用 `name_zh`。改名時把原名填進 `canonical_key`，原名同時輸出在 STIX `aliases`（步驟見 [SCHEMA.md「改名」](SCHEMA.md)）。
+- **逐篇 bundle**（`derive.py` → `serialize()`）：用報告原文的寫法；寫法等於某記錄**現行 `name_zh`** 且該記錄有 `canonical_key` 時，改用 `canonical_key`。
+- 因此兩種 bundle 的 id 在「報告寫法＝`name_zh` 或原名」時相同。**報告用別名稱呼時（如「GoLaxy」之於「中科天璣」）逐篇 id 與整本不同**，控制方升為 `threat-actor` 時型別不同、id 也不同；下游合併這兩種情形要靠 `aliases`。
 
 - `created` 固定；`modified` 於重抽有實質變更時更新（STIX 版本化）。
 - 同一實體重抽 → 同 id → OpenCTI upsert 而非 duplicate。

@@ -569,13 +569,13 @@ function bootNetWeaver() {
   // 這只是不讓讀者看到壞掉的頁面，不是把關：整理過的欄位會和「本來就沒有」看起來一樣，
   // 所以資料形狀由 pipeline/test_db_invariants.py ⑧ 在 CI 擋下（同一張表；新增欄位時兩邊都要加），這裡另在主控台留一筆警告。
   const SCHEMA = {
-    entities: { str: ["name_zh", "name_en", "category", "role", "origin", "summary_zh", "description_zh", "active_since", "confidence", "sensitivity"],
+    entities: { str: ["name_zh", "name_en", "canonical_key", "category", "role", "origin", "summary_zh", "description_zh", "active_since", "confidence", "sensitivity"],
       strArr: ["aliases", "indicators", "event_ids", "source_ids"],
       objArr: { related: ["target_id", "relation", "note"], claims: ["text", "source_id", "about"] } },
-    events: { str: ["name_zh", "name_en", "date", "period", "type", "summary_zh", "confidence"],
+    events: { str: ["name_zh", "name_en", "canonical_key", "date", "period", "type", "summary_zh", "confidence"],
       strArr: ["narratives", "participant_ids", "source_ids"], objArr: {} },
     sources: { str: ["title", "org", "url", "date", "type", "license"], strArr: [], objArr: {} },
-    narratives: { str: ["name_zh", "name_en", "summary_zh", "parent"], strArr: ["source_ids"], objArr: {} },
+    narratives: { str: ["name_zh", "name_en", "canonical_key", "summary_zh", "parent"], strArr: ["source_ids"], objArr: {} },
   };
   let nFixed = 0;
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);

@@ -30,6 +30,13 @@ def iso(d):
 def sid(typ, key):      # 決定性 STIX id（§10）
     return f"{typ}--{uuid.uuid5(NS, typ + ':' + key)}"
 
+def canonical_key(rec):
+    """db.js 的實體／事件／敘事算 STIX id 用的 key（§10）：有 canonical_key 用它，沒有就用 name_zh。
+
+    name_zh 是給讀者看的名稱，會改；id 是下游合併的依據，不能跟著改。所以改名時把**第一次發布時的
+    名稱**填進 canonical_key，之後再改幾次名都不動它。做法見 docs/SCHEMA.md「改名」。"""
+    return rec.get("canonical_key") or rec.get("name_zh") or rec["id"]
+
 def extdef_id(typ):
     return f"extension-definition--{uuid.uuid5(NS, 'extdef:' + typ)}"
 
@@ -55,7 +62,8 @@ def serialize(lite, attribution_approved=None):
 
     for o in lite["objects"]:                    # 先配 id
         k = o["kind"]
-        key = o.get("value") if k in SCO else (o.get("country") if k == "location" else o.get("name") or o["tmp_id"])
+        key = o.get("value") if k in SCO else (o.get("country") if k == "location"
+                                                else o.get("canonical_key") or o.get("name") or o["tmp_id"])
         idmap[o["tmp_id"]] = sid(k, key or o["tmp_id"])
 
     for o in lite["objects"]:                    # 建物件

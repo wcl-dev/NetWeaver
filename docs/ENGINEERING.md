@@ -33,14 +33,14 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 | `pipeline/ingest.py` | 169 | 抓 URL、存快照、`textextract` 抽正文、fail-closed 落地 manifest | 否 |
 | `pipeline/filter.py` | 141 | 詞表相關性閘（版本化 policy table，改動須附 golden）；拉丁弱名（短縮寫）整詞比對，與前端 nameHits 一致 | 否 |
 | `pipeline/extract.py` | 991 | **對 LLM 的所有交涉**：兩階段抽取、schema 強制、span-check、快取、重試、budget | **是（唯一）** |
-| `pipeline/derive.py` | 157 | **所有判斷**：述詞→關係、信心、歸因方向、category→kind。純函式、無 I/O | 否 |
-| `pipeline/pipeline.py` | 258 | `serialize`／`validate`／`project`／`stix_from_extraction` | 否 |
+| `pipeline/derive.py` | 180 | **所有判斷**：述詞→關係、信心、歸因方向、category→kind。純函式、無 I/O | 否 |
+| `pipeline/pipeline.py` | 280 | `serialize`／`validate`／`project`／`stix_from_extraction` | 否 |
 | `pipeline/claim_judge.py` | 106 | 宣稱**可讀性**的語意裁決（碼判不準時）。第二個、唯一另一個模型用途 | 是（僅呈現層） |
 | `pipeline/curate.py` | 527 | 策展狀態機：approve/reject/defer/compile/auto/judge；upsert 進 db.js | 否 |
 | `pipeline/register.py` | 539 | 名冊那一側：roster、忽略清單、簡繁對應、add-actor/alias/relation | 否 |
 | `pipeline/dbmeta.py` | 29 | 寫入 db.js 時自動更新 `meta.updated`（寫入當日）與 `meta.counts`；兩個寫入點（register／curate 的 `save_db`）都呼叫 | 否 |
 | `scripts/mutate_frontend_smoke.py` | 235 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（約 190 種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
-| `pipeline/export_stix.py` | 171 | 整本 db.js → 單一 STIX bundle | 否 |
+| `pipeline/export_stix.py` | 186 | 整本 db.js → 單一 STIX bundle | 否 |
 | `pipeline/urlnorm.py` | 52 | URL 正規化比對鍵（去追蹤參數）——來源去重的權威 | 否 |
 | `index.html` | 單檔 | 前端 app（渲染、名稱比對、關聯全貌圖）；讀 db.js | 否 |
 
@@ -75,7 +75,7 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 
 ## 4. Derive：所有判斷、且與模型無關
 
-`derive(extr, reg)` 在 `derive.py:61`。這層是「碼判斷」的全部。
+`derive(extr, reg)` 在 `derive.py:76`。這層是「碼判斷」的全部。
 
 - **述詞階梯 `LADDER`**（`derive.py:9`）— 一組 regex，把逐字述詞映到關係型別，取「最弱一致」。
   - **主動與被動方向相反**（曾是 bug）：`operated by`（被動）→ `operated-by`，控制方是 target；`運用`（主動）→ `runs`，控制方是 source。同桶會讓中文歸因整個反過來。
@@ -91,11 +91,11 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 
 ## 5. serialize → validate → project
 
-- **`serialize(lite, attribution_approved=None)`**（`pipeline.py:37`）— STIX-lite → 合法 STIX 2.1。
-  - id 走 `sid(typ, key) = f"{typ}--{uuid5(NS, typ+':'+key)}"`（`pipeline.py:30`），**決定性**：同一名字永遠同 id，跨「逐篇」與「整本」兩種 bundle 不產生分身。這是下游合併（OpenCTI）不重複的前提。
+- **`serialize(lite, attribution_approved=None)`**（`pipeline.py:44`）— STIX-lite → 合法 STIX 2.1。
+  - id 走 `sid(typ, key) = f"{typ}--{uuid5(NS, typ+':'+key)}"`（`pipeline.py:30`），**決定性**：同一 key 永遠同 id。key 是記錄的 `canonical_key`，沒填就用 `name_zh`（`canonical_key()`）；逐篇 bundle 用報告原文的寫法，寫法等於某記錄現行 `name_zh` 時由 `derive` 帶上它的 `canonical_key`。所以改顯示名稱不會換 id。適用範圍與例外見 [STIX-PROFILE.md §10](STIX-PROFILE.md)。
   - `attributed-to` 蓋 `x_netweaver_review` 狀態章：預設 `pending-human-approval`。`compile --yes` 通過後重寫逐篇 bundle 時**逐邊**判斷：只有 db.js 內確實存在的核可歸因（`curate.attribution_stamps`，須在 `apply_attributions` 之後算）才蓋 `approved`＋**原核可日期**（取自 db 的 note，早已核可的邊不被改成今天）；被保留（端點未登錄、從未落地）的邊維持 `pending-human-approval`。`attribution_approved` 參數可傳 `None`（全 pending）、日期字串（全蓋，舊行為）或逐邊 dict `{(來源 tmp_id, 目標 tmp_id): 日期|None}`。逐篇 bundle 設計上可直接交換，蓋錯章等於對外謊報核可狀態。未核可的歸因即使流出去也帶著狀態。核可日期的欄位名在逐篇與整本 bundle 都是 `x_netweaver_review_date`（整本取自 db note 的日期；曾經整本叫 `x_netweaver_reviewed`，已改名統一，兩邊的測試各自鎖住）。
-- **`validate(bundle, require_evidence=True)`**（`pipeline.py:112`）— profile 不變量：id 必須 UUIDv5、SRO 無懸空 ref、抽取物件必須掛 evidence（grounding）。回傳 `(fails, attributed_to_list)`。
-- **`project(bundle, text)`**（`pipeline.py:154`）— STIX → operator 三層視圖，**只在呈現層**：`snap_quote` 把模型的子句沿句界擴張成完整句、宣稱閘濾非宣稱、`_claim_about` 決定 claim 掛誰。
+- **`validate(bundle, require_evidence=True)`**（`pipeline.py:134`）— profile 不變量：id 必須 UUIDv5、SRO 無懸空 ref、抽取物件必須掛 evidence（grounding）。回傳 `(fails, attributed_to_list)`。
+- **`project(bundle, text)`**（`pipeline.py:176`）— STIX → operator 三層視圖，**只在呈現層**：`snap_quote` 把模型的子句沿句界擴張成完整句、宣稱閘濾非宣稱、`_claim_about` 決定 claim 掛誰。
   - 刻意排在 derive **之後**，才不會讓句子擴張回頭改動 hedge 判斷 → 信心 → 歸因。
 
 ---
@@ -192,7 +192,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 
 整本 db.js → 單一 bundle。
 
-- id 走**同一個 `pipe.sid`**（逐篇與整本 id parity）。
+- id 走**同一個 `pipe.sid`**，key 取自 `pipe.canonical_key()`；改過名的記錄把原名輸出在 `aliases`。
 - 關係型別**通透**：`runs / operated-by / subsidiary-of / attributed-to` 各自保留語意，不壓成泛用邊。（曾因讀錯 `target_id` 導致人工關係整批靜默丟失。）
 - `_uncited()` 檢查每個物件都被某 report 引用（骨幹的 grounding ＝被引用，不是逐字引文）。
 - `attributed-to` **只能來自 db**（即人工核可），匯出不自行建立。
@@ -209,7 +209,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 | **名冊閘** | `pipeline.py` `project` 宣稱閘 ＋ curate `auto_gate` | 沒登錄的名字不出現。約 60% 模型產出在此丟棄。 |
 | **歸因人工核可** | derive 只建候選；curate `compile --yes` 才落地 | `attributed-to` 是最強主張，永不自動發布。 |
 | **模型無關** | derive 只吃 verbatim span | 換模型不改判斷。 |
-| **id 決定性** | `pipeline.py` `sid` | 同實體跨 bundle 同 id，下游不產生分身。 |
+| **id 決定性** | `pipeline.py` `sid`／`canonical_key` | 改顯示名稱不換公開 bundle 的 id，下游不產生分身。 |
 | **domestic-named 從嚴** | `sensitivity` 欄位 ＋ auto_gate | 在地具名個人/媒體一律人工。 |
 | **發布可逆** | curate source-scoped upsert | 撤下/重編一個來源不影響其他來源。 |
 | **引用量上限** | `check_quote_coverage.py` ＋ curate `compile` 警告 | 同一篇原文被逐字公開的聯集 ≤ 25%（內部風險門檻，非法律安全線；§52／§65）、且每則 claim 須為原文逐字；查不到原文＝未驗證，不算通過。 |
@@ -218,7 +218,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 
 ## 12. 測試紀律
 
-35 個 `pipeline/test_*.py`，**每條紅線都鎖成回歸測試**：（下列為其中幾支）
+36 個 `pipeline/test_*.py`，**每條紅線都鎖成回歸測試**：（下列為其中幾支）
 
 - `test_extract_span` — span-check fail-closed
 - `test_derive_redline` — 放大/呼應不歸因、不升 threat-actor
@@ -228,6 +228,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 - `test_claim_gate_start` / `test_claim_snap` — 宣稱閘三分
 - `test_register_st` / `test_strict_match` — 簡繁只提建議、短名保護
 - `test_export_stix` — 型別通透、id parity、grounding
+- `test_stix_id_stability` — 改名不換 id（對照 2026-12-31 的 id 基準；整本與逐篇）
 - `test_db_invariants` — db.js 的形狀（欄位型別表）與參照完整性
 - `test_frontend_smoke` / `test_frontend_style` — 前端逐頁渲染與互動（期望值由資料推得）；樣式規則（對比、字級、色碼、圓角、觸控目標）
 

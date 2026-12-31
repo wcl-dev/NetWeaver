@@ -47,16 +47,24 @@ TIER = {"gov-report": 3, "platform-report": 3, "academic": 3, "ngo-report": 2, "
 def norm(s): return re.sub(r"[\s\W]+", "", (s or "").lower())
 def hedged(q): return any(h in (q or "").lower() for h in HEDGE)
 
+class Registry(dict):
+    """norm(名稱) → 已登錄實體；另帶 stix_keys：{(STIX kind, 現行 name_zh): canonical_key}，只收改過名的記錄。"""
+    def __init__(self):
+        super().__init__(); self.stix_keys = {}
+
 def load_registry(db=None):
     # 預設相對路徑（repo 根 /data/db.js）——寫死絕對路徑會讓 CI／fork／別台機器全掛
     if db is None:
         db = pathlib.Path(__file__).resolve().parent.parent / "data" / "db.js"
     src = pathlib.Path(db).read_text(encoding="utf-8")
     i = src.index("{", src.index("window.NETWEAVER_DB")); j = src.rindex("}")
-    d = json.loads(src[i:j + 1]); reg = {}
+    d = json.loads(src[i:j + 1]); reg = Registry()
     for e in d["entities"]:
         for nm in [e["name_zh"], e.get("name_en")] + (e.get("aliases") or []):
             if nm: reg.setdefault(norm(nm), e)
+    for kind, rec in ([(CATEGORY_KIND.get(e.get("category"), "identity"), e) for e in d["entities"]]
+                      + [("x-dad-narrative", n) for n in d.get("narratives") or []]):
+        if rec.get("canonical_key"): reg.stix_keys[(kind, rec["name_zh"])] = rec["canonical_key"]
     return reg
 
 def rel_of(pred):
@@ -76,7 +84,13 @@ def derive(extr, reg):
             kind = CATEGORY_KIND[known["category"]]
         o = {"tmp_id": m["tmp_id"], "kind": kind}
         if kind == "location": o["country"] = m.get("country", "TW")
-        else: o["name"] = re.split(r"[／/]", surf)[0].strip()
+        else:
+            o["name"] = re.split(r"[／/]", surf)[0].strip()
+            # 報告用的正是某記錄「改名後」的名稱 → 帶上它的固定 key，id 才會和整本匯出相同。
+            # 只認現行 name_zh：別名寫法一向以報告原文算 id，改名不該連帶改掉那些 id。
+            keys = getattr(reg, "stix_keys", {})
+            key = keys.get((kind, surf.strip())) or keys.get((kind, o["name"]))
+            if key: o["canonical_key"] = key
         if kind == "identity":                               # 模型已分辨人／組織，別把這個資訊丟掉：
             o["identity_class"] = ("individual"              # 人名是中性 observable（被提及的對象），
                                    if m["coarse_type"] == "person" else "organization")  # 不是行為者

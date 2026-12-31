@@ -25,6 +25,7 @@
           "tmp_id": {"type": "string"},
           "kind": {"enum": ["campaign","intrusion-set","threat-actor","identity","location","tool","infrastructure","x-dad-narrative","x-dad-channel","x-dad-media-content","x-dad-event","url","ipv4-addr","email-addr","domain-name"]},
           "name": {"type": "string"},
+          "canonical_key": {"type": "string", "description": "derive 從 db 帶入：已改名記錄算 id 用的固定 key；沒有就用 name（見 STIX-PROFILE §10）"},
           "description": {"type": "string"},
           "first_seen": {"type": "string"},
           "aliases": {"type": "array", "items": {"type": "string"}},

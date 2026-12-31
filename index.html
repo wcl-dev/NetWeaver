@@ -365,8 +365,11 @@
   .nm-n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .nm-pill.iso { background: var(--bg); border-color: var(--border-soft); color: var(--text-2); }   /* 沒有登錄關係：照樣在圖上，只是不強調 */
   .nm-pill:hover, .nm-start:hover { border-color: var(--accent-dim); }
+  /* 被標出的狀態不只靠顏色：框線加粗（內距同時減 1px，大小不變，線不會錯位）；選取中的名稱另加底線 */
+  .nm-pill.is-on, .nm-pill.is-sel { border-width: 2px; padding: 3px 10px; }
   .nm-pill.is-on { border-color: var(--accent-dim); background: var(--panel-3); color: var(--text); }
   .nm-pill.is-sel { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .nm-pill.is-sel .nm-nm { text-decoration: underline; text-underline-offset: 3px; }
   .nm-pill.is-on .nm-n, .nm-pill.is-sel .nm-n { color: inherit; }
   /* 沒被標出的退成灰字、去掉底色（不用半透明：字仍要讀得清楚，--muted 在底色上 ≥4.5:1） */
   .nm-map.has-focus .nm-pill:not(.is-on):not(.is-sel) { background: var(--bg); border-color: var(--border-soft); color: var(--muted); }
@@ -384,7 +387,7 @@
   .nm-eg.is-on circle { fill: var(--text); }
   .nm-eg.is-on.f-attr path { stroke: var(--accent); stroke-width: 2.6; }
   .nm-eg.is-on.f-attr circle { fill: var(--accent); }
-  .nm-map.no-lines:not(.has-focus) .nm-eg { display: none; }
+  .nm-map.no-lines .nm-eg:not(.is-on) { display: none; }    /* 關掉「顯示全部關係線」：只留選取中行為者的那幾條 */
   .nm-elabel { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round;
     text-anchor: middle; font-family: var(--sans); }
   /* 時間軸：一年一列 */
@@ -399,7 +402,7 @@
     color: var(--text); font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; line-height: 1; }
   .nm-ev.none { background: none; border-style: dashed; color: var(--muted); }
   .nm-ev:hover { border-color: var(--accent-dim); }
-  .nm-ev.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .nm-ev.is-on { border-color: var(--accent); border-width: 2px; background: var(--accent-soft); color: var(--text); }
   .nm-ev.is-sel { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
   .nm-tl.has-focus .nm-ev:not(.is-on):not(.is-sel) { background: none; border-color: var(--border-soft); color: var(--muted); }
   /* 右欄：選取說明 */
@@ -484,6 +487,7 @@
     .nm-opts > summary { min-height: 44px; display: flex; align-items: center; margin: 0; }
     .nm-tl-grid .y { line-height: 44px; }
     .nm-pill { padding: 4px 13px; }
+    .nm-pill.is-on, .nm-pill.is-sel { padding: 3px 12px; }
     .nm-pills { gap: 12px 8px; }
   }
 
@@ -1261,7 +1265,7 @@ function bootNetWeaver() {
     // ---- 選取與標示 ----
     function focusOf(s) {
       if (s && s.kind === "ent" && E[s.id]) return { main: s.id, ents: new Set([s.id, ...M.nb[s.id]]), evs: new Set(M.evsOf[s.id].map(v => v.id)), edge: p => p.a === s.id || p.b === s.id };
-      if (s && s.kind === "ev" && EV[s.id]) { const ps = new Set(M.psOf[s.id] || []); return { mainEv: s.id, ents: ps, evs: new Set([s.id]), edge: () => false }; }   // 選事件只標行為者，不亮線：既有的關係線不是這起事件裡的往來
+      if (s && s.kind === "ev" && EV[s.id]) { const ps = new Set(M.psOf[s.id] || []); return { mainEv: s.id, ents: ps, evs: new Set([s.id]), edge: () => false }; }   // 選事件只標行為者，不亮線：資料沒有記錄那些關係是否與這起事件有關
       return null;
     }
     function paint() {
@@ -1313,19 +1317,24 @@ function bootNetWeaver() {
           <div class="nm-p-sec"><h3>被記錄的行為者（${ps.length}）</h3>${ps.length
             ? groups.map(x => `<div class="nm-role">${nmMark(x.role)}${esc(ROLE[x.role])}（本站分類）</div><ul class="nm-list">${x.list.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>`).join("")
               + (rest.length ? `<ul class="nm-list">${rest.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>` : "")
-              + `<p class="nm-note">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任。圖上只標出這些行為者，不標它們之間的關係線：那些是另外登錄的關係，不是這起事件裡的往來。</p>`
-            : `<p class="nm-empty">來源未指認操作者，或所涉對象未列入名冊。</p>`}</div>`; }
+              + `<p class="nm-note">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任。圖上只標出這些行為者，不標它們之間的關係線：那些關係是另外登錄的，本站沒有記錄它們是否與這起事件有關。</p>`
+            : `<p class="nm-empty">本站沒有為這起事件登錄名冊內的行為者。</p>`}</div>`; }
       const hubs = DB.entities.filter(e => M.deg(e.id)).sort((a, b) => M.deg(b.id) - M.deg(a.id)).slice(0, 6);
       const big = M.evs.filter(v => M.psOf[v.id].length).sort((a, b) => M.psOf[b.id].length - M.psOf[a.id].length).slice(0, 4);
       return `<div class="nm-p-head"><b>點一個行為者或事件</b></div>
         <p class="nm-p-meta">點行為者：列出它的每一筆關係與現身的事件。點事件：列出被記錄的行為者。圖上同時標出相關的對象。</p>
-        ${hubs.length ? `<div class="nm-p-sec"><h3>關係最多的行為者</h3><div class="nm-starts">${hubs.map(e => `<button type="button" class="nm-start" data-ent="${esc(e.id)}">${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-n">${M.deg(e.id)}</span></button>`).join("")}</div></div>` : ""}
+        ${hubs.length ? `<div class="nm-p-sec"><h3>關係最多的行為者</h3><div class="nm-starts">${hubs.map(e => `<button type="button" class="nm-start" data-ent="${esc(e.id)}">${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-n">${M.deg(e.id)} 個對象</span></button>`).join("")}</div></div>` : ""}
         ${big.length ? `<div class="nm-p-sec"><h3>行為者最多的事件</h3><ul class="nm-list">${big.map(v => `<li class="nm-evrow"><span class="nm-date">${esc(v.date || "日期不明")}</span><button type="button" class="nm-lb" data-ev="${esc(v.id)}">${esc(v.name_zh)}</button><span class="nm-note">${M.psOf[v.id].length} 個行為者</span></li>`).join("")}</ul></div>` : ""}`;
     }
     const showPanel = () => { panel.innerHTML = panelHtml(); panel.classList.toggle("idle", !sel); panel.scrollTop = 0; };
     const focusOn = el => { if (el && el.focus) el.focus({ preventScroll: true }); };
     // 右欄重畫後原本被聚焦的按鈕已不存在：把鍵盤焦點交給圖上對應的名稱（或時間軸的格子；時間軸收合時留在右欄）
-    const handOff = s => focusOn(s && s.kind === "ent" ? pillOf[s.id] : s && tl.open ? markOf[s.id] : panel);
+    // 時間軸的格子只有在展開、而且在畫面上時才接手（窄螢幕的時間軸在圖的上方，可能離得很遠；focus 不捲動畫面）
+    const inView = el => { const r = el.getBoundingClientRect(), vh = window.innerHeight || 0; return !vh || (r.height > 0 && r.bottom > 0 && r.top < vh); };
+    const handOff = s => { const mark = s && s.kind === "ev" && tl.open ? markOf[s.id] : null;
+      focusOn(s && s.kind === "ent" ? pillOf[s.id] : mark && inView(mark) ? mark : panel); };
+    // 這個選取有沒有牽涉到會被「只看有登錄關係的」收起來的名稱（行為者本身，或事件的任何一個參與者）
+    const hiddenBy = s => !!s && (s.kind === "ent" ? !M.deg(s.id) : (M.psOf[s.id] || []).some(id => !M.deg(id)));
     // 選到的名稱不在畫面上半部時捲過去（手機上說明面板佔下半）
     function reveal(id) { const el = pillOf[id]; if (!el || !el.scrollIntoView) return;
       const r = el.getBoundingClientRect(), vh = window.innerHeight || 0;
@@ -1334,8 +1343,8 @@ function bootNetWeaver() {
     // 再點一次同一個＝取消選取
     function select(s, fromPanel) {
       sel = s && sel && s.kind === sel.kind && s.id === sel.id ? null : s; hov = null;
-      if (sel && sel.kind === "ent" && onlyLinked && !M.deg(sel.id)) setOnlyLinked(false);   // 選到被收起來的名稱：先把它放回圖上
-      showPanel(); layout();                                 // 每次選取都重新量位置（字型或版面可能在圖的大小不變的情況下變動）
+      if (sel && onlyLinked && hiddenBy(sel)) setOnlyLinked(false);   // 選到被收起來的名稱（或事件的參與者有被收起來的）：先放回圖上，圖和右欄才對得上
+      showPanel(); layout();                                 // 每次重畫都重新量位置（字型或版面可能在圖的大小不變的情況下變動，那時不會有通知）
       if (fromPanel && sel && sel.kind === "ent") reveal(sel.id);
       if (fromPanel) handOff(sel);
     }
@@ -1344,21 +1353,24 @@ function bootNetWeaver() {
       if (!t) return false;
       if (t.dataset.ent) select({ kind: "ent", id: t.dataset.ent }, fromPanel); else select({ kind: "ev", id: t.dataset.ev }, fromPanel);
       return true; };
-    map.addEventListener("click", ev => { if (!pick(ev, false) && sel) { sel = null; showPanel(); paint(); } });   // 點空白處取消選取
+    map.addEventListener("click", ev => { if (!pick(ev, false) && sel) { sel = null; showPanel(); layout(); } });   // 點空白處取消選取
     tl.addEventListener("click", ev => { pick(ev, false); });
-    panel.addEventListener("click", ev => { if (hitOf(ev, "[data-clear]")) { const was = sel; sel = null; showPanel(); paint(); handOff(was); return; } pick(ev, true); });
-    pageKeydown = ev => { if (ev && ev.key === "Escape" && sel) { sel = null; showPanel(); paint(); } };
+    panel.addEventListener("click", ev => { if (hitOf(ev, "[data-clear]")) { const was = sel; sel = null; showPanel(); layout(); handOff(was); return; } pick(ev, true); });
+    // Esc 取消選取。鍵盤焦點若正在右欄裡（重畫後那顆按鈕就不存在了），交給圖上原本選取的名稱；不在右欄就不動焦點
+    pageKeydown = ev => { if (!(ev && ev.key === "Escape" && sel)) return;
+      const was = sel, inPanel = !!(panel.contains && document.activeElement && panel.contains(document.activeElement));
+      sel = null; showPanel(); layout(); if (inPanel) handOff(was); };
     if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {     // 還沒選取時，滑鼠滑過先預覽（不動右欄）
       const over = ev => { const t = hitOf(ev, "button.nm-pill, button.nm-ev"), h = t ? (t.dataset.ent ? { kind: "ent", id: t.dataset.ent } : { kind: "ev", id: t.dataset.ev }) : null;
-        if ((h && hov && h.kind === hov.kind && h.id === hov.id) || (!h && !hov)) return; hov = h; paint(); };
-      const out = () => { if (hov) { hov = null; paint(); } };
+        if ((h && hov && h.kind === hov.kind && h.id === hov.id) || (!h && !hov)) return; hov = h; layout(); };
+      const out = () => { if (hov) { hov = null; layout(); } };
       map.addEventListener("mouseover", over); tl.addEventListener("mouseover", over);
       map.addEventListener("mouseleave", out); tl.addEventListener("mouseleave", out);
     }
-    document.getElementById("nm-q").addEventListener("input", ev => { query = String(ev.target.value || "").trim(); paint(); });
+    document.getElementById("nm-q").addEventListener("input", ev => { query = String(ev.target.value || "").trim(); layout(); });
     document.getElementById("nm-lines").addEventListener("change", ev => { map.classList.toggle("no-lines", !ev.target.checked); });
     cbLinked.addEventListener("change", ev => { setOnlyLinked(ev.target.checked);
-      if (onlyLinked && sel && sel.kind === "ent" && !M.deg(sel.id)) { sel = null; showPanel(); }      // 選取中的名稱被收起來：取消選取，不留一個看不見的選取
+      if (onlyLinked && hiddenBy(sel)) { sel = null; showPanel(); }      // 選取牽涉到的名稱會被收起來：取消選取，不留看不見的標示
       layout(); });
 
     showPanel();
@@ -1370,7 +1382,7 @@ function bootNetWeaver() {
     // #/network?focus=<id>：從行為者檔案連過來時，直接選取它
     const m = /(?:^|&)focus=([^&]*)/.exec(qs || "");
     if (m) { let id = ""; try { id = decodeURIComponent(m[1]); } catch (e) { id = ""; }
-      if (E[id] && pillOf[id]) { sel = { kind: "ent", id }; showPanel(); paint(); reveal(id); } }
+      if (E[id] && pillOf[id]) { sel = { kind: "ent", id }; showPanel(); layout(); reveal(id); } }
   }
 
   // ===================== ABOUT =====================

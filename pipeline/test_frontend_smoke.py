@@ -38,12 +38,12 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
   const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [], nsEls = [], ros = [];
-  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], behaviors: [], focused: [], back: 0, cardFocus: null };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
+  const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], behaviors: [], blocks: [], focused: [], back: 0, cardFocus: null, lastFocus: null };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
   const selCache = {};
   let lastScript = null;
   function makeEl() {
     const cls = new Set();                              // 真的會記住 class：選取、展開這類狀態才驗得到
-    return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, _attrs: {}, _cls: cls, firstChild: null,
+    return { innerHTML: "", textContent: "", value: "", checked: false, open: false, src: "", dataset: {}, style: {}, _l: {}, _attrs: {}, _cls: cls, firstChild: null, isConnected: true,
       classList: { add(c) { cls.add(c); }, remove(c) { cls.delete(c); }, contains(c) { return cls.has(c); },
         toggle(c, on) { const want = on === undefined ? !cls.has(c) : !!on; if (want) cls.add(c); else cls.delete(c); return want; } },
       addEventListener(t, fn) { (this._l[t] = this._l[t] || []).push(fn); }, removeEventListener() {},
@@ -63,8 +63,8 @@ function makeCtx(opts = {}) {
         return e;
       },
       querySelectorAll(sel) { return bySelector(this.innerHTML, sel); },
-      focus() { stats.focus++; if (this.dataset.card) stats.cardFocus = this.dataset.card; },
-      scrollIntoView(o) { stats.scroll++; stats.scrolled.push(this._id || this.dataset.ent || null); stats.behaviors.push(o && o.behavior); },
+      focus() { stats.focus++; stats.lastFocus = this._id || this.dataset.ent || this.dataset.ev || null; if (this.dataset.card) stats.cardFocus = this.dataset.card; },
+      scrollIntoView(o) { stats.scroll++; stats.scrolled.push(this._id || this.dataset.ent || null); stats.behaviors.push(o && o.behavior); stats.blocks.push(o && o.block); },
       getBoundingClientRect() { return (opts.rectOf && opts.rectOf(this)) || Object.assign({ left: 0, top: 0, width: 900, height: 600 }, opts.rect || {}); },
       setPointerCapture() {} };
   }
@@ -77,6 +77,7 @@ function makeCtx(opts = {}) {
       : sel === "[data-src-all]" ? mk(/data-src-all="([^"]+)"/g, "srcAll")
       : sel === "details.src-block" ? [...markup.matchAll(/<details class="src-block"([^>]*)>/g)].map(m => { const e = makeEl(); e.open = /\bopen\b/.test(m[1]); return e; })
       : sel === "#f-role button" ? mk(/data-role="([^"]+)"/g, "role")
+      : sel === ".nm-grp h2 > span" ? mk(/<h2><span class="t">([^<]*)<\/span>/g, "hd")
       : sel === "button.nm-pill" ? mk(/<button type="button" class="nm-pill[^"]*" data-ent="([^"]+)"/g, "ent")
       : sel === "button.nm-ev" ? mk(/<button type="button" class="nm-ev[^"]*" data-ev="([^"]+)"/g, "ev")
       : sel === "a.card" ? mk(/<a class="card [^"]*" href="#\/entity\/([^"]+)"/g, "card") : [];
@@ -87,7 +88,8 @@ function makeCtx(opts = {}) {
     console: { log() {}, warn() {}, error() {} }, setTimeout, clearTimeout,
     location: { hash: "", reload() {} },
     requestAnimationFrame(cb) { rafQ.push(cb); return rafQ.length; },
-    ResizeObserver: function (cb) { ros.push(cb); this.observe = function () {}; this.disconnect = function () {}; },
+    ResizeObserver: function (cb) { const o = { cb, targets: [] }; ros.push(o);
+      this.observe = function (el) { o.targets.push(el); }; this.disconnect = function () { o.targets.length = 0; }; },
     document: {
       title: "", head: Object.assign(makeEl(), { appendChild(c) { appended.push(c); return c; } }),
       getElementById(id) {
@@ -114,10 +116,13 @@ function makeCtx(opts = {}) {
     script: () => lastScript,
     loaded: () => appended.includes(lastScript),          // script 有沒有真的被掛上文件（沒掛上瀏覽器就不會載入）
     boot() { if (appended.includes(lastScript)) lastScript.onload(); },
-    // 換頁＝整頁重繪：頁內元素是新的，舊的監聽器、class、屬性都不該留著（#app 與靜態元素除外）
-    resize() { ros.slice(-1).forEach(cb => cb()); },      // 觸發最近一頁註冊的 ResizeObserver（＝視窗大小或字級改變）
+    // 視窗大小或字級改變：每個「真的有在觀察某個元素」的 ResizeObserver 都會被通知——包含已離開的那幾頁註冊的
+    // （真實瀏覽器在元素離開文件時也會再通知一次），所以頁面程式得自己判斷那張圖還在不在
+    resize() { ros.slice().forEach(o => { if (o.targets.length) o.cb(); }); },
+    // 換頁＝整頁重繪：頁內元素是全新的；舊的元素（連同它們的狀態與監聽器）已不在文件裡（#app 與靜態元素除外）
     go(hash) { nsEls.length = 0;
-      for (const id in els) if (!staticIds.has(id)) { els[id]._l = {}; els[id]._cls.clear(); els[id]._attrs = {}; }
+      for (const id in els) if (!staticIds.has(id)) { els[id].isConnected = false; delete els[id]; }
+      for (const k in selCache) { selCache[k].list.forEach(e => { e.isConnected = false; }); delete selCache[k]; }
       ctx.location.hash = hash; handlers.hashchange(); },
     ns: () => nsEls.slice(), pending: () => rafQ.length,
     isErr: () => app.innerHTML.includes('role="alert"'),
@@ -282,8 +287,11 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
        return cs.size === 1 && ids.length === DB.entities.filter(e => e.category === [...cs][0]).length && s.includes(">" + ids.length + " 個｜" + linked + " 個有登錄關係<"); }),
      "每個類別一個區塊：只放該類別的行為者、一個不少，並寫出總數與有登錄關係的數量");
   const nLinked = DB.entities.filter(e => nbOf(e.id).size).length, nEvOnly = DB.entities.filter(e => !nbOf(e.id).size && evsOf(e.id).length).length;
+  const nNone = DB.entities.filter(e => !nbOf(e.id).size && !evsOf(e.id).length).length;        // 直接數，不拿前兩個數去減
+  ok(h.includes("虛線＝沒有名冊內的行為者") && !h.includes("來源未指認</div>") && !h.includes("只有來源宣稱") && DB.entities.some(e => !nbOf(e.id).size && !evsOf(e.id).length && !(e.claims || []).length),
+     "統計與圖例的說法要與實際算的東西一致：虛線格＝沒有名冊內的行為者（不一定是來源未指認）；「兩者皆無」的行為者不一定有宣稱");
   ok(h.includes("<b>" + DB.entities.length + "</b><span>個行為者</span>") && h.includes("<b>" + nLinked + "</b><span>個有登錄關係（共 " + PAIRS.size + " 對）</span>")
-     && h.includes("<b>" + nEvOnly + "</b><span>個沒有關係線、但現身於事件</span>") && h.includes("<b>" + (DB.entities.length - nLinked - nEvOnly) + "</b><span>個目前只有來源宣稱</span>")
+     && h.includes("<b>" + nEvOnly + "</b><span>個沒有關係線、但現身於事件</span>") && h.includes("<b>" + nNone + "</b><span>個沒有登錄關係、也不在事件裡</span>")
      && h.includes("<b>" + DB.events.length + "</b><span>個事件</span>"), "頁首的統計數字應等於資料");
   ok(nLinked > 10 && nLinked < DB.entities.length && nEvOnly > 0, "測試前提不成立：資料裡要同時有「有關係」「只現身於事件」「兩者皆無」的行為者");
   // ② 時間軸：每個事件一格、依日期由舊到新；格內數字＝被記錄的行為者數，沒有的是虛線格；沒有事件的年份也要列出
@@ -304,7 +312,7 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
   ok(same([...h.matchAll(/<div class="nl-row"><a href="#\/entity\/([^"]+)">[^<]*<\/a>\s*<span class="rel-label">[^<]*<\/span><a href="#\/entity\/([^"]+)">/g)].map(m => [m[1], m[2]]), RELS.map(r => [r.from, r.to]))
      && h.includes("以清單檢視全部 " + RELS.length + " 條明確關係"), "圖下方的清單應列出每一條明確關係（鍵盤與螢幕閱讀器的替代途徑）");
   ok(/<svg class="nm-edges" id="nm-edges" aria-hidden="true">/.test(h) && /<aside class="nm-panel" id="nm-panel" role="status"/.test(h), "線是裝飾（關係另有文字清單），右欄的變動應會被報讀");
-  // ④ 選取行為者：亮出每個鄰居、每條相連的線、它現身的每個事件；右欄逐筆列出關係（方向、依據）與事件
+  // ④ 選取行為者：亮出每個鄰居、每條相連的線、它現身的每個事件；右欄逐筆列出關係（方向、登錄備註）與事件
   const T = DB.entities.find(e => nbOf(e.id).size >= 3 && RELS.some(r => r.from === e.id && r.note) && RELS.some(r => r.to === e.id && r.note) && evsOf(e.id).length >= 2);
   ok(!!T, "測試前提不成立：要有一個鄰居 ≥3、去向來向都有備註、事件 ≥2 的行為者");
   const mine = RELS.filter(r => r.from === T.id || r.to === T.id), pills = pillsOf(P), marks = marksOf(P);
@@ -316,10 +324,14 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
   ok(same(having(marks, "ev", "is-on"), sortedIds(evsOf(T.id))) && tl.classList.contains("has-focus"), "選取時時間軸應亮出它現身的每個事件");
   ok(same(edgesOf(P).filter(e => e.on).map(e => pk(e.a, e.b)).sort(), [...PAIRS.keys()].filter(k => k.split("|").includes(T.id)).sort()), "選取時應亮出每一條與它相連的線，不多不少");
   ok(panel.innerHTML.includes('href="#/entity/' + T.id + '"') && panel.innerHTML.includes("<b>" + esc(T.name_zh) + "</b>") && !panel.classList.contains("idle"), "選取後右欄應有名稱與檔案連結");
-  ok(count(panel.innerHTML, /<li class="nm-rec">/g) === mine.length && count(panel.innerHTML, /<li class="nm-nb">/g) === nbOf(T.id).size,
-     "右欄應逐筆列出它的每一筆關係（" + mine.length + " 筆、" + nbOf(T.id).size + " 個對象），實際 " + count(panel.innerHTML, /<li class="nm-rec">/g));
-  ok(mine.every(r => panel.innerHTML.includes('<li class="nm-rec">' + SENT[r.rel](esc(ENT[r.from].name_zh), esc(ENT[r.to].name_zh)))), "每筆關係應寫成一句話，主詞受詞的方向與資料一致");
-  ok(mine.every(r => !r.note || panel.innerHTML.includes('<span class="nm-note">依據：' + esc(r.note) + "</span>")), "有備註的關係應附上登錄時的依據");
+  // 逐個對象、逐筆比對：句子（主受詞方向）與它自己的備註必須在同一筆裡——備註掛到別筆關係底下就是把話安到別的主張上
+  const recHtml = r => SENT[r.rel](esc(ENT[r.from].name_zh), esc(ENT[r.to].name_zh)) + (r.note ? '<span class="nm-note">登錄備註：' + esc(r.note) + "</span>" : "");
+  const wantNb = [...PAIRS.entries()].filter(([k]) => k.split("|").includes(T.id)).map(([k, recs]) => ({ o: k.split("|").find(x => x !== T.id), fam: FAM_LABEL[famOf(recs)], recs: recs.map(recHtml) }));
+  const gotNb = panel.innerHTML.split('<li class="nm-nb">').slice(1).map(b => ({ o: (b.match(/class="nm-lb" data-ent="([^"]+)"/) || [])[1], fam: (b.match(/<span class="fam">([^<]*)<\/span>/) || [])[1],
+    recs: [...b.matchAll(/<li class="nm-rec">([\s\S]*?)<\/li>/g)].map(m => m[1]) }));
+  ok(same(gotNb, wantNb), "右欄應逐個對象、逐筆列出關係：句子的主受詞方向、各筆自己的登錄備註、該對的關係種類都要與資料一致（對象 " + gotNb.length + "／" + wantNb.length + "）");
+  ok(wantNb.some(n => n.recs.length >= 3 && new Set(n.recs).size === n.recs.length) && mine.some(r => !r.note) === wantNb.some(n => n.recs.some(x => !x.includes("nm-note"))) && !panel.innerHTML.includes("依據："),
+     "測試前提不成立（要有一個對象登錄了三筆以上、各不相同的關係），或備註被標成「依據」（它是登錄時的說明，不是來源引文）");
   ok(same([...panel.innerHTML.matchAll(/<li class="nm-evrow">[\s\S]*?data-ev="([^"]+)"/g)].map(m => m[1]), evsOf(T.id).map(ev => ev.id)), "右欄應列出它現身的每個事件");
   ok(P.ctx.location.hash === hash0, "選取不應離開這一頁");
   // ⑤ 取消選取的四種方式：再點一次、點空白處、Esc、「清除選取」
@@ -329,27 +341,32 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
   hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-map", "(空白處)"); ok(cleared(), "點圖上的空白處應取消選取");
   hitOn(P, "nm-map", PICK, { ent: T.id }); P.handlers.keydown({ key: "Enter" }); ok(!cleared(), "按其他鍵不應取消選取");
   P.handlers.keydown({ key: "Escape" }); ok(cleared(), "按 Esc 應取消選取（按鍵掛在 window：焦點不在圖上時也有效）");
-  // 換頁後，這一頁登記的按鍵處理要清掉：在別頁按 Esc 不該再去動已經不在畫面上的圖
-  hitOn(P, "nm-map", PICK, { ent: T.id }); P.go("#/gallery"); const stale = panel.innerHTML;
-  P.handlers.keydown({ key: "Escape" }); ok(!P.isErr() && panel.innerHTML === stale && stale.includes("<b>" + esc(T.name_zh) + "</b>"), "離開關聯全貌圖後按 Esc 不應再觸發它的處理");
-  P.go("#/network");
   hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-panel", "[data-clear]"); ok(cleared(), "按「清除選取」應取消選取");
   // ⑥ 從右欄點對象：改選它，並把它捲進畫面（它可能在很遠的區塊）
   const N1 = [...nbOf(T.id)][0]; hitOn(P, "nm-map", PICK, { ent: T.id });
   const s0 = P.stats.scroll; hitOn(P, "nm-panel", PICK, { ent: N1 });
-  ok(same(having(pills, "ent", "is-sel"), [N1]) && P.stats.scroll === s0 + 1 && P.stats.scrolled[P.stats.scrolled.length - 1] === N1 && P.stats.behaviors[P.stats.behaviors.length - 1] === "smooth",
-     "從右欄點對象應改選它並捲到它的名稱標籤");
+  ok(same(having(pills, "ent", "is-sel"), [N1]) && P.stats.scroll === s0 + 1 && P.stats.scrolled[P.stats.scrolled.length - 1] === N1 && P.stats.behaviors[P.stats.behaviors.length - 1] === "smooth"
+     && P.stats.blocks[P.stats.blocks.length - 1] === "start", "從右欄點對象應改選它，並把它的名稱捲到畫面上方（下半可能被說明面板蓋住）");
+  // 右欄重畫後，原本被聚焦的按鈕已經不存在：鍵盤焦點要交給圖上對應的名稱（否則掉回頁首）
+  ok(P.stats.lastFocus === N1, "從右欄點對象後，鍵盤焦點應交給圖上那個名稱，實際：" + P.stats.lastFocus);
+  P.stats.lastFocus = null; hitOn(P, "nm-panel", "[data-clear]"); ok(cleared() && P.stats.lastFocus === N1, "按「清除選取」後，焦點應回到剛才選取的名稱，實際：" + P.stats.lastFocus);
+  hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-panel", PICK, { ev: evsOf(T.id)[0].id });
+  ok(P.stats.lastFocus === "nm-panel", "從右欄點事件、而時間軸是收合的：焦點留在右欄（收合的格子無法聚焦），實際：" + P.stats.lastFocus);
+  hitOn(P, "nm-panel", "[data-clear]"); tl.open = true;
+  hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-panel", PICK, { ev: evsOf(T.id)[0].id });
+  ok(P.stats.lastFocus === evsOf(T.id)[0].id, "從右欄點事件、時間軸展開時：焦點應交給時間軸上那一格，實際：" + P.stats.lastFocus);
+  P.stats.lastFocus = null; hitOn(P, "nm-panel", "[data-clear]"); ok(P.stats.lastFocus === evsOf(T.id)[0].id, "清除事件的選取後，焦點應回到那一格，實際：" + P.stats.lastFocus);
+  hitOn(P, "nm-map", PICK, { ent: N1 });
   const s1 = P.stats.scroll; hitOn(P, "nm-map", PICK, { ent: T.id }); ok(P.stats.scroll === s1, "在圖上直接點名稱不需要捲動（它就在手指底下）");
   // ⑦ 選取事件：亮出被記錄的行為者，線只亮這些行為者彼此之間的；右欄依本站角色分組並說明分組不代表分工
   const EVT = EVS.find(ev => { const ps = partsOf(ev); return ps.length >= 4 && [...PAIRS.keys()].some(k => k.split("|").every(x => ps.includes(x))) && [...PAIRS.keys()].some(k => k.split("|").filter(x => ps.includes(x)).length === 1); });
   ok(!!EVT, "測試前提不成立：要有一個參與者 ≥4、其中有人彼此有關係、也有人的關係對象不在場的事件");
   const ps = partsOf(EVT); hitOn(P, "nm-tl", PICK, { ev: EVT.id });
   ok(same(having(marks, "ev", "is-sel"), [EVT.id]) && !having(pills, "ent", "is-sel").length && same(having(pills, "ent", "is-on"), ps.slice().sort()), "選取事件應亮出它被記錄的每個行為者");
-  ok(same(edgesOf(P).filter(e => e.on).map(e => pk(e.a, e.b)).sort(), [...PAIRS.keys()].filter(k => k.split("|").every(x => ps.includes(x))).sort()), "選取事件時，只亮兩端都在場的線");
-  ok(els["nm-labels"].innerHTML === "", "選取事件時線上不標關係種類（那些線不是這起事件裡的往來）");
+  ok(!edgesOf(P).some(e => e.on) && els["nm-labels"].innerHTML === "", "選取事件時不亮任何線、也不標關係種類：行為者之間既有的關係不是這起事件裡的往來（在場的行為者之間確實有登錄關係時也一樣）");
   ok(panel.innerHTML.includes('href="#/event/' + EVT.id + '"') && same([...panel.innerHTML.matchAll(/<li class="nm-part"><button type="button" class="nm-lb" data-ent="([^"]+)"/g)].map(m => m[1]).sort(), ps.slice().sort())
      && panel.innerHTML.includes("不代表它們在這起事件中的分工或責任") && panel.innerHTML.includes("不是這起事件裡的往來") && count(panel.innerHTML, /（本站分類）<\/div>/g) === new Set(ps.map(id => ENT[id].role)).size,
-     "事件的右欄應列出每個行為者、依本站角色分組，並說明分組與亮起的線不代表事件中的分工");
+     "事件的右欄應列出每個行為者、依本站角色分組，並說明分組不代表分工、既有的關係線不是這起事件裡的往來");
   const EV0 = EVS.find(ev => !partsOf(ev).length); hitOn(P, "nm-tl", PICK, { ev: EV0.id });
   ok(!P.isErr() && same(having(marks, "ev", "is-sel"), [EV0.id]) && !having(pills, "ent", "is-on").length && panel.innerHTML.includes("來源未指認操作者，或所涉對象未列入名冊"), "沒有參與者的事件：右欄應說明來源未指認");
   hitOn(P, "nm-tl", PICK, { ev: EV0.id }); ok(cleared() && !having(marks, "ev", "is-sel").length && !tl.classList.contains("has-focus"), "再點一次同一個事件應取消選取");
@@ -370,8 +387,18 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
   // ⑨ 顯示選項
   P.last("nm-lines", "change")({ target: { checked: false } }); ok(map.classList.contains("no-lines"), "取消「顯示全部關係線」應收起線");
   P.last("nm-lines", "change")({ target: { checked: true } }); ok(!map.classList.contains("no-lines"), "重新勾選應恢復線");
-  P.last("nm-linked", "change")({ target: { checked: true } }); ok(map.classList.contains("only-linked") && edgesOf(P).length === PAIRS.size, "「只看有登錄關係的行為者」應收起其餘名稱，線照畫");
-  P.last("nm-linked", "change")({ target: { checked: false } }); ok(!map.classList.contains("only-linked"), "取消後應恢復全部名稱");
+  const cb = els["nm-linked"], ISO_EV = DB.entities.find(e => !nbOf(e.id).size && evsOf(e.id).length);
+  ok(/\.nm-map\.only-linked \.nm-pill\.iso, \.nm-map\.only-linked \.nm-grp\.empty \{ display: none; \}/.test(html), "樣式裡要有「只看有登錄關係的」把其餘名稱與空區塊收起來的規則（假 DOM 不套樣式，只能驗規則在）");
+  P.last("nm-linked", "change")({ target: { checked: true } }); ok(map.classList.contains("only-linked") && cb.checked === true && edgesOf(P).length === PAIRS.size, "「只看有登錄關係的行為者」應收起其餘名稱，線照畫");
+  // 選到被收起來的名稱（從事件的名單點過去）：要先把它放回圖上，不可留下一個看不見的選取
+  hitOn(P, "nm-tl", PICK, { ev: evsOf(ISO_EV.id)[0].id }); hitOn(P, "nm-panel", PICK, { ent: ISO_EV.id });
+  ok(same(having(pills, "ent", "is-sel"), [ISO_EV.id]) && !map.classList.contains("only-linked") && cb.checked === false, "選到被收起來的名稱時，應自動取消「只看有登錄關係的」讓它回到圖上");
+  // 反過來：選著一個沒有登錄關係的名稱時勾選收起，選取要取消
+  P.last("nm-linked", "change")({ target: { checked: true } });
+  ok(map.classList.contains("only-linked") && cleared(), "收起名稱時，若選取中的名稱會被收起，應取消選取");
+  hitOn(P, "nm-map", PICK, { ent: T.id }); P.last("nm-linked", "change")({ target: { checked: false } });
+  ok(!map.classList.contains("only-linked") && same(having(pills, "ent", "is-sel"), [T.id]), "取消後應恢復全部名稱；有登錄關係的選取不受影響");
+  hitOn(P, "nm-panel", "[data-clear]");
   // ⑩ #/network?focus=<id>：直接選取並捲到它；沒有任何關係的行為者也選得到
   const ISO = DB.entities.find(e => !nbOf(e.id).size && !evsOf(e.id).length);
   for (const who of [T, ISO]) { const sc = P.stats.scroll; P.go("#/network?focus=" + encodeURIComponent(who.id));
@@ -528,10 +555,15 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   ok(!N.isErr() && /<details class="nm-tl" id="nm-tl">/.test(N.app.innerHTML) && /<details class="nm-opts" id="nm-opts">/.test(N.app.innerHTML), "窄螢幕時，時間軸與圖例應預設收合");
   ok(count(N.app.innerHTML, /<button type="button" class="nm-pill/g) === total && edgesOf(N).length === PAIRS.size, "窄螢幕的關聯全貌圖同樣應有每個行為者與每條線"); }
 // ================= A3. 關聯全貌圖的幾何：每個名稱標籤有自己的位置時，線接在對的地方、線上的字不壓到名稱 =================
-{ const order = new Map(), W = 900, PW = 70, PH = 30; let shift = 0;
-  // 十欄的密格子：相鄰名稱只隔 80px，比一個「操作／隸屬」的字還窄——線上的字不互相避讓就一定會撞在一起
-  const rel = i => ({ x: 20 + (i % 10) * 80, y: 40 + Math.floor(i / 10) * 60, w: PW, h: PH });
+{ const order = new Map(), W = 900, PW = 70; let shift = 0, firstHd = null;
+  // 十欄的密格子：相鄰名稱只隔 80px，比一個「操作／隸屬」的字還窄——線上的字不互相避讓就一定會撞在一起。
+  // 名稱的高度一高一矮（同一列的下緣不一樣高）：同列的線兩端要各接自己的下緣
+  const rel = i => ({ x: 20 + (i % 10) * 80, y: 40 + Math.floor(i / 10) * 60, w: PW, h: i % 2 ? 36 : 30 });
+  // 第一個區塊標題佔住第一、二列之間左邊那一段：線上的字要避開它（其餘標題不佔位置）
+  const BAND = { x: 0, y: 78, w: 260, h: 20 };
   const G = makeCtx({ rectOf(el) { if (el._id === "nm-map") return { left: 10, top: 100, width: W, height: 2000 };
+    if (el.dataset && el.dataset.hd !== undefined) { firstHd = firstHd || el;
+      return el === firstHd ? { left: 10 + BAND.x, top: 100 + BAND.y + shift, width: BAND.w, height: BAND.h } : { left: 0, top: 0, width: 0, height: 0 }; }
     const id = el.dataset && el.dataset.ent; if (!id) return null;
     if (!order.has(id)) order.set(id, order.size); const r = rel(order.get(id));
     return { left: 10 + r.x, top: 100 + r.y + shift, width: r.w, height: r.h }; } });
@@ -542,10 +574,10 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   ok(eg.length === PAIRS.size, "每個名稱都有位置時，每一對關係都應畫出線（" + eg.length + "／" + PAIRS.size + "）");
   // 同一列：兩端都接在下緣；不同列：上面那個的下緣 → 下面那個的上緣。接點要落在各自標籤的寬度內
   ok(eg.every(e => { const A = R(e.a), B = R(e.b);
-       if (A.y === B.y) return near(e.y1, A.y + PH) && near(e.y2, B.y + PH) && inX(e.x1, A) && inX(e.x2, B);
-       const U = A.y < B.y ? A : B, D = A.y < B.y ? B : A; return near(e.y1, U.y + PH) && near(e.y2, D.y) && inX(e.x1, U) && inX(e.x2, D); }),
-     "線的兩端應接在對的名稱標籤上（同列接下緣；不同列由上者下緣到下者上緣）");
-  ok(eg.some(e => R(e.a).y === R(e.b).y) && eg.some(e => R(e.a).y !== R(e.b).y), "測試前提不成立：格子裡要同時有同列與不同列的線");
+       if (A.y === B.y) return near(e.y1, A.y + A.h) && near(e.y2, B.y + B.h) && inX(e.x1, A) && inX(e.x2, B);
+       const U = A.y < B.y ? A : B, D = A.y < B.y ? B : A; return near(e.y1, U.y + U.h) && near(e.y2, D.y) && inX(e.x1, U) && inX(e.x2, D); }),
+     "線的兩端應接在對的名稱標籤上（同列各接自己的下緣；不同列由上者下緣到下者上緣）");
+  ok(eg.some(e => R(e.a).y === R(e.b).y && R(e.a).h !== R(e.b).h) && eg.some(e => R(e.a).y !== R(e.b).y), "測試前提不成立：格子裡要有「同列但高度不同」與不同列的線");
   // 同一個標籤同一邊有多條線時，接點要攤開
   const HUB = DB.entities.map(e => e.id).sort((a, b) => nbOf(b).size - nbOf(a).size)[0];
   const ends = eg.flatMap(e => { const A = R(e.a), B = R(e.b), same = A.y === B.y, up = same ? null : (A.y < B.y ? e.a : e.b);
@@ -557,6 +589,11 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   shift = 37; G.resize(); const eg2 = edgesOf(G);
   ok(eg2.length === eg.length && eg2.every((e, i) => near(e.x1, eg[i].x1) && near(e.y1, eg[i].y1 + 37) && near(e.y2, eg[i].y2 + 37)), "名稱標籤的位置改變後，線應跟著重算");
   shift = 0; G.resize(); ok(same(edgesOf(G), eg), "位置還原後，線也應回到原處");
+  // 圖的大小沒變、位置卻變了（例如字型換了）不會有通知：所以每次選取都要重新量一次
+  const ANY = DB.entities.find(e => nbOf(e.id).size).id;
+  shift = 11; hitOn(G, "nm-map", PICK, { ent: ANY });
+  ok(edgesOf(G).every((e, i) => near(e.y1, eg[i].y1 + 11)), "選取時應重新量名稱的位置（不能只靠大小改變的通知）");
+  shift = 0; hitOn(G, "nm-map", PICK, { ent: ANY }); ok(same(edgesOf(G).map(e => [e.x1, e.y1, e.x2, e.y2]), eg.map(e => [e.x1, e.y1, e.x2, e.y2])), "取消選取後位置還原");
   // 選取後線上的字：只標在不碰到任何名稱標籤、也不互相重疊的位置
   hitOn(G, "nm-map", PICK, { ent: HUB });
   const labels = [...G.els["nm-labels"].innerHTML.matchAll(/<text class="nm-elabel" x="([-\d.]+)" y="([-\d.]+)">([^<]*)<\/text>/g)].map(m => ({ x: +m[1], y: +m[2] - 4, t: m[3] }));
@@ -565,6 +602,7 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   const all = DB.entities.map(e => R(e.id)), onFam = eg.filter(e => e.a === HUB || e.b === HUB).map(e => FAM_LABEL[e.fam]);
   ok(labels.length >= 2 && labels.length <= onFam.length && labels.every(l => onFam.includes(l.t)), "選取後應在相連的線上標出關係種類（" + labels.length + "／" + onFam.length + " 條有位置可標）");
   ok(labels.every(l => !all.some(r => cross(box(l), r))), "線上的字不應壓到任何名稱標籤");
+  ok(!!firstHd && labels.every(l => !cross(box(l), BAND)), "線上的字不應壓到區塊標題");
   ok(labels.every((l, i) => labels.every((m, j) => i === j || !cross(box(l), box(m)))), "線上的字不應互相重疊");
   ok(!G.isErr(), "幾何情境下不應出錯"); }
 // ================= A4. 系統設定「減少動態效果」：捲到名稱標籤時不用平滑捲動 =================
@@ -583,7 +621,9 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   ok(same(having(pills, "ent", "is-sel"), [T.id]) && same(having(pills, "ent", "is-on"), [...nbOf(T.id)].sort()) && edgesOf(H).some(e => e.on), "還沒選取時，滑過名稱應預覽它的對象與線");
   ok(panel.innerHTML.includes("點一個行為者或事件") && panel.classList.contains("idle") && pills.every(el => el.getAttribute("aria-pressed") === "false"), "滑過只是預覽：右欄不變，也不標成已按下");
   H.last("nm-map", "mouseleave")(); ok(!map.classList.contains("has-focus") && !having(pills, "ent", "is-sel").length, "滑鼠離開後預覽應消失");
-  over("nm-tl", { ev: evsOf(T.id)[0].id }); ok(same(having(marksOf(H), "ev", "is-sel"), [evsOf(T.id)[0].id]) && having(pills, "ent", "is-on").includes(T.id), "滑過時間軸的格子應預覽該事件的行為者");
+  over("nm-tl", { ev: evsOf(T.id)[0].id });
+  ok(same(having(marksOf(H), "ev", "is-sel"), [evsOf(T.id)[0].id]) && same(having(pills, "ent", "is-on"), partsOf(evsOf(T.id)[0]).slice().sort()) && !edgesOf(H).some(e => e.on),
+     "滑過時間軸的格子應預覽該事件的每個行為者，但不亮任何線（預覽時右欄沒有說明，線會被讀成事件裡的往來）");
   H.last("nm-tl", "mouseleave")();
   hitOn(H, "nm-map", PICK, { ent: O.id }); over("nm-map", { ent: T.id });
   ok(same(having(pills, "ent", "is-sel"), [O.id]) && same(having(pills, "ent", "is-on"), [...nbOf(O.id)].sort()) && panel.innerHTML.includes("<b>" + esc(O.name_zh) + "</b>"),
@@ -640,14 +680,39 @@ for (const id of [B.DB.entities[0].id, "no-name"]) { hitOn(B, "nm-map", PICK, { 
 hitOn(B, "nm-tl", PICK, { ev: "e3" });
 ok(!B.isErr() && B.els["nm-panel"].innerHTML.includes("數字日期二") && B.els["nm-panel"].innerHTML.includes('data-ent="' + B.DB.entities[0].id + '"'), "壞資料下選取事件不應出錯，且只列出名冊裡有的參與者");
 { const U = makeCtx({ mutate(db) { db.entities[0].category = "zzz-cat";
-    db.entities[1].related = [{ target_id: db.entities[0].id, relation: "constructor", note: "n1" }, { target_id: db.entities[0].id, relation: "toString" }, { target_id: "nope", relation: "runs" }]; } });
+    db.entities[1].related = [{ target_id: db.entities[0].id, relation: "constructor", note: "n1" }, { target_id: db.entities[0].id, relation: "toString" }, { target_id: "nope", relation: "runs" }];
+    db.entities[2].role = "constructor"; db.entities[2].category = "__proto__"; db.entities[2].origin = "toString";       // 與物件內建屬性同名的值
+    db.events[0].participant_ids = [db.entities[2].id, db.entities[0].id]; db.events[0].type = "valueOf";
+    db.events[1].date = ""; } });
   U.boot(); U.go("#/network");
   const sec = U.app.innerHTML.split('<section class="nm-grp').slice(1).find(s => s.includes('aria-label="其他"')) || "";
   ok(!U.isErr() && sec.includes('data-ent="' + U.DB.entities[0].id + '"') && count(U.app.innerHTML, /<button type="button" class="nm-pill/g) === U.DB.entities.length,
      "類別不在已知清單裡的行為者應歸到「其他」區，不可從圖上消失");
   hitOn(U, "nm-map", PICK, { ent: U.DB.entities[1].id }); const ph = U.els["nm-panel"].innerHTML;
-  ok(!U.isErr() && !/native code|function /.test(ph) && ph.includes('<span class="nm-rl">constructor</span>') && ph.includes("依據：n1") && count(ph, /<li class="nm-rec">/g) >= 2,
-     "不認得的關係種類應原樣顯示（不可取到物件的內建屬性），指向不存在對象的關係略過"); }
+  ok(!U.isErr() && !/native code|function /.test(ph) && count(ph, /<span class="nm-rl">constructor<\/span>/g) === 1 && ph.includes("登錄備註：n1") && count(ph, /<span class="nm-rl">toString<\/span>/g) === 1
+     && !ph.includes("nope"), "不認得的關係種類應原樣顯示（兩筆各出現一次，不可取到物件的內建屬性），指向不存在對象的關係略過");
+  const odd = U.DB.entities[2], bad = x => /native code|function |\[object /.test(x);
+  ok(sec.includes('data-ent="' + odd.id + '"') && !bad(U.app.innerHTML), "類別、角色與內建屬性同名的行為者應歸到「其他」區，頁面不可印出物件的內建屬性");
+  hitOn(U, "nm-map", PICK, { ent: odd.id });
+  ok(!U.isErr() && !bad(U.els["nm-panel"].innerHTML) && U.els["nm-panel"].innerHTML.includes("未分類（本站分類）· __proto__ · toString"), "與內建屬性同名的角色／類別／所在地應原樣顯示或標未分類：" + U.els["nm-panel"].innerHTML.slice(0, 160).replace(/\s+/g, " "));
+  hitOn(U, "nm-tl", PICK, { ev: U.DB.events[0].id }); const eh = U.els["nm-panel"].innerHTML;
+  ok(!U.isErr() && !bad(eh) && same([...eh.matchAll(/<li class="nm-part"><button type="button" class="nm-lb" data-ent="([^"]+)"/g)].map(m => m[1]).sort(), [U.DB.entities[0].id, odd.id].sort()) && eh.includes(" · valueOf<"),
+     "角色不在三種之內的參與者仍要列在事件的名單上（不可從名單消失），事件類型不認得時原樣顯示");
+  ok(new RegExp('<span class="y">不明</span><div class="nm-ms"><button type="button" class="nm-ev[^"]*" data-ev="' + U.DB.events[1].id + '"').test(U.app.innerHTML), "沒有年份的事件應列在時間軸的「不明」那一列，不可消失"); }
+// ================= K. 離開關聯全貌圖之後：它登記的按鍵處理與大小監聽都不該再動作 =================
+{ const K = makeCtx(); K.boot(); K.go("#/network");
+  const T = DB.entities.find(e => nbOf(e.id).size >= 2);
+  hitOn(K, "nm-map", PICK, { ent: T.id });
+  const oldPanel = K.els["nm-panel"], oldSvg = K.els["nm-edges"], oldMap = K.els["nm-map"];
+  ok(oldMap.isConnected === true && oldPanel.innerHTML.includes("<b>" + esc(T.name_zh) + "</b>"), "測試前提不成立：離開前圖在文件裡、右欄顯示選取的行為者");
+  K.go("#/gallery");
+  ok(oldMap.isConnected === false && K.els["nm-map"] === undefined, "假 DOM 的前提：換頁後舊頁的元素已不在文件裡");
+  const stalePanel = oldPanel.innerHTML; oldSvg.innerHTML = "MARK";
+  K.handlers.keydown({ key: "Escape" });
+  ok(!K.isErr() && oldPanel.innerHTML === stalePanel, "離開關聯全貌圖後按 Esc 不應再觸發它的處理");
+  K.resize();
+  ok(!K.isErr() && oldSvg.innerHTML === "MARK" && K.app.innerHTML.includes("行為者記錄簿"), "離開關聯全貌圖後，它的大小監聽不應再重算、更不應動到新的一頁");
+  ok(K.missing.size === 0, "離開後不應再去取那一頁的元素 id：" + [...K.missing].join(", ")); }
 B.go("#/events");
 ok(same([...B.els["ev-list"].innerHTML.matchAll(/href="#\/event\/([^"]+)"/g)].map(m => m[1]), ["e1", "e3", "e2"]), "數字日期應當成字串處理並照常排序");
 B.go("#/event/e2");

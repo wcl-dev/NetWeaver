@@ -333,7 +333,8 @@
   .nm-tools input[type=search] { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-sm);
     padding: 8px 11px; font-size: 14px; min-width: 260px; min-height: 38px; font-family: var(--sans); }
   .nm-tools label { font-size: 13px; color: var(--label); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-  .nm-opts > summary { display: none; }                  /* 桌面：圖例與選項直接攤開；窄螢幕才收成一列 */
+  /* 圖例與選項：寬螢幕預設展開、窄螢幕預設收合。摘要列任何寬度都在——載入後才把視窗拉寬的人也打得開 */
+  .nm-opts > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--label); letter-spacing: .5px; margin: 0 0 8px; }
   .nm-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--label); margin: 0 0 16px; }
   .nm-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
   .nm-legend .lg svg { width: 34px; height: 10px; overflow: visible; }
@@ -367,7 +368,9 @@
   .nm-pill.is-on { border-color: var(--accent-dim); background: var(--panel-3); color: var(--text); }
   .nm-pill.is-sel { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
   .nm-pill.is-on .nm-n, .nm-pill.is-sel .nm-n { color: inherit; }
-  .nm-map.has-focus .nm-pill:not(.is-on):not(.is-sel) { opacity: .36; }
+  /* 沒被標出的退成灰字、去掉底色（不用半透明：字仍要讀得清楚，--muted 在底色上 ≥4.5:1） */
+  .nm-map.has-focus .nm-pill:not(.is-on):not(.is-sel) { background: var(--bg); border-color: var(--border-soft); color: var(--muted); }
+  .nm-map.has-focus .nm-pill:not(.is-on):not(.is-sel) .nm-rm { opacity: .45; }
   .nm-map.only-linked .nm-pill.iso, .nm-map.only-linked .nm-grp.empty { display: none; }
   .nm-eg path { fill: none; stroke: var(--muted-2); stroke-width: 1.3; opacity: .85; }
   .nm-eg circle { fill: var(--muted-2); }
@@ -398,7 +401,7 @@
   .nm-ev:hover { border-color: var(--accent-dim); }
   .nm-ev.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
   .nm-ev.is-sel { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .nm-tl.has-focus .nm-ev:not(.is-on):not(.is-sel) { opacity: .3; }
+  .nm-tl.has-focus .nm-ev:not(.is-on):not(.is-sel) { background: none; border-color: var(--border-soft); color: var(--muted); }
   /* 右欄：選取說明 */
   .nm-panel { flex: 1 1 auto; min-height: 120px; overflow: auto; background: var(--panel); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 14px 16px 16px; font-size: 13.5px; color: var(--label); }
@@ -436,10 +439,10 @@
       border-radius: var(--radius) var(--radius) 0 0; }
     .nm-panel.idle { position: static; max-height: none; border-radius: var(--radius); }   /* 沒選取時不擋住圖 */
     .nm-grp { min-width: 100%; }
+    .nm-pill { scroll-margin-bottom: 48vh; }             /* 鍵盤移到某個名稱時，不被底部的說明面板蓋住 */
     .nm-tools input[type=search] { min-width: 0; flex: 1 1 100%; }
     .nm-opts { border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 0 14px; margin-bottom: 14px; }
-    .nm-opts > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 600;
-      color: var(--label); letter-spacing: .5px; }
+    .nm-opts > summary { display: flex; align-items: center; min-height: 44px; margin: 0; }
     .nm-opts[open] { padding-bottom: 6px; }
     .nm-legend .sep { display: none; }
   }
@@ -476,7 +479,9 @@
     .back { min-height: 44px; display: inline-flex; align-items: center; margin-bottom: 6px; }
     .nm-pill, .nm-start, .nm-x, .nm-lb, .nm-tools label, .nm-tools input[type=search] { min-height: 44px; }
     .nm-tl summary { min-height: 44px; display: flex; align-items: center; }
-    .nm-ev { width: 44px; height: 44px; font-size: 13px; }
+    .nm-ev { min-width: 44px; min-height: 44px; font-size: 13px; }
+    .nm-open { min-height: 44px; display: inline-flex; align-items: center; margin-top: 0; }
+    .nm-opts > summary { min-height: 44px; display: flex; align-items: center; margin: 0; }
     .nm-tl-grid .y { line-height: 44px; }
     .nm-pill { padding: 4px 13px; }
     .nm-pills { gap: 12px 8px; }
@@ -1093,6 +1098,7 @@ function bootNetWeaver() {
   const NM_FAM_ORDER = ["attr", "op", "tech", "link"];
   const NM_FAM_LABEL = { attr: "歸因", op: "操作／隸屬", tech: "技術供應", link: "關聯" };
   // 一筆記錄寫成一句完整的話：用詞與 REL 的標籤相同，只是排成句子（「A 受其操作 B」讀不通）
+  // 句子後面附的是登錄時寫的備註（策展說明），不是來源引文，所以標「登錄備註」而不是「依據」
   const NM_SENT = Object.assign(Object.create(null), {
     "operated-by": (a, b) => `${a}<span class="nm-rl">受</span>${b}<span class="nm-rl">操作</span>`,
     "runs": (a, b) => `${a}<span class="nm-rl">操作</span>${b}`,
@@ -1103,8 +1109,10 @@ function bootNetWeaver() {
     "amplifies": (a, b) => `${a}<span class="nm-rl">放大</span>${b}`,
     "attributed-to": (a, b) => `${a}<span class="nm-rl">歸因於</span>${b}<span class="nm-rl">（人工核可）</span>`
   });
-  const relLabel = rel => (typeof REL[rel] === "string" ? REL[rel] : String(rel || ""));
-  const nmMark = role => `<span class="nm-rm ${ROLE[role] ? esc(role) : "other"}" aria-hidden="true"></span>`;
+  // 查標籤表只認表裡自己的字串：資料若出現 "constructor"、"__proto__" 這類值，不可取到物件的內建屬性
+  const labelIn = (table, key) => (typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key) && typeof table[key] === "string" ? table[key] : "");
+  const relLabel = rel => labelIn(REL, rel) || String(rel || "");
+  const nmMark = role => `<span class="nm-rm ${labelIn(ROLE, role) ? esc(role) : "other"}" aria-hidden="true"></span>`;
 
   // 由資料算出：成對的關係、鄰居、各行為者現身的事件、連在一起的群（排序用）
   function netModel() {
@@ -1145,7 +1153,7 @@ function bootNetWeaver() {
     const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 940px)").matches);
     const pillHtml = e => { const n = M.evsOf[e.id].length;
       return `<button type="button" class="nm-pill${M.deg(e.id) ? "" : " iso"}" data-ent="${esc(e.id)}" aria-pressed="false" title="${esc(e.name_zh)}${e.name_en && e.name_en !== e.name_zh ? "｜" + esc(e.name_en) : ""}">`
-        + `${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-vh">（${esc(ROLE[e.role] || "未分類")}）</span>${n ? `<span class="nm-n" aria-label="${n} 個事件">${n}</span>` : ""}</button>`; };
+        + `${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-vh">（${esc(labelIn(ROLE, e.role) || "未分類")}）</span>${n ? `<span class="nm-n" aria-label="${n} 個事件">${n}</span>` : ""}</button>`; };
     const rowsHtml = rows.map(r => `<div class="nm-row">${r.map(c => {
       const list = M.ordered(DB.entities.filter(e => catOf(e) === c)); if (!list.length) return "";
       const linked = list.filter(e => M.deg(e.id)).length;
@@ -1166,12 +1174,12 @@ function bootNetWeaver() {
       <div class="page-head">
         <h1>關聯全貌圖（Relationship Map）</h1>
         <p class="lead">名冊裡的每一個行為者都在圖上，依<strong>類別</strong>分區；分區只表示類別，不表示指揮或上下游。線是公開來源記載、經人工登錄的關係；沒有線，代表本站沒有登錄，不代表沒有關係。
-        <span class="lead-more"><strong>點一個行為者或事件</strong>，會列出它的每一條關係（含登錄時的依據）與現身的事件。</span></p>
+        <span class="lead-more"><strong>點一個行為者</strong>，會列出它的每一筆關係與現身的事件；<strong>點一個事件</strong>，會列出被記錄的行為者。</span></p>
         <div class="stat-strip">
           <div class="s"><b>${DB.entities.length}</b><span>個行為者</span></div>
           <div class="s"><b>${nLinked}</b><span>個有登錄關係（共 ${PAIRS.length} 對）</span></div>
           <div class="s"><b>${nEvOnly}</b><span>個沒有關係線、但現身於事件</span></div>
-          <div class="s"><b>${DB.entities.length - nLinked - nEvOnly}</b><span>個目前只有來源宣稱</span></div>
+          <div class="s"><b>${DB.entities.length - nLinked - nEvOnly}</b><span>個沒有登錄關係、也不在事件裡</span></div>
           <div class="s"><b>${M.evs.length}</b><span>個事件</span></div>
         </div>
       </div>
@@ -1196,10 +1204,10 @@ function bootNetWeaver() {
         <div class="nm-side">
           <details class="nm-tl" id="nm-tl"${narrow ? "" : " open"}>
             <summary>事件時間軸（${M.evs.length}）</summary>
-            <div class="nm-tl-h">數字＝被記錄的行為者數；虛線＝來源未指認</div>
+            <div class="nm-tl-h">數字＝被記錄的行為者數；虛線＝沒有名冊內的行為者</div>
             <div class="nm-tl-grid">${tlHtml}</div>
           </details>
-          <aside class="nm-panel" id="nm-panel" role="status" aria-live="polite"></aside>
+          <aside class="nm-panel" id="nm-panel" role="status" aria-live="polite" tabindex="-1"></aside>
         </div>
       </div>
       <details class="src-empty net-list" id="net-list">
@@ -1213,13 +1221,18 @@ function bootNetWeaver() {
       lsvg = document.getElementById("nm-labels"), panel = document.getElementById("nm-panel"), tl = document.getElementById("nm-tl");
     const pills = [...document.querySelectorAll("button.nm-pill")], marks = [...document.querySelectorAll("button.nm-ev")];
     const pillOf = Object.create(null); pills.forEach(el => { pillOf[el.dataset.ent] = el; });
+    const markOf = Object.create(null); marks.forEach(el => { markOf[el.dataset.ev] = el; });
+    const cbLinked = document.getElementById("nm-linked");
+    let onlyLinked = false;                                  // 「只看有登錄關係的行為者」：其餘名稱收起來
+    const setOnlyLinked = on => { onlyLinked = !!on; cbLinked.checked = onlyLinked; map.classList.toggle("only-linked", onlyLinked); };
 
     // ---- 線：位置取自名稱標籤實際排到的地方，所以任何寬度、任何字級都對得上 ----
     let GEO = [], OBST = [], sel = null, hov = null, query = "";
     const bez = (g, t) => { const u = 1 - t, P = g.P; return { x: u*u*u*P[0] + 3*u*u*t*P[2] + 3*u*t*t*P[4] + t*t*t*P[6], y: u*u*u*P[1] + 3*u*u*t*P[3] + 3*u*t*t*P[5] + t*t*t*P[7] }; };
     function layout() {
       const mr = map.getBoundingClientRect(), R = Object.create(null);
-      pills.forEach(el => { const r = el.getBoundingClientRect(); if (!r.width) return;      // 被「只看有關係的」隱藏的標籤寬度是 0
+      pills.forEach(el => { if (onlyLinked && !M.deg(el.dataset.ent)) return;               // 被「只看有登錄關係的」收起來的名稱不算位置
+        const r = el.getBoundingClientRect(); if (!r.width) return;
         R[el.dataset.ent] = { x: r.left - mr.left, y: r.top - mr.top, w: r.width, h: r.height, cx: r.left - mr.left + r.width / 2 }; });
       OBST = Object.keys(R).map(id => R[id]);                // 線上標籤要避開的東西：每個名稱標籤與區塊標題
       document.querySelectorAll(".nm-grp h2 > span").forEach(el => { const r = el.getBoundingClientRect(); if (r.width) OBST.push({ x: r.left - mr.left, y: r.top - mr.top, w: r.width, h: r.height }); });
@@ -1238,7 +1251,8 @@ function bootNetWeaver() {
         const span = Math.min(r.w * 0.62, (n - 1) * 9);
         list.forEach((s, i) => { s.g.x[id] = r.cx + (n === 1 ? 0 : -span / 2 + span * i / (n - 1)); }); }));
       GEO.forEach(g => { const p = g.p; let P;
-        if (g.same) { const x1 = g.x[p.a], x2 = g.x[p.b], y = R[p.a].y + R[p.a].h, d = 13 + Math.min(13, Math.abs(x1 - x2) / 40); P = [x1, y, x1, y + d, x2, y + d, x2, y]; }   // 同一列：從下緣繞一個淺弧
+        if (g.same) { const x1 = g.x[p.a], x2 = g.x[p.b], ya = R[p.a].y + R[p.a].h, yb = R[p.b].y + R[p.b].h, d = 13 + Math.min(13, Math.abs(x1 - x2) / 40);
+          P = [x1, ya, x1, ya + d, x2, yb + d, x2, yb]; }   // 同一列：各從自己的下緣出發，繞一個淺弧
         else { const U = R[g.up], D = R[g.down], x1 = g.x[g.up], y1 = U.y + U.h, x2 = g.x[g.down], y2 = D.y, k = Math.max(16, (y2 - y1) * 0.5); P = [x1, y1, x1, y1 + k, x2, y2 - k, x2, y2]; }   // 上面那個的下緣 → 下面那個的上緣
         g.P = P.map(v => Math.round(v * 10) / 10); });
       paint();
@@ -1247,7 +1261,7 @@ function bootNetWeaver() {
     // ---- 選取與標示 ----
     function focusOf(s) {
       if (s && s.kind === "ent" && E[s.id]) return { main: s.id, ents: new Set([s.id, ...M.nb[s.id]]), evs: new Set(M.evsOf[s.id].map(v => v.id)), edge: p => p.a === s.id || p.b === s.id };
-      if (s && s.kind === "ev" && EV[s.id]) { const ps = new Set(M.psOf[s.id] || []); return { mainEv: s.id, ents: ps, evs: new Set([s.id]), edge: p => ps.has(p.a) && ps.has(p.b) }; }
+      if (s && s.kind === "ev" && EV[s.id]) { const ps = new Set(M.psOf[s.id] || []); return { mainEv: s.id, ents: ps, evs: new Set([s.id]), edge: () => false }; }   // 選事件只標行為者，不亮線：既有的關係線不是這起事件裡的往來
       return null;
     }
     function paint() {
@@ -1269,7 +1283,7 @@ function bootNetWeaver() {
         return OBST.some(o => hit(o, 2)) || placed.some(o => hit(o, 0)) ? null : b; };
       GEO.forEach(g => { const on = !!f && f.edge(g.p), P = g.P;
         lines += `<g class="nm-eg f-${g.p.fam}${on ? " is-on" : ""}" data-a="${esc(g.p.a)}" data-b="${esc(g.p.b)}"><path d="M${P[0]},${P[1]} C${P[2]},${P[3]} ${P[4]},${P[5]} ${P[6]},${P[7]}"/><circle cx="${P[0]}" cy="${P[1]}" r="2.3"/><circle cx="${P[6]}" cy="${P[7]}" r="2.3"/></g>`;
-        if (!on || !f.main) return;
+        if (!on) return;                                     // 線只在選取（或滑過）行為者時亮；事件與搜尋不亮線
         const other = g.p.a === f.main ? g.p.b : g.p.a, t0 = g.same ? 0.5 : (g.down === other ? 0.66 : 0.34), txt = NM_FAM_LABEL[g.p.fam], w = txt.length * 12.5;
         for (const tt of [t0, 0.5, 1 - t0, 0.8, 0.2, 0.58, 0.42]) { const m = bez(g, tt), b = room(m.x, m.y, w);
           if (b) { placed.push(b); labels += `<text class="nm-elabel" x="${m.x.toFixed(1)}" y="${(m.y + 4).toFixed(1)}">${esc(txt)}</text>`; break; } } });
@@ -1281,34 +1295,37 @@ function bootNetWeaver() {
     function panelHtml() {
       if (sel && sel.kind === "ent" && E[sel.id]) { const e = E[sel.id], mine = PAIRS.filter(p => p.a === e.id || p.b === e.id), evs = M.evsOf[e.id];
         return `<div class="nm-p-head">${nmMark(e.role)}<b>${esc(e.name_zh)}</b><button type="button" class="nm-x" data-clear="1">清除選取</button></div>
-          <div class="nm-p-meta">${esc(ROLE[e.role] || "未分類")}（本站分類）· ${esc(CAT[e.category] || e.category || "")} · ${esc(ORIGIN[e.origin] || e.origin || "")}</div>
+          <div class="nm-p-meta">${esc(labelIn(ROLE, e.role) || "未分類")}（本站分類）· ${esc(labelIn(CAT, e.category) || String(e.category || ""))} · ${esc(labelIn(ORIGIN, e.origin) || String(e.origin || ""))}</div>
           <div class="nm-p-meta"><span class="num">${asArr(e.source_ids).length}</span> 份來源 · <span class="num">${asArr(e.claims).length}</span> 條宣稱 · <span class="num">${evs.length}</span> 個事件</div>
           <a class="nm-open" href="#/entity/${esc(e.id)}">查看檔案 →</a>
           <div class="nm-p-sec"><h3>已登錄的關係（${mine.length} 個對象）</h3>${mine.length ? `<ul class="nm-list">${mine.map(p => { const o = p.a === e.id ? p.b : p.a;
               return `<li class="nm-nb"><div class="nm-nb-h">${nmMark(E[o].role)}${entBtn(o)}<span class="fam">${esc(NM_FAM_LABEL[p.fam])}</span></div>
-                <ul class="nm-recs">${p.recs.map(r => `<li class="nm-rec">${sentence(r)}${r.note ? `<span class="nm-note">依據：${esc(r.note)}</span>` : ""}</li>`).join("")}</ul></li>`; }).join("")}</ul>`
+                <ul class="nm-recs">${p.recs.map(r => `<li class="nm-rec">${sentence(r)}${r.note ? `<span class="nm-note">登錄備註：${esc(r.note)}</span>` : ""}</li>`).join("")}</ul></li>`; }).join("")}</ul>`
             : `<p class="nm-empty">本站沒有登錄它與其他行為者的關係。</p>`}</div>
           <div class="nm-p-sec"><h3>現身的事件（${evs.length}）</h3>${evs.length ? `<ul class="nm-list">${evs.map(v => `<li class="nm-evrow"><span class="nm-date">${esc(v.date || "日期不明")}</span><button type="button" class="nm-lb" data-ev="${esc(v.id)}">${esc(v.name_zh)}</button></li>`).join("")}</ul>`
             : `<p class="nm-empty">沒有被記錄在任何事件裡。</p>`}</div>`; }
       if (sel && sel.kind === "ev" && EV[sel.id]) { const v = EV[sel.id], ps = M.psOf[v.id] || [];
         const groups = ["attacker", "collaborator", "amplifier"].map(role => ({ role, list: ps.filter(id => E[id].role === role) })).filter(x => x.list.length);
-        const rest = ps.filter(id => !ROLE[E[id].role]);
+        const rest = ps.filter(id => !["attacker", "collaborator", "amplifier"].includes(E[id].role));   // 角色不在三種之內的也要列出，不可從名單上消失
         return `<div class="nm-p-head"><b>${esc(v.name_zh)}</b><button type="button" class="nm-x" data-clear="1">清除選取</button></div>
-          <div class="nm-p-meta">${esc(v.period || v.date || "日期不明")} · ${esc(EVTYPE[v.type] || v.type || "")}</div>
+          <div class="nm-p-meta">${esc(v.period || v.date || "日期不明")} · ${esc(labelIn(EVTYPE, v.type) || String(v.type || ""))}</div>
           <a class="nm-open" href="#/event/${esc(v.id)}">查看事件 →</a>
           <div class="nm-p-sec"><h3>被記錄的行為者（${ps.length}）</h3>${ps.length
             ? groups.map(x => `<div class="nm-role">${nmMark(x.role)}${esc(ROLE[x.role])}（本站分類）</div><ul class="nm-list">${x.list.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>`).join("")
               + (rest.length ? `<ul class="nm-list">${rest.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>` : "")
-              + `<p class="nm-note">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任。圖上亮起的線，是這些行為者之間原本就登錄的關係，不是這起事件裡的往來。</p>`
+              + `<p class="nm-note">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任。圖上只標出這些行為者，不標它們之間的關係線：那些是另外登錄的關係，不是這起事件裡的往來。</p>`
             : `<p class="nm-empty">來源未指認操作者，或所涉對象未列入名冊。</p>`}</div>`; }
       const hubs = DB.entities.filter(e => M.deg(e.id)).sort((a, b) => M.deg(b.id) - M.deg(a.id)).slice(0, 6);
       const big = M.evs.filter(v => M.psOf[v.id].length).sort((a, b) => M.psOf[b.id].length - M.psOf[a.id].length).slice(0, 4);
       return `<div class="nm-p-head"><b>點一個行為者或事件</b></div>
-        <p class="nm-p-meta">這裡會列出它的每一條關係（含登錄時的依據）與現身的事件，圖上同時標出相關的對象。</p>
+        <p class="nm-p-meta">點行為者：列出它的每一筆關係與現身的事件。點事件：列出被記錄的行為者。圖上同時標出相關的對象。</p>
         ${hubs.length ? `<div class="nm-p-sec"><h3>關係最多的行為者</h3><div class="nm-starts">${hubs.map(e => `<button type="button" class="nm-start" data-ent="${esc(e.id)}">${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-n">${M.deg(e.id)}</span></button>`).join("")}</div></div>` : ""}
         ${big.length ? `<div class="nm-p-sec"><h3>行為者最多的事件</h3><ul class="nm-list">${big.map(v => `<li class="nm-evrow"><span class="nm-date">${esc(v.date || "日期不明")}</span><button type="button" class="nm-lb" data-ev="${esc(v.id)}">${esc(v.name_zh)}</button><span class="nm-note">${M.psOf[v.id].length} 個行為者</span></li>`).join("")}</ul></div>` : ""}`;
     }
     const showPanel = () => { panel.innerHTML = panelHtml(); panel.classList.toggle("idle", !sel); panel.scrollTop = 0; };
+    const focusOn = el => { if (el && el.focus) el.focus({ preventScroll: true }); };
+    // 右欄重畫後原本被聚焦的按鈕已不存在：把鍵盤焦點交給圖上對應的名稱（或時間軸的格子；時間軸收合時留在右欄）
+    const handOff = s => focusOn(s && s.kind === "ent" ? pillOf[s.id] : s && tl.open ? markOf[s.id] : panel);
     // 選到的名稱不在畫面上半部時捲過去（手機上說明面板佔下半）
     function reveal(id) { const el = pillOf[id]; if (!el || !el.scrollIntoView) return;
       const r = el.getBoundingClientRect(), vh = window.innerHeight || 0;
@@ -1317,8 +1334,10 @@ function bootNetWeaver() {
     // 再點一次同一個＝取消選取
     function select(s, fromPanel) {
       sel = s && sel && s.kind === sel.kind && s.id === sel.id ? null : s; hov = null;
-      showPanel(); paint();
+      if (sel && sel.kind === "ent" && onlyLinked && !M.deg(sel.id)) setOnlyLinked(false);   // 選到被收起來的名稱：先把它放回圖上
+      showPanel(); layout();                                 // 每次選取都重新量位置（字型或版面可能在圖的大小不變的情況下變動）
       if (fromPanel && sel && sel.kind === "ent") reveal(sel.id);
+      if (fromPanel) handOff(sel);
     }
     const hitOf = (ev, css) => (ev && ev.target && ev.target.closest ? ev.target.closest(css) : null);
     const pick = (ev, fromPanel) => { const t = hitOf(ev, "[data-ent],[data-ev]");
@@ -1327,7 +1346,7 @@ function bootNetWeaver() {
       return true; };
     map.addEventListener("click", ev => { if (!pick(ev, false) && sel) { sel = null; showPanel(); paint(); } });   // 點空白處取消選取
     tl.addEventListener("click", ev => { pick(ev, false); });
-    panel.addEventListener("click", ev => { if (hitOf(ev, "[data-clear]")) { sel = null; showPanel(); paint(); return; } pick(ev, true); });
+    panel.addEventListener("click", ev => { if (hitOf(ev, "[data-clear]")) { const was = sel; sel = null; showPanel(); paint(); handOff(was); return; } pick(ev, true); });
     pageKeydown = ev => { if (ev && ev.key === "Escape" && sel) { sel = null; showPanel(); paint(); } };
     if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {     // 還沒選取時，滑鼠滑過先預覽（不動右欄）
       const over = ev => { const t = hitOf(ev, "button.nm-pill, button.nm-ev"), h = t ? (t.dataset.ent ? { kind: "ent", id: t.dataset.ent } : { kind: "ev", id: t.dataset.ev }) : null;
@@ -1338,13 +1357,15 @@ function bootNetWeaver() {
     }
     document.getElementById("nm-q").addEventListener("input", ev => { query = String(ev.target.value || "").trim(); paint(); });
     document.getElementById("nm-lines").addEventListener("change", ev => { map.classList.toggle("no-lines", !ev.target.checked); });
-    document.getElementById("nm-linked").addEventListener("change", ev => { map.classList.toggle("only-linked", !!ev.target.checked); layout(); });
+    cbLinked.addEventListener("change", ev => { setOnlyLinked(ev.target.checked);
+      if (onlyLinked && sel && sel.kind === "ent" && !M.deg(sel.id)) { sel = null; showPanel(); }      // 選取中的名稱被收起來：取消選取，不留一個看不見的選取
+      layout(); });
 
     showPanel();
     layout();
     // 視窗大小或字級改變時，名稱標籤會重新換行，線要跟著重算
     // （讀者已離開這一頁時不重算：那時這張圖已不在畫面上，出錯也不該蓋掉新的一頁）
-    if (window.ResizeObserver) new window.ResizeObserver(() => { if (document.getElementById("nm-map") !== map) return;
+    if (window.ResizeObserver) new window.ResizeObserver(() => { if (!map.isConnected) return;
       try { layout(); } catch (err) { renderError(err); } }).observe(map);
     // #/network?focus=<id>：從行為者檔案連過來時，直接選取它
     const m = /(?:^|&)focus=([^&]*)/.exec(qs || "");

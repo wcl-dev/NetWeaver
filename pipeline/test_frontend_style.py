@@ -148,7 +148,8 @@ def touch_violations(css):
     if not m:
         return ["找不到觸控／窄螢幕的 @media (pointer: coarse), (max-width: 620px) 區塊"]
     big = " ".join(sel for sel, body in rules(m.group(1)) if re.search(r"min-height\s*:\s*(4[4-9]|[5-9]\d)px", body))
-    need = ["nav.tabs a", ".role-chips button", ".toc button", ".more-btn", ".filters input[type=search]", ".filters select", ".text-btn", ".back"]
+    need = ["nav.tabs a", ".role-chips button", ".toc button", ".more-btn", ".filters input[type=search]", ".filters select", ".text-btn", ".back",
+            ".nm-pill", ".nm-ev", ".nm-lb", ".nm-x", ".nm-open", ".nm-tl summary", ".nm-opts > summary"]      # 關聯全貌圖的控制項
     return [f"{s} 沒有 ≥44px 的最小高度" for s in need if s not in big]
 
 

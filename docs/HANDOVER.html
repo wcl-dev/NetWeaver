@@ -711,8 +711,8 @@ python3 pipeline/export_stix.py</code></pre>
     <p>
       整本匯出<strong>不只是宣稱那一層</strong>——101 個行為者、33 個事件、35 個敘事、
       76 份來源與其間的 260 條關係都在裡面，共 505 個物件。人策展的骨幹與機器抽的宣稱
-      在同一份檔案裡，而且同一個行為者在逐篇與整本兩種 bundle 裡是<strong>同一個 STIX id</strong>，
-      下游合併不會產生分身。關係的型別是<strong>通透</strong>的：<code>runs</code>、<code>operated-by</code>、
+      在同一份檔案裡。報告用登錄名稱稱呼某個行為者時，它在逐篇與整本兩種 bundle 裡是<strong>同一個 STIX id</strong>；
+      用別名稱呼時 id 不同，下游要靠別名合併。關係的型別是<strong>通透</strong>的：<code>runs</code>、<code>operated-by</code>、
       <code>subsidiary-of</code> 各自保留語意，不會被壓成一種泛用邊。
     </p>
     <p>

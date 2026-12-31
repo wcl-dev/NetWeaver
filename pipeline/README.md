@@ -117,7 +117,7 @@ pipeline/
 ├── pipeline.py              # serialize / validate / project（＋stix_from_extraction）
 ├── run_loop.py              # 冪等編排 ingest→…→project；產出待審 curation queue（預設不自動 compile）
 ├── urlnorm.py               # 來源 URL 比對鍵（追蹤參數／scheme／www 不算新來源；id 雜湊同源）
-├── export_stix.py           # 整本記錄簿 → 單一 STIX 2.1 bundle（骨幹也可交換；id 與逐篇一致）
+├── export_stix.py           # 整本記錄簿 → 單一 STIX 2.1 bundle（骨幹也可交換；id 不隨改名而變）
 ├── curate.py                # 審核 CLI：list/show/approve/compile/auto（安全 upsert／狀態機／歸因閘／歸屬重算）
 ├── register.py              # 補 source/actor：add-source/add-actor/suggest/roster/ignore（enum/URL/FK 驗證、防撞名）
 ├── ../data/roster_ignore.json # 「決定不收錄」清單（只影響 roster 候選；不隨 db.js 發布到前端）

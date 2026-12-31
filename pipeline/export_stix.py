@@ -5,8 +5,8 @@
 是人策展、直接寫進 data/db.js 的，從不經過 serializer——所以先前能匯出的只有宣稱那一層。
 本模組補上另一半，讓整本記錄簿可以交換給吃 STIX 2.1 的工具（OpenCTI 等）。
 
-對照依 docs/STIX-PROFILE.md §2；id 沿用 pipeline.sid() 的 UUIDv5 規則，**與逐篇 bundle 相同**
-——同一個行為者在兩種 bundle 裡是同一個 STIX id，下游合併不會產生分身。
+對照依 docs/STIX-PROFILE.md §2；id 沿用 pipeline.sid() 的 UUIDv5 規則。
+報告用登錄名稱稱呼某行為者時，它在逐篇與整本 bundle 裡是同一個 id；用別名稱呼時不同（§10）。
 
 用法：python3 pipeline/export_stix.py [-o out.json]
 """

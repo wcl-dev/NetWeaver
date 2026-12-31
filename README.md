@@ -204,7 +204,7 @@ NetWeaver/
 
 - **抓取→篩選→抽取→判斷→審核→發布產線**：公開報告 RSS／PDF 落地、詞表相關性閘、LLM 逐字抽取（span-check fail-closed）、碼判關係與信心、名冊人工閘、以來源為單位安全 upsert。
 - **歸因人工核可紅線**：`attributed-to` 只能逐則人工核可才落地；逐篇 STIX bundle 帶核可狀態章。
-- **匯出 STIX 2.1**（原 roadmap 項目，已做）：整本 `db.js` → 單一 bundle（id 與逐篇一致、關係型別通透），與 OpenCTI／FIMI-ISAC 生態互通。見 `pipeline/export_stix.py`。
+- **匯出 STIX 2.1**（原 roadmap 項目，已做）：整本 `db.js` → 單一 bundle（id 固定、改顯示名稱也不變，關係型別通透），與 OpenCTI／FIMI-ISAC 生態互通。見 `pipeline/export_stix.py`。
 
 ## STIX 下載／OpenCTI 接入
 
@@ -217,7 +217,7 @@ https://raw.githubusercontent.com/wcl-dev/NetWeaver/main/pipeline/out/netweaver-
 https://wcl-dev.github.io/NetWeaver/pipeline/out/netweaver-db.stix.json
 ```
 
-- **內容**：行為者（`identity` / `intrusion-set` / `x-dad-channel`）、行動（`campaign`）、敘事（`x-dad-narrative`）、來源（`report`）與其間關係。id 為決定性 UUIDv5，與逐篇 bundle 一致——下游合併不會產生同一實體的分身。
+- **內容**：行為者（`identity` / `intrusion-set` / `x-dad-channel`）、行動（`campaign`）、敘事（`x-dad-narrative`）、來源（`report`）與其間關係。id 為決定性 UUIDv5，改顯示名稱也不會變，下游認得是同一個物件。若另外匯入逐篇 bundle：報告用的是本站登錄的名稱時，兩邊 id 相同；報告用別名稱呼（如「GoLaxy」之於「中科天璣」）時 id 不同，需靠 `aliases` 合併（詳見 [STIX-PROFILE.md §10](docs/STIX-PROFILE.md)）。
 - **OpenCTI 接入**：以 connector／URL import 拉上面的 raw URL 即可；沒有 TAXII server，它就是一份靜態 bundle，也可在 Data → Import 手動上傳。
 - **自訂型別**：頻道與敘事使用自訂 SDO `x-dad-channel`／`x-dad-narrative`（pending OASIS DAD-CDM），bundle 內含對應的 `extension-definition`；對方系統可能需要額外對應設定，第一次對接請預留除錯時間。
 - **歸因標記**：`attributed-to` 關係帶 `x_netweaver_review`（`approved`＋日期／`pending-human-approval`），標明是否已過人工核可紅線；匯出只含 db 裡人工核可的歸因。

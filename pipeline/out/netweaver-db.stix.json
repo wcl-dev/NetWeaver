@@ -6888,7 +6888,7 @@
       "id": "x-dad-narrative--22091b3b-563a-5f52-a304-1037f72449b9",
       "created": "2026-01-01T00:00:00.000Z",
       "modified": "2026-01-01T00:00:00.000Z",
-      "name": "中國對台 FIMI 總體敘事",
+      "name": "中國對台資訊操弄總體敘事",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ],
@@ -6898,7 +6898,8 @@
         }
       },
       "aliases": [
-        "PRC FIMI against Taiwan"
+        "PRC FIMI against Taiwan",
+        "中國對台 FIMI 總體敘事"
       ],
       "description": "中國透過協同性不真實行為網絡、內容農場與 AI 工具，散布親北京、反民進黨敘事，目的在加深台灣內部分歧、削弱抵抗意志並影響國際支持。"
     },

@@ -10085,8 +10085,9 @@ window.NETWEAVER_DB = {
     },
     {
       "id": "nar-prc-fimi-taiwan",
-      "name_zh": "中國對台 FIMI 總體敘事",
+      "name_zh": "中國對台資訊操弄總體敘事",
       "name_en": "PRC FIMI against Taiwan",
+      "canonical_key": "中國對台 FIMI 總體敘事",
       "summary_zh": "中國透過協同性不真實行為網絡、內容農場與 AI 工具，散布親北京、反民進黨敘事，目的在加深台灣內部分歧、削弱抵抗意志並影響國際支持。",
       "source_ids": [
         "src-nsb-2026",

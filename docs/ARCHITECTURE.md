@@ -19,7 +19,7 @@ NetWeaver 是**中國認知作戰公開研究的即時、可搜尋、以 operato
 - **非目標（明確排除）**：
   - ❌ 不做原創歸因／分析（只轉述公開報告）。
   - ❌ 不做自然語言問答／RAG（查詢期零 LLM，避免幻覺）——改用布林搜尋。
-  - ❌ v1 不主打關聯圖（force graph 保留但降級）。
+  - ❌ v1 不主打關聯圖（保留但降級；2026-12-31 起畫法由 force graph 改為依類別分區的全貌圖，定位不變，見 ENGINEERING.md §9）。
   - ❌ v1 不做 STIX/TAXII feed（延後至互通階段）。
   - ❌ 不做對外申訴佇列／SLA（但保留便宜的修正能力，見 §6）。
 
@@ -167,7 +167,7 @@ Operator（責任行為者）
 | 事件內 operator | Event 頁「參與行為者」平鋪 | 精進：依角色分組、標出 operator |
 | 關係（roll-up 骨架） | `related` 邊 | **保留**（不畫圖，改當上溯骨架） |
 | 搜尋 | 名稱/別名子字串＋篩選 | 精進：布林全文 |
-| 關聯圖 | Network 分頁 force graph | **保留但降級**（從主導覽移下） |
+| 關聯圖 | Network 分頁 force graph | **保留但降級**（從主導覽移下）；2026-12-31 畫法改為依類別分區的全貌圖 |
 
 `role`（attacker/collaborator/amplifier）與 `related`（operated-by/runs）**既有資料已預示 operator 模型**——多為重排視圖，唯一動到顆粒度的是 claim 級掛源。
 

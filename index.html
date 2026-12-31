@@ -35,7 +35,6 @@
     --on-accent: #0b0e14;      /* 實色底（強調色、角色色）上的字 */
     --header-bg: rgba(11,14,20,0.92);
     --warn-soft: #3a2e15; --warn-border: #5a4520; --warn-text: #d7c79c;
-    --edge: #3a455c; --edge-quote: #3ecf8e;
     /* 圓角級距：標記／輸入與按鈕／列與區塊／卡片與面板／膠囊 */
     --r-xs: 6px; --r-sm: 10px; --r-md: 12px; --radius: 16px; --r-pill: 999px;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -329,49 +328,121 @@
   /* 區塊標題原本小於內文，層級反了 */
   .section h2 { font-size: 17px; letter-spacing: .04em; color: var(--text); }
 
-  /* ---- network ---- */
-  .net-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  #net-svg { display: block; width: 100%; height: 600px; background:
-    radial-gradient(circle at 50% 40%, var(--panel) 0%, var(--bg) 75%); cursor: default; touch-action: pan-y; }
-  #net-svg.grabbing { cursor: grabbing; }
-  .net-edge.q { stroke: var(--edge-quote); stroke-opacity: .42; stroke-width: 1.2; stroke-dasharray: 2 3; }
-  .net-legend { display: flex; gap: 20px; flex-wrap: wrap; padding: 13px 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
-  .net-legend .lg { display: flex; align-items: center; gap: 7px; }
-  .net-node-label { font-size: 12px; fill: var(--text); font-family: var(--sans); pointer-events: none;
-    paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round;   /* 描邊：壓在線上也看得清 */
-    opacity: 0; transition: opacity .12s; }              /* 預設隱藏，避免 113 標籤打架 */
-  .net-node:hover .net-node-label { opacity: 1; }         /* 滑過才顯示 */
-  .net-node.hub .net-node-label { opacity: .82; }         /* 樞紐節點（明確關係度數高）常駐 */
-  /* 共現邊預設隱藏，由開關（svg.show-co）帶出 */
-  #net-svg .net-edge.co, #net-svg .net-edge.q { display: none; }
-  #net-svg.show-co .net-edge.co, #net-svg.show-co .net-edge.q { display: inline; }
-  .net-toggle { display: flex; align-items: center; gap: 7px; margin-left: auto; font-size: 12.5px;
-    color: var(--muted); cursor: pointer; user-select: none; }
-  .net-toggle input { cursor: pointer; }
-  .net-edge { stroke: var(--edge); stroke-opacity: .55; }
-  .net-edge.co { stroke-dasharray: 3 3; stroke-opacity: .3; }
-  .net-node { cursor: pointer; touch-action: none; }        /* 節點可拖曳；空白處仍可上下捲動頁面 */
-  .net-node circle.hit { fill: transparent; }
-  .net-node circle.dot { fill: var(--muted); fill-opacity: .9; stroke: var(--bg); stroke-width: 1.5; }
-  .net-node.attacker circle.dot { fill: var(--attacker); }
-  .net-node.collaborator circle.dot { fill: var(--collaborator); }
-  .net-node.amplifier circle.dot { fill: var(--amplifier); }
-  .net-node:hover circle.dot { stroke: var(--text); stroke-width: 2px; }
-  /* 選取：自己與鄰居亮出名稱，其餘變淡 */
-  .net-node.sel circle.dot { stroke: var(--text); stroke-width: 2.5px; fill-opacity: 1; }
-  .net-node.sel .net-node-label, .net-node.nb .net-node-label { opacity: 1; }
-  .net-node.sel .net-node-label { font-weight: 600; }
-  #net-svg.has-sel .net-node:not(.sel):not(.nb) { opacity: .3; }
-  #net-svg.has-sel .net-edge { stroke-opacity: .12; }
-  #net-svg.has-sel .net-edge.on { stroke: var(--accent); stroke-opacity: .9; stroke-width: 1.6; }
-  .net-panel { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--label); min-height: 46px; }
-  .np-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); font-size: 15px; }
-  .np-open { margin-left: auto; font-size: 13.5px; }
-  .np-rels { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .np-rels li { display: flex; align-items: center; gap: 7px; font-size: 13.5px; }
-  .lg-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--edge); }
-  .lg-line.dash { border-top-style: dashed; }
-  .lg-line.q { border-top-color: var(--edge-quote); }
+  /* ---- 關聯全貌圖（nm-）：名稱標籤依類別分區，線疊在下層，右欄是時間軸與選取說明 ---- */
+  .nm-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 10px; }
+  .nm-tools input[type=search] { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-sm);
+    padding: 8px 11px; font-size: 14px; min-width: 260px; min-height: 38px; font-family: var(--sans); }
+  .nm-tools label { font-size: 13px; color: var(--label); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .nm-opts > summary { display: none; }                  /* 桌面：圖例與選項直接攤開；窄螢幕才收成一列 */
+  .nm-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--label); margin: 0 0 16px; }
+  .nm-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+  .nm-legend .lg svg { width: 34px; height: 10px; overflow: visible; }
+  .nm-legend .sep { color: var(--muted); }
+  .nm-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 角色不只靠顏色：攻擊者實心圓、協力者菱形、放大者空心圓 */
+  .nm-rm { width: 9px; height: 9px; flex: 0 0 auto; display: inline-block; background: var(--muted); }
+  .nm-rm.attacker { background: var(--attacker); border-radius: 50%; }
+  .nm-rm.collaborator { background: var(--collaborator); transform: rotate(45deg); width: 8px; height: 8px; }
+  .nm-rm.amplifier { background: none; border: 2px solid var(--amplifier); border-radius: 50%; }
+  .nm-stage { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 20px; align-items: start; }
+  .nm-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 92px); }
+  .nm-map { position: relative; }
+  .nm-map svg.nm-edges { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+  .nm-map svg.nm-edges.top { z-index: 2; }               /* 線上的字在最上層；線本身在名稱標籤底下 */
+  .nm-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 26px 30px; margin-bottom: 40px; }
+  .nm-row:last-of-type { margin-bottom: 8px; }
+  .nm-grp { flex: var(--n) 1 0; min-width: 250px; }
+  .nm-grp h2 { font-size: 13px; font-weight: 600; color: var(--label); margin: 0 0 12px; letter-spacing: .5px;
+    display: flex; gap: 8px; align-items: baseline; border-top: 1px solid var(--border-soft); padding-top: 6px; }
+  .nm-grp h2 > span { background: var(--bg); }           /* 線不穿過標題的字 */
+  .nm-grp h2 .c { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+  .nm-pills { display: flex; flex-wrap: wrap; gap: 16px 8px; }
+  .nm-pill, .nm-start { display: inline-flex; align-items: center; gap: 6px; max-width: 17em; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: var(--r-pill); padding: 4px 11px; font-size: 13px; color: var(--text); font-family: var(--sans); cursor: pointer; min-height: 30px; }
+  .nm-pill { scroll-margin-top: 130px; }
+  .nm-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm-n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .nm-pill.iso { background: var(--bg); border-color: var(--border-soft); color: var(--text-2); }   /* 沒有登錄關係：照樣在圖上，只是不強調 */
+  .nm-pill:hover, .nm-start:hover { border-color: var(--accent-dim); }
+  .nm-pill.is-on { border-color: var(--accent-dim); background: var(--panel-3); color: var(--text); }
+  .nm-pill.is-sel { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .nm-pill.is-on .nm-n, .nm-pill.is-sel .nm-n { color: inherit; }
+  .nm-map.has-focus .nm-pill:not(.is-on):not(.is-sel) { opacity: .36; }
+  .nm-map.only-linked .nm-pill.iso, .nm-map.only-linked .nm-grp.empty { display: none; }
+  .nm-eg path { fill: none; stroke: var(--muted-2); stroke-width: 1.3; opacity: .85; }
+  .nm-eg circle { fill: var(--muted-2); }
+  .nm-eg.f-tech path { stroke-dasharray: 6 4; }
+  .nm-eg.f-link path { stroke-dasharray: 1.5 4.5; stroke-linecap: round; stroke-width: 1.6; }
+  .nm-eg.f-attr path { stroke: var(--accent); stroke-width: 2; }
+  .nm-eg.f-attr circle { fill: var(--accent); }
+  .nm-map.has-focus .nm-eg { opacity: .14; }
+  .nm-map.has-focus .nm-eg.is-on { opacity: 1; }
+  .nm-eg.is-on path { stroke: var(--text); stroke-width: 2; opacity: 1; }
+  .nm-eg.is-on circle { fill: var(--text); }
+  .nm-eg.is-on.f-attr path { stroke: var(--accent); stroke-width: 2.6; }
+  .nm-eg.is-on.f-attr circle { fill: var(--accent); }
+  .nm-map.no-lines:not(.has-focus) .nm-eg { display: none; }
+  .nm-elabel { font-size: 12px; fill: var(--text); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round;
+    text-anchor: middle; font-family: var(--sans); }
+  /* 時間軸：一年一列 */
+  .nm-tl { background: var(--panel); border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 10px 14px 12px; }
+  .nm-tl summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--label); letter-spacing: .5px; }
+  .nm-tl-h { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+  .nm-tl-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; align-items: start; }
+  .nm-tl-grid .y { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 22px; }
+  .nm-ms { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; align-items: center; }
+  .nm-ms .gap { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .nm-ev { width: 22px; height: 22px; border-radius: var(--r-xs); border: 1px solid var(--border); background: var(--panel-3);
+    color: var(--text); font-family: var(--mono); font-size: 12px; cursor: pointer; padding: 0; line-height: 1; }
+  .nm-ev.none { background: none; border-style: dashed; color: var(--muted); }
+  .nm-ev:hover { border-color: var(--accent-dim); }
+  .nm-ev.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .nm-ev.is-sel { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .nm-tl.has-focus .nm-ev:not(.is-on):not(.is-sel) { opacity: .3; }
+  /* 右欄：選取說明 */
+  .nm-panel { flex: 1 1 auto; min-height: 120px; overflow: auto; background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px 16px; font-size: 13.5px; color: var(--label); }
+  .nm-p-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nm-p-head b { font-size: 16px; color: var(--text); line-height: 1.35; }
+  .nm-x { margin-left: auto; background: none; border: 1px solid var(--border); color: var(--label); border-radius: var(--r-pill); font-size: 12px;
+    font-family: var(--sans); padding: 2px 10px; cursor: pointer; min-height: 28px; }
+  .nm-p-meta { font-size: 12.5px; color: var(--label); margin: 4px 0 0; }
+  .nm-p-meta .num { font-family: var(--mono); color: var(--text-2); }
+  .nm-open { display: inline-block; margin-top: 8px; font-size: 13.5px; }
+  .nm-p-sec { margin-top: 14px; }
+  .nm-p-sec h3 { font-size: 12.5px; color: var(--label); margin: 0 0 4px; font-weight: 600; letter-spacing: .5px; }
+  .nm-list { list-style: none; margin: 0; padding: 0; }
+  .nm-list > li { padding: 6px 0; border-top: 1px solid var(--border-soft); }
+  .nm-nb-h { display: flex; align-items: center; gap: 7px; }
+  .nm-nb-h .nm-lb { font-weight: 600; }
+  .nm-nb-h .fam { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .nm-recs { list-style: none; margin: 4px 0 0; padding: 0 0 0 16px; }
+  .nm-rec { padding: 3px 0; font-size: 13px; color: var(--text-2); line-height: 1.55; }
+  .nm-rl { color: var(--accent); margin: 0 4px; white-space: nowrap; }
+  .nm-note { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 2px 0 0; }
+  .nm-lb { background: none; border: 0; color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-dim);
+    text-underline-offset: 3px; cursor: pointer; font-size: 13.5px; font-family: var(--sans); padding: 0; text-align: left; line-height: 1.5; }
+  .nm-lb:hover { text-decoration-color: var(--accent); }
+  .nm-date { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-right: 6px; }
+  .nm-empty { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  .nm-role { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--label); margin: 8px 0 2px; }
+  .nm-starts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  @media (prefers-reduced-motion: no-preference) { .nm-pill, .nm-ev { transition: opacity .12s, border-color .12s; } }
+  @media (max-width: 940px) {
+    .nm-stage { display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+    .nm-side { display: contents; }                      /* 時間軸移到圖的上方；選取說明從畫面底部浮出 */
+    .nm-tl { order: -1; }
+    .nm-panel { order: 2; position: sticky; bottom: 0; max-height: 46vh; min-height: 0; flex: 0 0 auto; z-index: 3;
+      border-radius: var(--radius) var(--radius) 0 0; }
+    .nm-panel.idle { position: static; max-height: none; border-radius: var(--radius); }   /* 沒選取時不擋住圖 */
+    .nm-grp { min-width: 100%; }
+    .nm-tools input[type=search] { min-width: 0; flex: 1 1 100%; }
+    .nm-opts { border: 1px solid var(--border-soft); border-radius: var(--r-md); padding: 0 14px; margin-bottom: 14px; }
+    .nm-opts > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 600;
+      color: var(--label); letter-spacing: .5px; }
+    .nm-opts[open] { padding-bottom: 6px; }
+    .nm-legend .sep { display: none; }
+  }
   .net-list { margin-top: 14px; }
   .nl-body { padding: 4px 14px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2px 18px; }
   .nl-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13.5px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); }
@@ -403,6 +474,12 @@
     .filters input[type=search], .filters select, .filters .toggle, .text-btn { min-height: 44px; }
     .chip, .narr-chip, .src-chip, a.pill { min-height: 36px; display: inline-flex; align-items: center; }
     .back { min-height: 44px; display: inline-flex; align-items: center; margin-bottom: 6px; }
+    .nm-pill, .nm-start, .nm-x, .nm-lb, .nm-tools label, .nm-tools input[type=search] { min-height: 44px; }
+    .nm-tl summary { min-height: 44px; display: flex; align-items: center; }
+    .nm-ev { width: 44px; height: 44px; font-size: 13px; }
+    .nm-tl-grid .y { line-height: 44px; }
+    .nm-pill { padding: 4px 13px; }
+    .nm-pills { gap: 12px 8px; }
   }
 
   /* ---- 手機版面 ---- */
@@ -435,12 +512,7 @@
     .dossier-head { padding: 16px; }
     .dossier-head h1 { font-size: 23px; }
     .link-row { align-items: flex-start; flex-direction: column; gap: 4px; }
-    #net-svg { height: min(72vh, 560px); }
-    .net-legend { gap: 8px 14px; padding: 10px 12px; }
-    .net-toggle { margin-left: 0; min-height: 44px; }
-    .np-open { margin-left: 0; flex-basis: 100%; min-height: 36px; display: inline-flex; align-items: center; }
-    .np-rels li, .nl-row a { min-height: 36px; }
-    .nl-row a { display: inline-flex; align-items: center; }
+    .nl-row a { min-height: 36px; display: inline-flex; align-items: center; }
     .link-row .lr-sub { -webkit-line-clamp: 2; }
   }
 </style>
@@ -467,7 +539,7 @@
 
 <footer class="site">
   <div class="fin">
-    NetWeaver · 概念驗證 (PoC) · 資料整理自公開研究報告，記錄「在公開 FIMI 研究中被點名的行為者」，不構成法律指控或定罪。每筆均附來源，歡迎查證。 · <a href="#/network">關聯網絡（實驗）</a>
+    NetWeaver · 概念驗證 (PoC) · 資料整理自公開研究報告，記錄「在公開 FIMI 研究中被點名的行為者」，不構成法律指控或定罪。每筆均附來源，歡迎查證。 · <a href="#/network">關聯全貌圖（實驗）</a>
   </div>
 </footer>
 
@@ -1012,276 +1084,272 @@ function bootNetWeaver() {
       </div>`;
   }
 
-  // ===================== NETWORK GRAPH =====================
+  // ===================== 關聯全貌圖 =====================
+  // 名冊裡每個行為者都在圖上，依類別分區：位置＝類別，名稱是真的文字（不會重疊、可用鍵盤走到）。
+  // 線＝人工登錄的明確關係；同一對行為者的多筆記錄併成一條，線型依其中最強的一種。
+  // 右欄＝事件時間軸與選取說明。列的順序只是排版，不代表指揮或上下游。
+  const NM_ROWS = [["state-organ"], ["tech-vendor", "pr-firm"], ["state-media"], ["cib-network", "content-farm"], ["domestic-amplifier", "commentator"]];
+  const NM_FAM = Object.assign(Object.create(null), { "attributed-to": "attr", "runs": "op", "operated-by": "op", "subsidiary-of": "op", "supplies-tech-to": "tech" });
+  const NM_FAM_ORDER = ["attr", "op", "tech", "link"];
+  const NM_FAM_LABEL = { attr: "歸因", op: "操作／隸屬", tech: "技術供應", link: "關聯" };
+  // 一筆記錄寫成一句完整的話：用詞與 REL 的標籤相同，只是排成句子（「A 受其操作 B」讀不通）
+  const NM_SENT = Object.assign(Object.create(null), {
+    "operated-by": (a, b) => `${a}<span class="nm-rl">受</span>${b}<span class="nm-rl">操作</span>`,
+    "runs": (a, b) => `${a}<span class="nm-rl">操作</span>${b}`,
+    "supplies-tech-to": (a, b) => `${a}<span class="nm-rl">供應技術給</span>${b}`,
+    "affiliated-with": (a, b) => `${a}<span class="nm-rl">關聯於</span>${b}`,
+    "subsidiary-of": (a, b) => `${a}<span class="nm-rl">隸屬於</span>${b}`,
+    "linked-to": (a, b) => `${a}<span class="nm-rl">連結至</span>${b}`,
+    "amplifies": (a, b) => `${a}<span class="nm-rl">放大</span>${b}`,
+    "attributed-to": (a, b) => `${a}<span class="nm-rl">歸因於</span>${b}<span class="nm-rl">（人工核可）</span>`
+  });
+  const relLabel = rel => (typeof REL[rel] === "string" ? REL[rel] : String(rel || ""));
+  const nmMark = role => `<span class="nm-rm ${ROLE[role] ? esc(role) : "other"}" aria-hidden="true"></span>`;
+
+  // 由資料算出：成對的關係、鄰居、各行為者現身的事件、連在一起的群（排序用）
+  function netModel() {
+    const pairs = new Map(), nb = Object.create(null), evsOf = Object.create(null), psOf = Object.create(null), par = Object.create(null);
+    DB.entities.forEach(e => { nb[e.id] = new Set(); evsOf[e.id] = []; par[e.id] = e.id; });
+    DB.entities.forEach(e => asArr(e.related).forEach(r => {
+      if (!r || !E[r.target_id] || r.target_id === e.id) return;
+      const a = e.id < r.target_id ? e.id : r.target_id, b = a === e.id ? r.target_id : e.id, k = a + "\u0000" + b;
+      let p = pairs.get(k); if (!p) { p = { a, b, recs: [] }; pairs.set(k, p); }
+      p.recs.push({ from: e.id, to: r.target_id, rel: String(r.relation || ""), note: typeof r.note === "string" ? r.note : "" });
+      nb[a].add(b); nb[b].add(a);
+    }));
+    pairs.forEach(p => { p.fam = NM_FAM_ORDER.find(f => p.recs.some(x => (NM_FAM[x.rel] || "link") === f)) || "link"; });
+    const evs = DB.events.slice().sort((x, y) => { const a = String(x.date || ""), b = String(y.date || ""); return a < b ? -1 : a > b ? 1 : 0; });
+    evs.forEach(v => { const ps = [...new Set(asArr(v.participant_ids).filter(id => typeof id === "string" && E[id]))];
+      psOf[v.id] = ps; ps.forEach(id => evsOf[id].push(v)); });
+    const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    pairs.forEach(p => { par[find(p.a)] = find(p.b); });
+    const size = Object.create(null); DB.entities.forEach(e => { const r = find(e.id); size[r] = (size[r] || 0) + 1; });
+    const deg = id => (nb[id] ? nb[id].size : 0), byName = (a, b) => String(a.name_zh).localeCompare(String(b.name_zh), "zh-Hant");
+    // 區塊內的順序：有關係的在前，同一群的排在一起、關係多的在前；其餘依現身事件數、來源數
+    const ordered = list => list.filter(e => deg(e.id)).sort((a, b) => { const ra = find(a.id), rb = find(b.id);
+        return size[rb] - size[ra] || (ra < rb ? -1 : ra > rb ? 1 : 0) || deg(b.id) - deg(a.id) || byName(a, b); })
+      .concat(list.filter(e => !deg(e.id)).sort((a, b) => evsOf[b.id].length - evsOf[a.id].length || asArr(b.source_ids).length - asArr(a.source_ids).length || byName(a, b)));
+    return { pairs, nb, evsOf, psOf, evs, deg, ordered };
+  }
+
   function renderNetwork(qs) {
     setTab("network");
+    const M = netModel(), PAIRS = [...M.pairs.values()];
     // 明確關係（人工登錄）：圖與清單用同一份
     const RELS = [];
     DB.entities.forEach(e => asArr(e.related).forEach(r => {
       if (r && E[r.target_id] && r.target_id !== e.id) RELS.push({ a: e, b: E[r.target_id], relation: r.relation }); }));
-    const inGraph = new Set(); RELS.forEach(r => { inGraph.add(r.a.id); inGraph.add(r.b.id); });
-    app.innerHTML = `
+    const known = new Set(NM_ROWS.flat()), catOf = e => (known.has(e.category) ? e.category : "other");
+    const rows = NM_ROWS.concat(DB.entities.some(e => catOf(e) === "other") ? [["other"]] : []);
+    const nLinked = DB.entities.filter(e => M.deg(e.id)).length, nEvOnly = DB.entities.filter(e => !M.deg(e.id) && M.evsOf[e.id].length).length;
+    const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 940px)").matches);
+    const pillHtml = e => { const n = M.evsOf[e.id].length;
+      return `<button type="button" class="nm-pill${M.deg(e.id) ? "" : " iso"}" data-ent="${esc(e.id)}" aria-pressed="false" title="${esc(e.name_zh)}${e.name_en && e.name_en !== e.name_zh ? "｜" + esc(e.name_en) : ""}">`
+        + `${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-vh">（${esc(ROLE[e.role] || "未分類")}）</span>${n ? `<span class="nm-n" aria-label="${n} 個事件">${n}</span>` : ""}</button>`; };
+    const rowsHtml = rows.map(r => `<div class="nm-row">${r.map(c => {
+      const list = M.ordered(DB.entities.filter(e => catOf(e) === c)); if (!list.length) return "";
+      const linked = list.filter(e => M.deg(e.id)).length;
+      return `<section class="nm-grp${linked ? "" : " empty"}" style="--n:${list.length}" aria-label="${esc(CAT[c] || c)}">
+        <h2><span class="t">${esc(CAT[c] || c)}</span><span class="c">${list.length} 個｜${linked} 個有登錄關係</span></h2>
+        <div class="nm-pills">${list.map(pillHtml).join("")}</div></section>`; }).join("")}</div>`).join("");
+    // 時間軸：一年一列；格內數字＝被記錄的行為者數，虛線格＝沒有。沒有事件的年份也列出來（看得出空檔）
+    const yearOf = v => (/^(?:19|20)\d{2}/.exec(String(v.date || "")) || [""])[0];
+    const ys = M.evs.map(yearOf).filter(Boolean).map(Number), years = [];
+    if (ys.length) for (let y = Math.min(...ys); y <= Math.max(...ys); y++) years.push(String(y));
+    if (M.evs.some(v => !yearOf(v))) years.push("");
+    const evBtn = v => { const n = M.psOf[v.id].length;
+      return `<button type="button" class="nm-ev${n ? "" : " none"}" data-ev="${esc(v.id)}" aria-pressed="false" title="${esc(v.name_zh)}（${esc(v.date || "日期不明")}）" aria-label="${esc(v.name_zh)}，${esc(v.date || "日期不明")}，${n} 個被記錄的行為者">${n || "·"}</button>`; };
+    const tlHtml = years.map(y => { const evs = M.evs.filter(v => yearOf(v) === y);
+      return `<span class="y">${y || "不明"}</span><div class="nm-ms">${evs.length ? evs.map(evBtn).join("") : `<span class="gap">—</span>`}</div>`; }).join("");
+
+    app.innerHTML = `<div class="nm-page">
       <div class="page-head">
-        <h1>關聯網絡（Relationship Graph）</h1>
-        <p class="lead">節點是<strong>有明確關係</strong>的行為者（顏色＝角色），實線是人工登錄的關係（操作／供應／隸屬／歸因…）。<strong>點一下節點</strong>會列出它的關係，再點一次開啟它的檔案；節點可以拖曳。
-        <span class="lead-more">沒有明確關係的行為者不在圖上，請由記錄簿進入。共現連結（同事件／同句被提及）預設隱藏，可用圖下方的開關帶出；</span><strong>共現不等於合作或協調關係</strong>。</p>
+        <h1>關聯全貌圖（Relationship Map）</h1>
+        <p class="lead">名冊裡的每一個行為者都在圖上，依<strong>類別</strong>分區；分區只表示類別，不表示指揮或上下游。線是公開來源記載、經人工登錄的關係；沒有線，代表本站沒有登錄，不代表沒有關係。
+        <span class="lead-more"><strong>點一個行為者或事件</strong>，會列出它的每一條關係（含登錄時的依據）與現身的事件。</span></p>
+        <div class="stat-strip">
+          <div class="s"><b>${DB.entities.length}</b><span>個行為者</span></div>
+          <div class="s"><b>${nLinked}</b><span>個有登錄關係（共 ${PAIRS.length} 對）</span></div>
+          <div class="s"><b>${nEvOnly}</b><span>個沒有關係線、但現身於事件</span></div>
+          <div class="s"><b>${DB.entities.length - nLinked - nEvOnly}</b><span>個目前只有來源宣稱</span></div>
+          <div class="s"><b>${M.evs.length}</b><span>個事件</span></div>
+        </div>
       </div>
-      <div class="net-wrap">
-        <svg id="net-svg" role="img" aria-label="關聯網絡圖：${inGraph.size} 個行為者、${RELS.length} 條明確關係。圖下方有內容相同的清單。"></svg>
-        <div class="net-panel" id="net-panel" role="status">點一下節點，這裡會列出它的關係。</div>
-        <div class="net-legend">
-          <span class="lg"><span class="role-dot attacker"></span>攻擊者</span>
-          <span class="lg"><span class="role-dot collaborator"></span>協力者</span>
-          <span class="lg"><span class="role-dot amplifier"></span>放大者</span>
-          <span class="lg"><span class="lg-line"></span>明確關係</span>
-          <span class="lg"><span class="lg-line dash"></span>共同現身（事件）</span>
-          <span class="lg"><span class="lg-line dash q"></span>引文共現（機器抽取）</span>
-          <label class="net-toggle"><input type="checkbox" id="co-toggle"> 顯示共現連結（事件／引文）</label>
+      <div class="nm-tools"><input type="search" id="nm-q" placeholder="在圖上找行為者（名稱或別名）" aria-label="在圖上找行為者"></div>
+      <details class="nm-opts" id="nm-opts"${narrow ? "" : " open"}>
+        <summary>圖例與顯示選項</summary>
+        <div class="nm-tools">
+          <label><input type="checkbox" id="nm-lines" checked> 顯示全部關係線</label>
+          <label><input type="checkbox" id="nm-linked"> 只看有登錄關係的行為者</label>
+        </div>
+        <div class="nm-legend">
+          <span class="lg">${nmMark("attacker")}攻擊者</span><span class="lg">${nmMark("collaborator")}協力者</span><span class="lg">${nmMark("amplifier")}放大者</span>
+          <span class="lg sep" aria-hidden="true">｜</span>
+          ${[["op", "操作／隸屬"], ["tech", "技術供應"], ["link", "關聯／連結"], ["attr", "歸因（人工核可）"]].map(([f, t]) =>
+            `<span class="lg"><svg class="nm-eg f-${f}" viewBox="0 0 34 10" aria-hidden="true"><path d="M1,5 H33"/></svg>${t}</span>`).join("")}
+          <span class="lg sep" aria-hidden="true">｜</span>
+          <span class="lg">名稱後的數字＝現身的事件數</span>
+        </div>
+      </details>
+      <div class="nm-stage">
+        <div class="nm-map" id="nm-map"><svg class="nm-edges" id="nm-edges" aria-hidden="true"></svg><svg class="nm-edges top" id="nm-labels" aria-hidden="true"></svg>${rowsHtml}</div>
+        <div class="nm-side">
+          <details class="nm-tl" id="nm-tl"${narrow ? "" : " open"}>
+            <summary>事件時間軸（${M.evs.length}）</summary>
+            <div class="nm-tl-h">數字＝被記錄的行為者數；虛線＝來源未指認</div>
+            <div class="nm-tl-grid">${tlHtml}</div>
+          </details>
+          <aside class="nm-panel" id="nm-panel" role="status" aria-live="polite"></aside>
         </div>
       </div>
       <details class="src-empty net-list" id="net-list">
         <summary>以清單檢視全部 ${RELS.length} 條明確關係</summary>
         <div class="nl-body">${RELS.map(r => `<div class="nl-row"><a href="#/entity/${esc(r.a.id)}">${esc(r.a.name_zh)}</a>
-          <span class="rel-label">${esc(REL[r.relation] || r.relation)} →</span><a href="#/entity/${esc(r.b.id)}">${esc(r.b.name_zh)}</a></div>`).join("")}</div>
-      </details>`;
-    const _svg = document.getElementById("net-svg");
-    const graph = buildForceGraph(_svg, document.getElementById("net-panel"));
-    const _t = document.getElementById("co-toggle");
-    if (_t) _t.addEventListener("change", e => { _svg.classList.toggle("show-co", e.target.checked); });
-    // #/network?focus=<id>：從行為者檔案連過來時，直接選取那個節點
-    const m = /(?:^|&)focus=([^&]*)/.exec(qs || "");
-    if (m) { let id = ""; try { id = decodeURIComponent(m[1]); } catch (e) { id = ""; } graph.select(id); }
-  }
+          <span class="rel-label">${esc(relLabel(r.relation))} →</span><a href="#/entity/${esc(r.b.id)}">${esc(r.b.name_zh)}</a></div>`).join("")}</div>
+      </details>
+    </div>`;
 
-  // 選取節點時顯示的內容：名稱、角色、檔案連結，以及它的每一條明確關係（去向與來向）
-  function netPanelHtml(e) {
-    const out = asArr(e.related).filter(r => r && E[r.target_id] && r.target_id !== e.id).map(r => ({ rel: r.relation, o: E[r.target_id], incoming: false }));
-    const inc = DB.entities.flatMap(o => o.id === e.id ? [] : asArr(o.related).filter(r => r && r.target_id === e.id).map(r => ({ rel: r.relation, o, incoming: true })));
-    const rows = [...out, ...inc];
-    return `<div class="np-head"><span class="role-dot ${esc(e.role)}"></span><b>${esc(e.name_zh)}</b>
-        <span class="role-tag">${esc(ROLE[e.role] || e.role || "")}</span>
-        <a class="np-open" href="#/entity/${esc(e.id)}">查看檔案 →</a></div>
-      <ul class="np-rels">${rows.map(r => `<li><span class="rel-label">${r.incoming ? "← " : ""}${esc(REL[r.rel] || r.rel)}${r.incoming ? "" : " →"}</span>
-        <a href="#/entity/${esc(r.o.id)}">${esc(r.o.name_zh)}</a></li>`).join("")}</ul>`;
-  }
+    const map = document.getElementById("nm-map"), svg = document.getElementById("nm-edges"),
+      lsvg = document.getElementById("nm-labels"), panel = document.getElementById("nm-panel"), tl = document.getElementById("nm-tl");
+    const pills = [...document.querySelectorAll("button.nm-pill")], marks = [...document.querySelectorAll("button.nm-ev")];
+    const pillOf = Object.create(null); pills.forEach(el => { pillOf[el.dataset.ent] = el; });
 
-  function buildForceGraph(svg, panel) {
-    // 畫布用實際像素（不是固定 900×600 再縮小）：手機上節點與標籤才是真實大小
-    const box = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
-    const W = Math.round(Math.max(300, Math.min(1400, (box && box.width) || 900)));
-    const H = Math.round(Math.max(360, Math.min(900, (box && box.height) || 600)));
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    // 只納入「有明確關係」的行為者：孤島（僅共現或全無邊）不進關係圖，留在卡片牆。
-    const allIds = new Set(DB.entities.map(e => e.id));
-    const relIds = new Set();
-    DB.entities.forEach(e => (e.related||[]).forEach(r => {
-      if (allIds.has(r.target_id) && r.target_id !== e.id) { relIds.add(e.id); relIds.add(r.target_id); }
-    }));
-    const ents = DB.entities.filter(e => relIds.has(e.id));
-    const N = ents.length;
-    const R0 = Math.min(W, H) * 0.3;
-    const nodes = ents.map((e, i) => {
-      const ang = (i / Math.max(1, N)) * Math.PI * 2;      // 等角度分布於圓周
-      const rad = R0 * (0.55 + (i % 3) * 0.22);             // 微錯開半徑，避免完全同心
-      return {
-        id: e.id, name: e.name_zh, role: e.role,
-        r: 8 + Math.min(10, (e.event_ids||[]).length * 2.4),
-        x: W/2 + Math.cos(ang) * rad,
-        y: H/2 + Math.sin(ang) * rad,
-        vx: 0, vy: 0, fx: null, fy: null
-      };
-    });
-    const idx = Object.assign(Object.create(null), Object.fromEntries(nodes.map((n, i) => [n.id, i])));
+    // ---- 線：位置取自名稱標籤實際排到的地方，所以任何寬度、任何字級都對得上 ----
+    let GEO = [], OBST = [], sel = null, hov = null, query = "";
+    const bez = (g, t) => { const u = 1 - t, P = g.P; return { x: u*u*u*P[0] + 3*u*u*t*P[2] + 3*u*t*t*P[4] + t*t*t*P[6], y: u*u*u*P[1] + 3*u*u*t*P[3] + 3*u*t*t*P[5] + t*t*t*P[7] }; };
+    function layout() {
+      const mr = map.getBoundingClientRect(), R = Object.create(null);
+      pills.forEach(el => { const r = el.getBoundingClientRect(); if (!r.width) return;      // 被「只看有關係的」隱藏的標籤寬度是 0
+        R[el.dataset.ent] = { x: r.left - mr.left, y: r.top - mr.top, w: r.width, h: r.height, cx: r.left - mr.left + r.width / 2 }; });
+      OBST = Object.keys(R).map(id => R[id]);                // 線上標籤要避開的東西：每個名稱標籤與區塊標題
+      document.querySelectorAll(".nm-grp h2 > span").forEach(el => { const r = el.getBoundingClientRect(); if (r.width) OBST.push({ x: r.left - mr.left, y: r.top - mr.top, w: r.width, h: r.height }); });
+      const W = Math.ceil(mr.width), H = Math.ceil(mr.height);
+      [svg, lsvg].forEach(s => { s.setAttribute("width", W); s.setAttribute("height", H); s.setAttribute("viewBox", `0 0 ${W} ${H}`); });
+      GEO = []; const slots = Object.create(null);
+      const slot = (id, side, g, other) => { (slots[id] = slots[id] || { up: [], down: [] })[side].push({ g, other }); };
+      PAIRS.forEach(p => { const A = R[p.a], B = R[p.b]; if (!A || !B) return;
+        const g = { p, same: Math.abs(A.y - B.y) < 4, x: Object.create(null) };
+        if (g.same) { slot(p.a, "down", g, p.b); slot(p.b, "down", g, p.a); }
+        else { g.up = A.y < B.y ? p.a : p.b; g.down = g.up === p.a ? p.b : p.a; slot(g.up, "down", g, g.down); slot(g.down, "up", g, g.up); }
+        GEO.push(g); });
+      // 同一個標籤上有多條線時，接點沿邊緣攤開，並依對方的左右位置排序（少交叉）
+      Object.keys(slots).forEach(id => ["up", "down"].forEach(side => { const list = slots[id][side], r = R[id], n = list.length;
+        list.sort((u, v) => R[u.other].cx - R[v.other].cx);
+        const span = Math.min(r.w * 0.62, (n - 1) * 9);
+        list.forEach((s, i) => { s.g.x[id] = r.cx + (n === 1 ? 0 : -span / 2 + span * i / (n - 1)); }); }));
+      GEO.forEach(g => { const p = g.p; let P;
+        if (g.same) { const x1 = g.x[p.a], x2 = g.x[p.b], y = R[p.a].y + R[p.a].h, d = 13 + Math.min(13, Math.abs(x1 - x2) / 40); P = [x1, y, x1, y + d, x2, y + d, x2, y]; }   // 同一列：從下緣繞一個淺弧
+        else { const U = R[g.up], D = R[g.down], x1 = g.x[g.up], y1 = U.y + U.h, x2 = g.x[g.down], y2 = D.y, k = Math.max(16, (y2 - y1) * 0.5); P = [x1, y1, x1, y1 + k, x2, y2 - k, x2, y2]; }   // 上面那個的下緣 → 下面那個的上緣
+        g.P = P.map(v => Math.round(v * 10) / 10); });
+      paint();
+    }
 
-    // explicit relations (deduped, undirected)
-    // 一組實體只畫一條邊，強者優先：明確關係 > 事件共現 > 引文共現。
-    // 順序即強度，先加的贏——否則同一組會疊兩條虛線。
-    const edgeSet = new Set(); const edges = [];
-    const addEdge = (a, b, kind) => {
-      if (a === b || idx[a]==null || idx[b]==null) return;
-      const pair = [a, b].sort().join("|");
-      if (edgeSet.has(pair)) return;
-      edgeSet.add(pair);
-      edges.push({ a: idx[a], b: idx[b], co: kind !== "rel", quote: kind === "quote", pair });
-    };
-    DB.entities.forEach(e => (e.related||[]).forEach(r => addEdge(e.id, r.target_id, "rel")));
-    // co-appearance edges
-    DB.events.forEach(ev => {
-      const p = (ev.participant_ids||[]).filter(x => idx[x]!=null);
-      for (let i=0;i<p.length;i++) for (let j=i+1;j<p.length;j++) addEdge(p[i], p[j], "event");
-    });
-    // 引文共現：同一句被引用的原文裡同時點名兩個已登錄實體 → 一條邊，滑過看得到原句
-    const CO_EV = Object.create(null), seenQ = new Set();
-    DB.entities.forEach(e => (e.claims||[]).forEach(c => {
-      const hit = [...nameHits(c.text)].filter(x => idx[x]!=null);
-      for (let i=0;i<hit.length;i++) for (let j=i+1;j<hit.length;j++) {
-        const k = [hit[i], hit[j]].sort().join("|");
-        // 同一句 claim 會掛在多個實體檔案上；按（配對，來源，原文）去重，否則 tooltip 的句數會膨脹
-        const once = k + "\u0000" + c.source_id + "\u0000" + c.text;
-        if (!seenQ.has(once)) { seenQ.add(once); (CO_EV[k] = CO_EV[k] || []).push({ q: c.text, s: c.source_id }); }
-        addEdge(hit[i], hit[j], "quote");
-      }
-    }));
-
-    const NS = "http://www.w3.org/2000/svg";
-    const mk = (t, attrs) => { const el = document.createElementNS(NS, t); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; };
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    const gEdges = mk("g", {}), gNodes = mk("g", {});
-    svg.appendChild(gEdges); svg.appendChild(gNodes);
-
-    const edgeEls = edges.map(e => {
-      const l = mk("line", { class: "net-edge" + (e.quote ? " q" : e.co ? " co" : "") });
-      if (e.quote && CO_EV[e.pair]) {
-        const t = mk("title", {});
-        t.textContent = "引文共現（" + CO_EV[e.pair].length + " 句）：\u300c" + cjkJoin(CO_EV[e.pair][0].q).slice(0, 70) + "\u300d";
-        l.appendChild(t);
-      }
-      gEdges.appendChild(l); return l;
-    });
-    const deg = {};                                   // 明確關係度數（不含共現）→ 決定樞紐標籤
-    edges.forEach(e => { if (!e.co) { deg[e.a]=(deg[e.a]||0)+1; deg[e.b]=(deg[e.b]||0)+1; } });
-
-    // ---- 選取：點一下選取（亮出自己與鄰居、在面板列出關係），再點一次開啟檔案。
-    // 觸控沒有「滑過」，鍵盤與螢幕閱讀器則走圖下方的清單。
-    let sel = -1;
-    const select = (id) => {
-      const i = idx[id] == null ? -1 : idx[id];
-      sel = i;
-      const nb = new Set();
-      edges.forEach((e, k) => { const on = i >= 0 && !e.co && (e.a === i || e.b === i);
-        edgeEls[k].classList.toggle("on", on); if (on) nb.add(e.a === i ? e.b : e.a); });
-      nodeEls.forEach((g, k) => { g.classList.toggle("sel", k === i); g.classList.toggle("nb", nb.has(k)); });
-      svg.classList.toggle("has-sel", i >= 0);
-      if (panel) panel.innerHTML = i >= 0 ? netPanelHtml(E[nodes[i].id]) : "點一下節點，這裡會列出它的關係。";
-      return i >= 0;
-    };
-    const nodeEls = nodes.map((n, ni) => {
-      const g = mk("g", { class: "net-node " + (ROLE[n.role] ? n.role : "other") + ((deg[ni]||0) >= 3 ? " hub" : "") });
-      const hit = mk("circle", { class: "hit", r: Math.max(n.r, 22) });     // 隱形的觸控範圍：直徑至少 44px
-      const c = mk("circle", { class: "dot", r: n.r });
-      const t = mk("text", { class: "net-node-label", "text-anchor": "middle", dy: n.r + 13 });
-      t.textContent = n.name;
-      n.label = t;
-      g.appendChild(hit); g.appendChild(c); g.appendChild(t);
-      g.addEventListener("click", (ev) => {
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        if (g._dragged) return;
-        if (sel === ni) location.hash = "#/entity/" + n.id; else select(n.id);
-      });
-      enableDrag(g, n, svg, W, H);
-      gNodes.appendChild(g);
-      return g;
-    });
-    svg.addEventListener("click", () => { if (sel >= 0) select(null); });   // 點空白處取消選取
-
-    // ---- force simulation (Fruchterman–Reingold-ish) ----
-    // 理想間距以「不比 3:2 更扁／更瘦」的有效面積計算；向中心的拉力依長寬比調整，讓節點群的形狀貼合畫布
-    // （否則寬畫布上節點會被推到上下邊界排成一列）。
-    const effW = Math.min(W, H * 1.5), effH = Math.min(H, W * 1.5);
-    // 下限 46：節點直徑 16–36px，間距再小就一定重疊（小畫布上算出來只有三十出頭）
-    const k = Math.max(46, Math.min(115, Math.sqrt((effW * effH) / Math.max(1, nodes.length)) * 0.5));
-    const gx = 0.03 * Math.max(1, Math.min(2.2, H / W)), gy = 0.03 * Math.max(1, Math.min(2.2, W / H));
-    const REACH = k * 3.2, PADX = Math.min(56, W * 0.12);   // 左右留白：節點不貼邊
-    const EDGE = Math.min(110, W * 0.3);                    // 離左右邊緣這麼近時，標籤改往內側排
-    let alpha = 1, ticks = 0;
-    function tick() { try { tickBody(); } catch (err) { renderError(err); } }
-    function step() {
-      // repulsion
-      for (let i=0;i<nodes.length;i++) {
-        for (let j=i+1;j<nodes.length;j++) {
-          const a = nodes[i], b = nodes[j];
-          let dx = a.x-b.x, dy = a.y-b.y, d = Math.hypot(dx,dy) || 0.01;
-          if (d > REACH) continue;                          // 推力只在近距離作用：否則沒有連線的小群會被一路推到邊界
-          const f = (k*k)/d * 0.5;
-          dx/=d; dy/=d;
-          a.vx += dx*f*alpha; a.vy += dy*f*alpha;
-          b.vx -= dx*f*alpha; b.vy -= dy*f*alpha;
-        }
-      }
-      // attraction along edges
-      edges.forEach(e => {
-        const a = nodes[e.a], b = nodes[e.b];
-        let dx = a.x-b.x, dy = a.y-b.y, d = Math.hypot(dx,dy) || 0.01;
-        const f = (d*d)/k * (e.co ? 0.03 : 0.06);
-        dx/=d; dy/=d;
-        a.vx -= dx*f*alpha; a.vy -= dy*f*alpha;
-        b.vx += dx*f*alpha; b.vy += dy*f*alpha;
-      });
-      // gravity to center + integrate
-      nodes.forEach(n => {
-        if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; }
-        else {
-          n.vx += (W/2 - n.x) * gx * alpha;
-          n.vy += (H/2 - n.y) * gy * alpha;
-          n.vx *= 0.82; n.vy *= 0.82;
-          n.x += Math.max(-20, Math.min(20, n.vx));
-          n.y += Math.max(-20, Math.min(20, n.vy));
-          n.x = Math.max(PADX, Math.min(W-PADX, n.x));
-          n.y = Math.max(n.r+4, Math.min(H-n.r-30, n.y));
-        }
-      });
-      // 防重疊：位置更新後，太近的兩個節點直接推開（各退一半；被拖著的那個不動）
-      for (let pass=0;pass<2;pass++) for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
-        const a = nodes[i], b = nodes[j];
-        let dx = a.x-b.x, dy = a.y-b.y, d = Math.hypot(dx,dy);
-        const gap = a.r + b.r + 10 - d;
-        if (gap <= 0) continue;
-        if (d < 0.01) { dx = 1; dy = 0; d = 1; }             // 完全重合：隨便選一個方向分開
-        dx/=d; dy/=d;
-        const wa = a.fx != null ? 0 : (b.fx != null ? 1 : 0.5), wb = b.fx != null ? 0 : (a.fx != null ? 1 : 0.5);
-        a.x = Math.max(PADX, Math.min(W-PADX, a.x + dx*gap*wa)); a.y = Math.max(a.r+4, Math.min(H-a.r-30, a.y + dy*gap*wa));
-        b.x = Math.max(PADX, Math.min(W-PADX, b.x - dx*gap*wb)); b.y = Math.max(b.r+4, Math.min(H-b.r-30, b.y - dy*gap*wb));
-      }
-      alpha *= 0.985; ticks++;
+    // ---- 選取與標示 ----
+    function focusOf(s) {
+      if (s && s.kind === "ent" && E[s.id]) return { main: s.id, ents: new Set([s.id, ...M.nb[s.id]]), evs: new Set(M.evsOf[s.id].map(v => v.id)), edge: p => p.a === s.id || p.b === s.id };
+      if (s && s.kind === "ev" && EV[s.id]) { const ps = new Set(M.psOf[s.id] || []); return { mainEv: s.id, ents: ps, evs: new Set([s.id]), edge: p => ps.has(p.a) && ps.has(p.b) }; }
+      return null;
     }
     function paint() {
-      edges.forEach((e, i) => { const a = nodes[e.a], b = nodes[e.b];
-        edgeEls[i].setAttribute("x1", a.x); edgeEls[i].setAttribute("y1", a.y);
-        edgeEls[i].setAttribute("x2", b.x); edgeEls[i].setAttribute("y2", b.y); });
-      nodes.forEach((n, i) => nodeEls[i].setAttribute("transform", `translate(${n.x},${n.y})`));
-      // 靠左右邊緣的節點，標籤往內側排（置中會被畫布切掉）
-      nodes.forEach(n => {
-        const side = n.x < EDGE ? "start" : n.x > W - EDGE ? "end" : "middle";
-        if (side === n.side) return;
-        n.side = side; n.label.setAttribute("text-anchor", side);
-        n.label.setAttribute("x", side === "start" ? -n.r : side === "end" ? n.r : 0);
-      });
+      let f = focusOf(sel) || focusOf(hov);                 // 有選取時以選取為準：圖上亮的和右欄寫的永遠是同一個
+      if (!f && query) { const q = query.toLowerCase();
+        f = { search: true, evs: new Set(), edge: () => false,
+          ents: new Set(DB.entities.filter(e => [e.name_zh, e.name_en].concat(asArr(e.aliases)).some(x => String(x || "").toLowerCase().includes(q))).map(e => e.id)) }; }
+      map.classList.toggle("has-focus", !!f); tl.classList.toggle("has-focus", !!f && !f.search);
+      pills.forEach(el => { const id = el.dataset.ent;
+        el.classList.toggle("is-sel", !!f && f.main === id); el.classList.toggle("is-on", !!f && f.ents.has(id) && f.main !== id);
+        el.setAttribute("aria-pressed", sel && sel.kind === "ent" && sel.id === id ? "true" : "false"); });
+      marks.forEach(el => { const id = el.dataset.ev;
+        el.classList.toggle("is-sel", !!f && f.mainEv === id); el.classList.toggle("is-on", !!f && f.evs.has(id) && f.mainEv !== id);
+        el.setAttribute("aria-pressed", sel && sel.kind === "ev" && sel.id === id ? "true" : "false"); });
+      let lines = "", labels = ""; const placed = [];
+      // 線上的字只放在不碰到任何名稱、標題與其他字的位置；沿線試幾個點，都不行就不標（右欄有完整說明）
+      const room = (x, y, w) => { const b = { x: x - w / 2 - 3, y: y - 8, w: w + 6, h: 16 };
+        const hit = (o, pad) => b.x < o.x + o.w - pad && o.x + pad < b.x + b.w && b.y < o.y + o.h - pad && o.y + pad < b.y + b.h;
+        return OBST.some(o => hit(o, 2)) || placed.some(o => hit(o, 0)) ? null : b; };
+      GEO.forEach(g => { const on = !!f && f.edge(g.p), P = g.P;
+        lines += `<g class="nm-eg f-${g.p.fam}${on ? " is-on" : ""}" data-a="${esc(g.p.a)}" data-b="${esc(g.p.b)}"><path d="M${P[0]},${P[1]} C${P[2]},${P[3]} ${P[4]},${P[5]} ${P[6]},${P[7]}"/><circle cx="${P[0]}" cy="${P[1]}" r="2.3"/><circle cx="${P[6]}" cy="${P[7]}" r="2.3"/></g>`;
+        if (!on || !f.main) return;
+        const other = g.p.a === f.main ? g.p.b : g.p.a, t0 = g.same ? 0.5 : (g.down === other ? 0.66 : 0.34), txt = NM_FAM_LABEL[g.p.fam], w = txt.length * 12.5;
+        for (const tt of [t0, 0.5, 1 - t0, 0.8, 0.2, 0.58, 0.42]) { const m = bez(g, tt), b = room(m.x, m.y, w);
+          if (b) { placed.push(b); labels += `<text class="nm-elabel" x="${m.x.toFixed(1)}" y="${(m.y + 4).toFixed(1)}">${esc(txt)}</text>`; break; } } });
+      svg.innerHTML = lines; lsvg.innerHTML = labels;
     }
-    function tickBody() {
-      step(); paint();
-      if (alpha > 0.02 && ticks < 600) requestAnimationFrame(tick);
-    }
-    const settle = () => { try { while (alpha > 0.02 && ticks < 600) step(); paint(); } catch (err) { renderError(err); } };
-    paint();                                                // 先畫出初始位置：分頁在背景、動畫還沒開始時，節點也不會全疊在左上角
-    // 系統設定「減少動態效果」時不播動畫，直接算到穩定後畫一次
-    if (REDUCED) settle(); else requestAnimationFrame(tick);
-    svg._reheat = () => { alpha = Math.max(alpha, 0.5); ticks = Math.min(ticks, 400);
-      if (REDUCED) settle(); else requestAnimationFrame(tick); };
-    return { select, nodes: nodes.length };
-  }
 
-  function enableDrag(g, n, svg, W, H) {
-    let active = false, sx = 0, sy = 0;
-    const pt = (ev) => { const r = svg.getBoundingClientRect();
-      return { x: (ev.clientX - r.left)/r.width*W, y: (ev.clientY - r.top)/r.height*H }; };
-    g.addEventListener("pointerdown", (ev) => {
-      active = true; g._dragged = false; sx = ev.clientX; sy = ev.clientY;
-      if (g.setPointerCapture) g.setPointerCapture(ev.pointerId);
-      ev.stopPropagation();
-    });
-    g.addEventListener("pointermove", (ev) => {
-      if (!active) return;
-      // 手指點下去難免抖動：移動超過 6px 才算拖曳，否則仍是「點一下」
-      if (!g._dragged && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
-      g._dragged = true; svg.classList.add("grabbing");
-      const p = pt(ev); n.fx = p.x; n.fy = p.y;
-      if (svg._reheat) svg._reheat();
-    });
-    const end = (ev) => { if (!active) return; active = false; svg.classList.remove("grabbing");
-      n.fx = null; n.fy = null; setTimeout(() => { g._dragged = false; }, 30); };
-    g.addEventListener("pointerup", end);
-    g.addEventListener("pointercancel", end);
+    const entBtn = id => `<button type="button" class="nm-lb" data-ent="${esc(id)}">${esc(E[id].name_zh)}</button>`;
+    const sentence = r => (NM_SENT[r.rel] || ((a, b) => `${a}<span class="nm-rl">${esc(relLabel(r.rel))}</span>${b}`))(esc(E[r.from].name_zh), esc(E[r.to].name_zh));
+    function panelHtml() {
+      if (sel && sel.kind === "ent" && E[sel.id]) { const e = E[sel.id], mine = PAIRS.filter(p => p.a === e.id || p.b === e.id), evs = M.evsOf[e.id];
+        return `<div class="nm-p-head">${nmMark(e.role)}<b>${esc(e.name_zh)}</b><button type="button" class="nm-x" data-clear="1">清除選取</button></div>
+          <div class="nm-p-meta">${esc(ROLE[e.role] || "未分類")}（本站分類）· ${esc(CAT[e.category] || e.category || "")} · ${esc(ORIGIN[e.origin] || e.origin || "")}</div>
+          <div class="nm-p-meta"><span class="num">${asArr(e.source_ids).length}</span> 份來源 · <span class="num">${asArr(e.claims).length}</span> 條宣稱 · <span class="num">${evs.length}</span> 個事件</div>
+          <a class="nm-open" href="#/entity/${esc(e.id)}">查看檔案 →</a>
+          <div class="nm-p-sec"><h3>已登錄的關係（${mine.length} 個對象）</h3>${mine.length ? `<ul class="nm-list">${mine.map(p => { const o = p.a === e.id ? p.b : p.a;
+              return `<li class="nm-nb"><div class="nm-nb-h">${nmMark(E[o].role)}${entBtn(o)}<span class="fam">${esc(NM_FAM_LABEL[p.fam])}</span></div>
+                <ul class="nm-recs">${p.recs.map(r => `<li class="nm-rec">${sentence(r)}${r.note ? `<span class="nm-note">依據：${esc(r.note)}</span>` : ""}</li>`).join("")}</ul></li>`; }).join("")}</ul>`
+            : `<p class="nm-empty">本站沒有登錄它與其他行為者的關係。</p>`}</div>
+          <div class="nm-p-sec"><h3>現身的事件（${evs.length}）</h3>${evs.length ? `<ul class="nm-list">${evs.map(v => `<li class="nm-evrow"><span class="nm-date">${esc(v.date || "日期不明")}</span><button type="button" class="nm-lb" data-ev="${esc(v.id)}">${esc(v.name_zh)}</button></li>`).join("")}</ul>`
+            : `<p class="nm-empty">沒有被記錄在任何事件裡。</p>`}</div>`; }
+      if (sel && sel.kind === "ev" && EV[sel.id]) { const v = EV[sel.id], ps = M.psOf[v.id] || [];
+        const groups = ["attacker", "collaborator", "amplifier"].map(role => ({ role, list: ps.filter(id => E[id].role === role) })).filter(x => x.list.length);
+        const rest = ps.filter(id => !ROLE[E[id].role]);
+        return `<div class="nm-p-head"><b>${esc(v.name_zh)}</b><button type="button" class="nm-x" data-clear="1">清除選取</button></div>
+          <div class="nm-p-meta">${esc(v.period || v.date || "日期不明")} · ${esc(EVTYPE[v.type] || v.type || "")}</div>
+          <a class="nm-open" href="#/event/${esc(v.id)}">查看事件 →</a>
+          <div class="nm-p-sec"><h3>被記錄的行為者（${ps.length}）</h3>${ps.length
+            ? groups.map(x => `<div class="nm-role">${nmMark(x.role)}${esc(ROLE[x.role])}（本站分類）</div><ul class="nm-list">${x.list.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>`).join("")
+              + (rest.length ? `<ul class="nm-list">${rest.map(id => `<li class="nm-part">${entBtn(id)}</li>`).join("")}</ul>` : "")
+              + `<p class="nm-note">分組依各行為者在本站的角色分類，不代表它們在這起事件中的分工或責任。圖上亮起的線，是這些行為者之間原本就登錄的關係，不是這起事件裡的往來。</p>`
+            : `<p class="nm-empty">來源未指認操作者，或所涉對象未列入名冊。</p>`}</div>`; }
+      const hubs = DB.entities.filter(e => M.deg(e.id)).sort((a, b) => M.deg(b.id) - M.deg(a.id)).slice(0, 6);
+      const big = M.evs.filter(v => M.psOf[v.id].length).sort((a, b) => M.psOf[b.id].length - M.psOf[a.id].length).slice(0, 4);
+      return `<div class="nm-p-head"><b>點一個行為者或事件</b></div>
+        <p class="nm-p-meta">這裡會列出它的每一條關係（含登錄時的依據）與現身的事件，圖上同時標出相關的對象。</p>
+        ${hubs.length ? `<div class="nm-p-sec"><h3>關係最多的行為者</h3><div class="nm-starts">${hubs.map(e => `<button type="button" class="nm-start" data-ent="${esc(e.id)}">${nmMark(e.role)}<span class="nm-nm">${esc(e.name_zh)}</span><span class="nm-n">${M.deg(e.id)}</span></button>`).join("")}</div></div>` : ""}
+        ${big.length ? `<div class="nm-p-sec"><h3>行為者最多的事件</h3><ul class="nm-list">${big.map(v => `<li class="nm-evrow"><span class="nm-date">${esc(v.date || "日期不明")}</span><button type="button" class="nm-lb" data-ev="${esc(v.id)}">${esc(v.name_zh)}</button><span class="nm-note">${M.psOf[v.id].length} 個行為者</span></li>`).join("")}</ul></div>` : ""}`;
+    }
+    const showPanel = () => { panel.innerHTML = panelHtml(); panel.classList.toggle("idle", !sel); panel.scrollTop = 0; };
+    // 選到的名稱不在畫面上半部時捲過去（手機上說明面板佔下半）
+    function reveal(id) { const el = pillOf[id]; if (!el || !el.scrollIntoView) return;
+      const r = el.getBoundingClientRect(), vh = window.innerHeight || 0;
+      if (vh && r.top >= 90 && r.bottom <= vh * 0.5) return;
+      el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); }
+    // 再點一次同一個＝取消選取
+    function select(s, fromPanel) {
+      sel = s && sel && s.kind === sel.kind && s.id === sel.id ? null : s; hov = null;
+      showPanel(); paint();
+      if (fromPanel && sel && sel.kind === "ent") reveal(sel.id);
+    }
+    const hitOf = (ev, css) => (ev && ev.target && ev.target.closest ? ev.target.closest(css) : null);
+    const pick = (ev, fromPanel) => { const t = hitOf(ev, "[data-ent],[data-ev]");
+      if (!t) return false;
+      if (t.dataset.ent) select({ kind: "ent", id: t.dataset.ent }, fromPanel); else select({ kind: "ev", id: t.dataset.ev }, fromPanel);
+      return true; };
+    map.addEventListener("click", ev => { if (!pick(ev, false) && sel) { sel = null; showPanel(); paint(); } });   // 點空白處取消選取
+    tl.addEventListener("click", ev => { pick(ev, false); });
+    panel.addEventListener("click", ev => { if (hitOf(ev, "[data-clear]")) { sel = null; showPanel(); paint(); return; } pick(ev, true); });
+    pageKeydown = ev => { if (ev && ev.key === "Escape" && sel) { sel = null; showPanel(); paint(); } };
+    if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {     // 還沒選取時，滑鼠滑過先預覽（不動右欄）
+      const over = ev => { const t = hitOf(ev, "button.nm-pill, button.nm-ev"), h = t ? (t.dataset.ent ? { kind: "ent", id: t.dataset.ent } : { kind: "ev", id: t.dataset.ev }) : null;
+        if ((h && hov && h.kind === hov.kind && h.id === hov.id) || (!h && !hov)) return; hov = h; paint(); };
+      const out = () => { if (hov) { hov = null; paint(); } };
+      map.addEventListener("mouseover", over); tl.addEventListener("mouseover", over);
+      map.addEventListener("mouseleave", out); tl.addEventListener("mouseleave", out);
+    }
+    document.getElementById("nm-q").addEventListener("input", ev => { query = String(ev.target.value || "").trim(); paint(); });
+    document.getElementById("nm-lines").addEventListener("change", ev => { map.classList.toggle("no-lines", !ev.target.checked); });
+    document.getElementById("nm-linked").addEventListener("change", ev => { map.classList.toggle("only-linked", !!ev.target.checked); layout(); });
+
+    showPanel();
+    layout();
+    // 視窗大小或字級改變時，名稱標籤會重新換行，線要跟著重算
+    // （讀者已離開這一頁時不重算：那時這張圖已不在畫面上，出錯也不該蓋掉新的一頁）
+    if (window.ResizeObserver) new window.ResizeObserver(() => { if (document.getElementById("nm-map") !== map) return;
+      try { layout(); } catch (err) { renderError(err); } }).observe(map);
+    // #/network?focus=<id>：從行為者檔案連過來時，直接選取它
+    const m = /(?:^|&)focus=([^&]*)/.exec(qs || "");
+    if (m) { let id = ""; try { id = decodeURIComponent(m[1]); } catch (e) { id = ""; }
+      if (E[id] && pillOf[id]) { sel = { kind: "ent", id }; showPanel(); paint(); reveal(id); } }
   }
 
   // ===================== ABOUT =====================
@@ -1594,7 +1662,12 @@ function bootNetWeaver() {
     if (NAV.prev !== null && normHash(NAV.prev) === a.getAttribute("href") && window.history && window.history.length > 1) {
       ev.preventDefault(); window.history.back(); }
   });
+  // 每一頁可登記自己的按鍵處理（關聯全貌圖的 Esc）；換頁時清掉。全站只掛這一個監聽，不隨換頁累積，
+  // 而且掛在 window：鍵盤焦點不在該頁的元件上時（例如剛從連結進來）也收得到
+  let pageKeydown = null;
+  window.addEventListener("keydown", ev => { if (pageKeydown) { try { pageKeydown(ev); } catch (err) { renderError(err); } } });
   function route() {
+    pageKeydown = null;
     NAV.prev = NAV.cur; NAV.cur = location.hash;
     const h = location.hash.replace(/^#\/?/, "");
     const [path, qs] = h.split("?");
@@ -1602,7 +1675,7 @@ function bootNetWeaver() {
     window.scrollTo(0, 0);
     try {
       // 每頁有自己的分頁標題（書籤、瀏覽紀錄、分享時才分得出是哪一頁）
-      const T = Object.assign(Object.create(null), { events: "事件", narratives: "敘事", sources: "來源", network: "關聯網絡", about: "關於" });
+      const T = Object.assign(Object.create(null), { events: "事件", narratives: "敘事", sources: "來源", network: "關聯全貌圖", about: "關於" });
       const named = view === "entity" ? E[arg] : view === "event" ? EV[arg] : view === "narrative" ? NARR[arg] : null;
       const title = named ? named.name_zh : (T[view] || "");
       document.title = (title ? title + "｜" : "") + BASE_TITLE;

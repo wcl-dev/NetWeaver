@@ -5,7 +5,7 @@
 
   ① 對比（WCAG 2.x）：文字色 token（--text／--text-2／--muted／--label／--accent）在會出現的每個底色上 ≥ 4.5:1；
      實色底上的字（--on-accent）在強調色與三個角色色上 ≥ 4.5:1；警示塊的字在其底色上 ≥ 4.5:1；
-     角色色與強調色當作圖形（圓點、色條、節點）時在面板上 ≥ 3:1。
+     角色色與強調色當作圖形（圓點、色條、節點）時在面板上 ≥ 3:1；關聯全貌圖的線色在頁面底色上 ≥ 3:1。
   ② 只有文字色 token 可以當文字色：`color:` 不得用 --muted-2、--accent-dim、--border… 這些對比不足的 token
      （::before／::after 的箭頭、圓點等裝飾除外）。2026-12 體檢的頁尾 3.72:1、搜尋提示字 3.1:1 都是這樣來的。
   ③ 字級不小於 12px。
@@ -30,13 +30,14 @@ TEXT_TOKENS = {"text", "text-2", "muted", "label", "accent", "on-accent", "warn-
                "attacker", "collaborator", "amplifier"}          # 角色色當文字只出現在警示膠囊（見 TEXT_ON）
 # 文字 token → 它會出現在哪些底色 token 上
 TEXT_ON = {
-    "text": ["bg", "panel", "panel-2", "panel-3"], "text-2": ["bg", "panel", "panel-2"],
+    "text": ["bg", "panel", "panel-2", "panel-3", "accent-soft"], "text-2": ["bg", "panel", "panel-2"],   # accent-soft：關聯全貌圖選取中的名稱與事件格
     "muted": ["bg", "panel", "panel-2"], "label": ["bg", "panel", "panel-2"],
     "accent": ["bg", "panel", "panel-2", "accent-soft"],
     "on-accent": ["accent", "attacker", "collaborator", "amplifier"],
     "warn-text": ["panel", "warn-soft"], "collaborator": ["warn-soft"],
 }
-GRAPHIC_ON = {"attacker": ["bg", "panel"], "collaborator": ["bg", "panel"], "amplifier": ["bg", "panel"], "accent": ["bg", "panel"]}
+GRAPHIC_ON = {"attacker": ["bg", "panel"], "collaborator": ["bg", "panel"], "amplifier": ["bg", "panel"], "accent": ["bg", "panel"],
+              "muted-2": ["bg"], "text": ["bg"]}                 # 關聯全貌圖的線：平時 --muted-2、亮起時 --text，都畫在頁面底色上
 RADIUS_OK = re.compile(r"^(0|50%|var\(--(r-xs|r-sm|r-md|radius|r-pill)\))$")
 COLOR_LIT = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\([^)]*\)|\bhsla?\([^)]*\)")
 

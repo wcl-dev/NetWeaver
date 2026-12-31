@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NetWeaver — 台灣 FIMI 行為者記錄簿</title>
-<meta name="description" content="NetWeaver 整理公開研究中，在針對台灣的境外資訊操弄（FIMI）裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
+<title>NetWeaver — 台灣境外資訊操弄記錄簿</title>
+<meta name="description" content="NetWeaver 整理公開研究中，在針對台灣的境外資訊操弄裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="NetWeaver — 台灣 FIMI 行為者記錄簿" />
-<meta property="og:description" content="整理公開研究中，在針對台灣的境外資訊操弄（FIMI）裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
+<meta property="og:title" content="NetWeaver — 台灣境外資訊操弄記錄簿" />
+<meta property="og:description" content="整理公開研究中，在針對台灣的境外資訊操弄裡被點名的行為者、事件、敘事與來源。每筆附出處，不構成法律指控。" />
 <meta name="theme-color" content="#0b0e14" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M9 22L16 9l7 13z' fill='none' stroke='%233fb6a8' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='3.4' fill='%233fb6a8'/%3E%3Ccircle cx='9' cy='22' r='3.4' fill='%23f0594f'/%3E%3Ccircle cx='23' cy='22' r='3.4' fill='%235b9bf5'/%3E%3C/svg%3E" />
 <style>
@@ -531,7 +531,7 @@
   <div class="nav-inner">
     <div class="brand">
       <span class="logo">NetWeaver</span>
-      <span class="sub">台灣 FIMI 行為者記錄簿</span><span class="v2" id="ver"></span>
+      <span class="sub">台灣境外資訊操弄記錄簿</span><span class="v2" id="ver"></span>
     </div>
     <nav class="tabs" id="tabs">
       <a href="#/gallery" data-tab="gallery">記錄簿</a>
@@ -548,7 +548,7 @@
 
 <footer class="site">
   <div class="fin">
-    NetWeaver · 概念驗證 (PoC) · 資料整理自公開研究報告，記錄「在公開 FIMI 研究中被點名的行為者」，不構成法律指控或定罪。每筆均附來源，歡迎查證。 · <a href="#/network">關聯全貌圖（實驗）</a>
+    NetWeaver · 概念驗證 (PoC) · 資料整理自公開研究報告，記錄「在公開的境外資訊操弄研究中被點名的行為者」，不構成法律指控或定罪。每筆均附來源，歡迎查證。 · <a href="#/network">關聯全貌圖（實驗）</a>
   </div>
 </footer>
 
@@ -601,7 +601,7 @@ function bootNetWeaver() {
     window.console.warn("NetWeaver：資料裡有 " + nFixed + " 處形狀不對（欄位型別不符或記錄沒有名稱），已整理後顯示；請跑 pipeline/test_db_invariants.py");
   // 版本資訊一律由資料算：數量取自陣列本身，更新日取自寫入流程自動戳記的 meta.updated。
   const META = DB.meta || {};
-  const BASE_TITLE = "NetWeaver — 台灣 FIMI 行為者記錄簿";
+  const BASE_TITLE = "NetWeaver — 台灣境外資訊操弄記錄簿";
   const N_CLAIMS = (DB.entities || []).reduce((n, e) => n + (Array.isArray(e && e.claims) ? e.claims.length : 0), 0);
 
   // ---- lookups ----
@@ -796,7 +796,7 @@ function bootNetWeaver() {
     app.innerHTML = `
       <div class="page-head">
         <h1>行為者記錄簿（Actor Registry）</h1>
-        <p class="lead">台灣面對的境外資訊操弄 (FIMI) 中，被公開研究記錄的行為者。<span class="lead-more">點任一卡片查看檔案與其現身的事件。</span></p>
+        <p class="lead">台灣面對的境外資訊操弄中，被公開研究記錄的行為者。<span class="lead-more">點任一卡片查看檔案與其現身的事件。</span></p>
         <p class="lead-links"><a href="#/about">如何閱讀角色、信心與各種標記 →</a></p>
         <div class="stat-strip">
           <div class="s"><b>${DB.entities.length}</b><span>行為者</span></div>
@@ -1394,7 +1394,7 @@ function bootNetWeaver() {
         <p>NetWeaver 是一個<strong>概念驗證</strong>，把台灣面對的境外資訊操弄與干預（FIMI, Foreign Information Manipulation and Interference）中、<strong>已被公開研究記錄</strong>的行為者，整理成一本可瀏覽的「記錄簿」：每個行為者一張檔案，並標出它出現在哪些事件。靈感來自歐盟 EEAS 的 FIMI 威脅框架與 EUvsDisinfo 資料庫。</p>
 
         <div class="callout">
-          <strong>定位與免責：</strong>本站記錄的是「在公開 FIMI 研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。行為者之間的關係多屬描述性（如「供應技術」「隸屬於」）；標為「歸因於（人工核可）」的關係，只在來源明確指認、並經人工核可後才登錄${N_ATTR ? `（目前 ${N_ATTR} 筆）` : ""}。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
+          <strong>定位與免責：</strong>本站記錄的是「在公開的境外資訊操弄研究中被點名的行為者」，<strong>不是法律上的指控或定罪</strong>。行為者之間的關係多屬描述性（如「供應技術」「隸屬於」）；標為「歸因於（人工核可）」的關係，只在來源明確指認、並經人工核可後才登錄${N_ATTR ? `（目前 ${N_ATTR} 筆）` : ""}。每筆關鍵內容都附上來源，歡迎自行查證；如有錯誤或爭議，以原始來源為準。
         </div>
 
         <h2>如何閱讀本站</h2>

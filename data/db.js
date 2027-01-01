@@ -13,9 +13,9 @@ window.NETWEAVER_DB = {
     "counts": {
       "entities": 117,
       "events": 44,
-      "sources": 93,
+      "sources": 94,
       "narratives": 35,
-      "claims": 882
+      "claims": 892
     }
   },
   "entities": [
@@ -214,7 +214,8 @@ window.NETWEAVER_DB = {
         "src-dtl-2022election",
         "src-nsb-2026",
         "src-propublica-onesight",
-        "src-storm-nsb-2026"
+        "src-storm-nsb-2026",
+        "src-gti-provincial"
       ],
       "confidence": "high",
       "claims": [
@@ -237,6 +238,11 @@ window.NETWEAVER_DB = {
           "text": "此外，中共網信辦、統戰部及解放軍網路空間部隊等單\n位，指導「中科點擊」\n、\n「北京星光」及「一網互通」等科技\n公司，建立網民資料庫，並運用生成式 AI 技術，以自動化\n程式群控逾萬組假帳號，協同性投放爭訊，並針對目標受眾\n塑造輿論。",
           "source_id": "src-nsb-2026",
           "about": "統戰部"
+        },
+        {
+          "text": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
+          "source_id": "src-gti-provincial",
+          "about": "United Front Work Department"
         }
       ]
     },
@@ -1367,6 +1373,11 @@ window.NETWEAVER_DB = {
           "text": "2 月 3 日 05:29 中資粉專「兩岸頭條」發布影片，標題為「美徹底犧牲台灣！",
           "source_id": "src-iorg-38",
           "about": "兩岸頭條"
+        },
+        {
+          "text": "Facebook fan pages (粉專) were a prominent vector for Chinese information operations during the local elections. One such page highlighted by Doublethink was “Taiwan Headlines” (兩岸頭條, @taiwanheadlines), which reported on the accidental breaking of some historical Chinese ceramic artifacts at the National Palace Museum (故宮博物院) in Taipei, an institution that contains some of the world’s most treasured Chinese artifacts. These claims were later amplified by PRC state-run media outlets as efforts by the authorities to “de-Sinicize” Taiwan.",
+          "source_id": "src-gti-provincial",
+          "about": "Taiwan Headlines"
         }
       ]
     },
@@ -2276,7 +2287,8 @@ window.NETWEAVER_DB = {
         "src-jamestown-philippines-warfare",
         "src-lowy-globaltimes",
         "src-nsb-2025",
-        "src-wiki-globaltimes"
+        "src-wiki-globaltimes",
+        "src-gti-provincial"
       ],
       "confidence": "high",
       "claims": [
@@ -2589,6 +2601,11 @@ window.NETWEAVER_DB = {
           "text": "如中共外交部、\n《環球時報》設立「朝陽少俠」\n、\n「補壹刀」等分\n身帳號，大量散播打擊臺美關係爭訊",
           "source_id": "src-nsb-2025",
           "about": "《環球時報》"
+        },
+        {
+          "text": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
+          "source_id": "src-gti-provincial",
+          "about": "Global Times"
         }
       ]
     },
@@ -4270,7 +4287,8 @@ window.NETWEAVER_DB = {
         "src-iorg-41",
         "src-jamestown-js2024b",
         "src-jamestown-mbappe-censorship",
-        "src-newsguard-dougan-china"
+        "src-newsguard-dougan-china",
+        "src-gti-provincial"
       ],
       "confidence": "high",
       "claims": [
@@ -4538,6 +4556,11 @@ window.NETWEAVER_DB = {
           "text": "The leaks show that in February 2026, Chinese state-owned media enterprise China Media Group started using Dougan to develop the Czech-based website GNews.cz to spread Chinese propaganda.",
           "source_id": "src-newsguard-dougan-china",
           "about": "China Media Group"
+        },
+        {
+          "text": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
+          "source_id": "src-gti-provincial",
+          "about": "CCTV"
         }
       ]
     },
@@ -5735,7 +5758,8 @@ window.NETWEAVER_DB = {
         "src-aspi-strait",
         "src-doublethink-lab-96d2c0",
         "src-jamestown-js2024b",
-        "src-mandiant-haienergy-2022"
+        "src-mandiant-haienergy-2022",
+        "src-gti-japan-philippines"
       ],
       "confidence": "high",
       "claims": [
@@ -5747,6 +5771,16 @@ window.NETWEAVER_DB = {
         {
           "text": "China Daily.",
           "source_id": "src-doublethink-lab-96d2c0",
+          "about": "China Daily"
+        },
+        {
+          "text": "The diplomatic broadsides were also accompanied by a stepped-up media propaganda campaign intended to denigrate Japanese and Filipino leaders in personal terms. One of the more shocking examples of this material emerged in mid-July: an animated video posted by the state media outlet China Daily, which personified the Philippines as a monkey manipulated by America and Japan (see image below). [3] The video provoked widespread outrage in the Philippines—as well as a personal response from President Marcos, who reportedly summoned the PRC ambassador for a direct protest.",
+          "source_id": "src-gti-japan-philippines",
+          "about": "China Daily"
+        },
+        {
+          "text": "Image left: A still image from an AI-generated video posted by the Chinese state media outlet China Daily in mid-July, which personified the Philippines as a hapless monkey manipulated by Japan and the United States (image source: Sina.cn).",
+          "source_id": "src-gti-japan-philippines",
           "about": "China Daily"
         }
       ]
@@ -7219,7 +7253,8 @@ window.NETWEAVER_DB = {
         "src-iorg-38",
         "src-iorg-41",
         "src-iorg-usskep1",
-        "src-ltn-chinavtv"
+        "src-ltn-chinavtv",
+        "src-gti-provincial"
       ],
       "confidence": "medium",
       "sensitivity": "domestic-named",
@@ -7252,6 +7287,11 @@ window.NETWEAVER_DB = {
         {
           "text": "檢調另查獲，中華微視負責人蔡男未經主管機關「經濟部投資審議委員會」許可，涉嫌與具有中共解放軍退伍背景的大陸微視及香港微視的董事長簽訂簽訂「戰略合作協議」，約定由大陸微視及香港微視出資人民幣300萬元，以取得中華微視的67%股權，藉此推動中方指示的業務，中華微視目前已收受中方提供的人民幣50萬元資金，涉嫌違反「臺灣地區與大陸地區人民關係條例」相關規定。",
           "source_id": "src-ltn-chinavtv",
+          "about": "中華微視"
+        },
+        {
+          "text": "This article seeks to highlight the key findings of some of those research studies, specifically spotlighting the case of Zhonghua Weishi (中華微視), also known as China Micro Vision (hereafter “Micro Vision”). Micro Vision is a global Chinese media outlet whose proxy within Taiwan saw its offices searched in November by Taiwanese authorities, on grounds of deliberately amplifying PRC disinformation and propaganda in the local elections.",
+          "source_id": "src-gti-provincial",
           "about": "中華微視"
         }
       ],
@@ -7728,7 +7768,8 @@ window.NETWEAVER_DB = {
       "origin": "PRC",
       "summary_zh": "大陸微視網絡科技江蘇有限公司。調查局資安工作站 2022 年偵辦指其與香港微視、在台「中華微視」有高度關聯，共同在社群平台對台投放訊息；其董事長（報導稱具解放軍退伍背景）涉嫌與中華微視負責人簽訂協議，約定與香港微視出資人民幣 300 萬元取得該公司 67% 股權，中華微視已收受中方提供的 50 萬元。以上為偵辦中的指控。",
       "source_ids": [
-        "src-ltn-chinavtv"
+        "src-ltn-chinavtv",
+        "src-gti-provincial"
       ],
       "confidence": "medium",
       "claims": [
@@ -7736,6 +7777,11 @@ window.NETWEAVER_DB = {
           "text": "檢調另查獲，中華微視負責人蔡男未經主管機關「經濟部投資審議委員會」許可，涉嫌與具有中共解放軍退伍背景的大陸微視及香港微視的董事長簽訂簽訂「戰略合作協議」，約定由大陸微視及香港微視出資人民幣300萬元，以取得中華微視的67%股權，藉此推動中方指示的業務，中華微視目前已收受中方提供的人民幣50萬元資金，涉嫌違反「臺灣地區與大陸地區人民關係條例」相關規定。",
           "source_id": "src-ltn-chinavtv",
           "about": "大陸微視"
+        },
+        {
+          "text": "According to a public release issued by the MJIB, the Taiwan-registered company signed a “strategic cooperation agreement” with the China-based “Micro Vision Network Technology Jiangsu Co., Ltd.” (大陸微視網絡科技江蘇有限公司) and the Hong Kong-based China VTV Holding Co., Ltd. (香港中華微視有限公司). Taiwanese investigators uncovered that the agreement between the Taiwan-based China VTV Co., Ltd. obligated the companies in China and Hong Kong to provide 3 million RMB (roughly USD $434,000) in exchange for a 67 percent share in the Taiwan-registered company. The Taiwanese company also allegedly received 500,000 RMB (roughly USD $72,000) in 2017 from the PRC companies.",
+          "source_id": "src-gti-provincial",
+          "about": "大陸微視網絡科技江蘇有限公司"
         }
       ]
     },
@@ -7746,16 +7792,30 @@ window.NETWEAVER_DB = {
       "aliases": [
         "Hong Kong China VTV",
         "香港中華微視有限公司",
-        "香港微視"
+        "香港微視",
+        "China VTV Holding Co., Ltd."
       ],
       "category": "pr-firm",
       "role": "attacker",
       "origin": "HK",
       "summary_zh": "香港中華微視有限公司（香港微視）。調查局資安工作站 2022 年偵辦指其與大陸微視、在台「中華微視」有高度關聯，共同在社群平台對台投放訊息；其董事長（報導稱具解放軍退伍背景）涉嫌與中華微視負責人簽訂協議，約定與大陸微視出資人民幣 300 萬元取得該公司 67% 股權。以上為偵辦中的指控。",
       "source_ids": [
-        "src-ltn-chinavtv"
+        "src-ltn-chinavtv",
+        "src-gti-provincial"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "claims": [
+        {
+          "text": "According to a public release issued by the MJIB, the Taiwan-registered company signed a “strategic cooperation agreement” with the China-based “Micro Vision Network Technology Jiangsu Co., Ltd.” (大陸微視網絡科技江蘇有限公司) and the Hong Kong-based China VTV Holding Co., Ltd. (香港中華微視有限公司). Taiwanese investigators uncovered that the agreement between the Taiwan-based China VTV Co., Ltd. obligated the companies in China and Hong Kong to provide 3 million RMB (roughly USD $434,000) in exchange for a 67 percent share in the Taiwan-registered company. The Taiwanese company also allegedly received 500,000 RMB (roughly USD $72,000) in 2017 from the PRC companies.",
+          "source_id": "src-gti-provincial",
+          "about": "香港中華微視有限公司"
+        },
+        {
+          "text": "Interestingly, according to publicly available information, the media companies owned and operated by Song, such as the Hong Kong-based China VTV Holding Co., Ltd., have branches or local intermediaries in mainland China, Taiwan, Hong Kong, the United States, Malaysia, and Australia.",
+          "source_id": "src-gti-provincial",
+          "about": "China VTV Holding Co., Ltd."
+        }
+      ]
     },
     {
       "id": "huanyu-zhiying",
@@ -8999,10 +9059,10 @@ window.NETWEAVER_DB = {
     },
     {
       "id": "src-gti-provincial",
-      "title": "Political Warfare Alert: The PRC's Evolving Information Operations and Provincial Media",
+      "title": "Political Warfare Alert: The PRC’s Evolving Information Operations Targeting Provincial and Local Media Intermediaries",
       "org": "Global Taiwan Institute",
       "url": "https://globaltaiwan.org/2023/01/political-warfare-alert-the-prcs-evolving-information-operations-provincial-media/",
-      "date": "2023-01",
+      "date": "2023-01-11",
       "type": "ngo-report",
       "license": "cite-with-attribution"
     },
@@ -9643,6 +9703,15 @@ window.NETWEAVER_DB = {
       "url": "https://github.com/meta/threat-research/blob/main/indicators/meta-h1-2026-china-based-cib-network.md",
       "date": "2026-05-19",
       "type": "platform-report",
+      "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-gti-japan-philippines",
+      "title": "The PRC Launches a Diplomatic Campaign Against Japan and The Philippines – and Steps Up Naval Activity East of Taiwan",
+      "org": "Global Taiwan Institute",
+      "url": "https://globaltaiwan.org/2026/07/the-prc-launches-diplomatic-campaign-japan-the-philippines/",
+      "date": "2026-07-30",
+      "type": "ngo-report",
       "license": "cite-with-attribution"
     }
   ],

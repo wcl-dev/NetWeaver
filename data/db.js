@@ -7306,6 +7306,9 @@ window.NETWEAVER_DB = {
           "relation": "affiliated-with",
           "note": "自由時報 2022：調查局資安工作站指「中華微視」粉專與大陸微視、香港微視有高度關聯，共同在社群平台對台投放訊息；中華微視並播送、推廣兩者的影音項目。"
         }
+      ],
+      "event_ids": [
+        "china-vtv-prosecution"
       ]
     },
     {
@@ -7783,6 +7786,9 @@ window.NETWEAVER_DB = {
           "source_id": "src-gti-provincial",
           "about": "大陸微視網絡科技江蘇有限公司"
         }
+      ],
+      "event_ids": [
+        "china-vtv-prosecution"
       ]
     },
     {
@@ -7815,6 +7821,9 @@ window.NETWEAVER_DB = {
           "source_id": "src-gti-provincial",
           "about": "China VTV Holding Co., Ltd."
         }
+      ],
+      "event_ids": [
+        "china-vtv-prosecution"
       ]
     },
     {
@@ -8154,10 +8163,13 @@ window.NETWEAVER_DB = {
       "date": "2022-11",
       "period": "",
       "type": "incident",
-      "summary_zh": "2022年11月，台灣法務部調查局偵辦「中華微視」負責人涉嫌受陸方指示、未經許可接受陸資（約定人民幣300萬元取得67%股權），透過「中華微視」「兩岸頭條」等Facebook粉專散布不實訊息。Global Taiwan Institute與Doublethink Lab均分析此案，後者記錄該粉專由中國與香港管理者經營。",
+      "summary_zh": "2022年11月，台灣法務部調查局偵辦「中華微視」負責人涉嫌受陸方指示、未經許可與「大陸微視」「香港微視」的董事長簽訂協議（約定由兩家公司出資人民幣300萬元取得67%股權，已收受中方提供的50萬元），透過「中華微視」「兩岸頭條」等Facebook粉專散布不實訊息。Global Taiwan Institute與Doublethink Lab均分析此案，後者記錄該粉專由中國與香港管理者經營。",
       "narratives": [],
       "participant_ids": [
-        "taiwan-headlines"
+        "taiwan-headlines",
+        "chunghua-microvision",
+        "dalu-vtv",
+        "hk-chinavtv"
       ],
       "source_ids": [
         "src-ltn-chinavtv",

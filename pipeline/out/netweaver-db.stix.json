@@ -7264,7 +7264,7 @@
       "aliases": [
         "China VTV / Taiwan Headlines Prosecution (2022)"
       ],
-      "description": "2022年11月，台灣法務部調查局偵辦「中華微視」負責人涉嫌受陸方指示、未經許可接受陸資（約定人民幣300萬元取得67%股權），透過「中華微視」「兩岸頭條」等Facebook粉專散布不實訊息。Global Taiwan Institute與Doublethink Lab均分析此案，後者記錄該粉專由中國與香港管理者經營。",
+      "description": "2022年11月，台灣法務部調查局偵辦「中華微視」負責人涉嫌受陸方指示、未經許可與「大陸微視」「香港微視」的董事長簽訂協議（約定由兩家公司出資人民幣300萬元取得67%股權，已收受中方提供的50萬元），透過「中華微視」「兩岸頭條」等Facebook粉專散布不實訊息。Global Taiwan Institute與Doublethink Lab均分析此案，後者記錄該粉專由中國與香港管理者經營。",
       "first_seen": "2022-11-01T00:00:00.000Z",
       "confidence": 60
     },
@@ -9050,6 +9050,45 @@
       "relationship_type": "related-to",
       "source_ref": "campaign--5c27a79b-fa24-5ef7-bb37-f8efe9f36af9",
       "target_ref": "intrusion-set--a7ae7366-e49b-5e6d-98cd-d84710169956",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--941d78ba-1fc7-598a-9c9a-6dbfad2b1d4e",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "campaign--5c27a79b-fa24-5ef7-bb37-f8efe9f36af9",
+      "target_ref": "x-dad-channel--66294ada-7bb7-5947-a4c1-39acd3cbd017",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--cd910283-b2ec-530e-af2d-0aef2705c664",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "campaign--5c27a79b-fa24-5ef7-bb37-f8efe9f36af9",
+      "target_ref": "identity--b1522f3e-dbb4-5b06-9d0b-285e7645ec2a",
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ]
+    },
+    {
+      "type": "relationship",
+      "spec_version": "2.1",
+      "id": "relationship--0ff42806-aca3-5644-82a4-f6f06f7f3d28",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "relationship_type": "related-to",
+      "source_ref": "campaign--5c27a79b-fa24-5ef7-bb37-f8efe9f36af9",
+      "target_ref": "identity--3d033912-bbaa-5bcc-a4b3-febcaf47f678",
       "object_marking_refs": [
         "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
       ]

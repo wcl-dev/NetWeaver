@@ -8,14 +8,14 @@
 window.NETWEAVER_DB = {
   "meta": {
     "version": "0.4.0",
-    "updated": "2026-12-31",
+    "updated": "2027-01-01",
     "note": "本版新增：抽取→審核→發布產線、歸因人工核可工作流（4 則 attributed-to）、簡繁對應、來源與宣稱合併＋引文共現介面；並收錄尚比亞案與 OpenAI June 2026 報告的 PRC 影響力行動。",
     "counts": {
       "entities": 117,
       "events": 44,
       "sources": 93,
       "narratives": 35,
-      "claims": 880
+      "claims": 882
     }
   },
   "entities": [
@@ -1418,14 +1418,10 @@ window.NETWEAVER_DB = {
       "event_ids": [
         "spamouflage-takedown-2023",
         "election-op-2024",
-        "meta-china-q3-2023",
         "dragonbridge-q1-2024-takedown",
         "mtac-taiwan-ai-2024",
-        "golaxy-leak-2025",
         "aspi-taiwan-2024",
         "spamouflage-deepfake-2023",
-        "doj-912-2023",
-        "meta-taiwan-2025",
         "joint-sword-2024",
         "takaichi-strait-2025",
         "glassbridge-takedown-2024",
@@ -1444,8 +1440,6 @@ window.NETWEAVER_DB = {
         "src-isd-magaflage",
         "src-mandiant-haienergy-2022",
         "src-meta-2023",
-        "src-meta-q1-2025",
-        "src-meta-q3-2023",
         "src-mtac-2024",
         "src-nsb-2026",
         "src-openai-threat-intelligence-1b31cc",
@@ -2029,15 +2023,14 @@ window.NETWEAVER_DB = {
         }
       ],
       "event_ids": [
-        "joint-sword-2024",
-        "satellite-retrocession-2025",
-        "japan-narrative-2025"
+        "japan-narrative-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-cna-yuyuan",
         "src-factlink-a7a795",
         "src-factlink-japan",
-        "src-factlink-satellite",
+        "src-iorg-101",
         "src-iorg-38",
         "src-wiki-yuyuan"
       ],
@@ -2262,7 +2255,6 @@ window.NETWEAVER_DB = {
       "related": [],
       "event_ids": [
         "pelosi-2022",
-        "us-skepticism-report-2023",
         "satellite-retrocession-2025",
         "japan-narrative-2025"
       ],
@@ -2280,10 +2272,11 @@ window.NETWEAVER_DB = {
         "src-iorg-118",
         "src-iorg-131",
         "src-iorg-41",
-        "src-lowy-globaltimes",
-        "src-wiki-globaltimes",
         "src-jamestown-isolate-japan",
-        "src-jamestown-philippines-warfare"
+        "src-jamestown-philippines-warfare",
+        "src-lowy-globaltimes",
+        "src-nsb-2025",
+        "src-wiki-globaltimes"
       ],
       "confidence": "high",
       "claims": [
@@ -2591,6 +2584,11 @@ window.NETWEAVER_DB = {
           "text": "A Chinese scholar quoted by Global Times said “she holds relatively pragmatic stances,” in contrast to the Marcos administration’s “increasingly radical China policy” (Global Times, October 13).",
           "source_id": "src-jamestown-philippines-warfare",
           "about": "Global Times"
+        },
+        {
+          "text": "如中共外交部、\n《環球時報》設立「朝陽少俠」\n、\n「補壹刀」等分\n身帳號，大量散播打擊臺美關係爭訊",
+          "source_id": "src-nsb-2025",
+          "about": "《環球時報》"
         }
       ]
     },
@@ -3053,8 +3051,6 @@ window.NETWEAVER_DB = {
       "active_since": "1949",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
-        "defense-futility-report-2025",
         "democracy-failure-report-118"
       ],
       "source_ids": [
@@ -3173,9 +3169,9 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "election-op-2024",
-        "us-skepticism-report-2023"
+        "us-skepticism-report-2023",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-aspi-2024",
@@ -3374,7 +3370,6 @@ window.NETWEAVER_DB = {
         }
       ],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025"
       ],
       "source_ids": [
@@ -3473,7 +3468,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025"
       ],
       "source_ids": [
@@ -3637,7 +3631,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025"
       ],
       "source_ids": [
@@ -3671,8 +3664,6 @@ window.NETWEAVER_DB = {
         }
       ],
       "event_ids": [
-        "joint-sword-2024",
-        "election-op-2024",
         "defense-futility-report-2025",
         "ccp-taiwan-reps-2025"
       ],
@@ -3736,7 +3727,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "election-op-2024",
         "democracy-failure-report-118"
       ],
       "source_ids": [
@@ -3797,11 +3787,12 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "democracy-failure-report-118",
-        "ccp-taiwan-reps-2025"
+        "ccp-taiwan-reps-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
+        "src-iorg-101",
         "src-iorg-131",
         "src-iorg-136",
         "src-iorg-38",
@@ -3901,7 +3892,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025",
         "ccp-taiwan-reps-2025"
       ],
@@ -3931,7 +3921,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025",
         "ccp-taiwan-reps-2025"
       ],
@@ -3961,7 +3950,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025",
         "ccp-taiwan-reps-2025"
       ],
@@ -3990,7 +3978,6 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
         "defense-futility-report-2025",
         "ccp-taiwan-reps-2025"
       ],
@@ -4028,8 +4015,8 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
-        "ccp-taiwan-reps-2025"
+        "ccp-taiwan-reps-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-iorg-101",
@@ -4091,8 +4078,8 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
-        "ccp-taiwan-reps-2025"
+        "ccp-taiwan-reps-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-iorg-101",
@@ -4119,8 +4106,8 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
-        "ccp-taiwan-reps-2025"
+        "ccp-taiwan-reps-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-iorg-101",
@@ -4162,8 +4149,8 @@ window.NETWEAVER_DB = {
       "sensitivity": "domestic-named",
       "related": [],
       "event_ids": [
-        "joint-sword-2024",
-        "ccp-taiwan-reps-2025"
+        "ccp-taiwan-reps-2025",
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-dtl-multiverse",
@@ -4260,11 +4247,8 @@ window.NETWEAVER_DB = {
       ],
       "event_ids": [
         "joint-sword-2024",
-        "election-op-2024",
         "defense-futility-report-2025",
         "democracy-failure-report-118",
-        "ccp-taiwan-reps-2025",
-        "tw-defeatism-report-2025",
         "satellite-retrocession-2025",
         "butterfly-flood-2025",
         "japan-narrative-2025"
@@ -4282,7 +4266,6 @@ window.NETWEAVER_DB = {
         "src-iorg-101",
         "src-iorg-118",
         "src-iorg-131",
-        "src-iorg-136",
         "src-iorg-38",
         "src-iorg-41",
         "src-jamestown-js2024b",
@@ -4640,10 +4623,8 @@ window.NETWEAVER_DB = {
         }
       ],
       "event_ids": [
-        "joint-sword-2024",
-        "election-op-2024",
         "democracy-failure-report-118",
-        "tw-defeatism-report-2025"
+        "defense-futility-report-2025"
       ],
       "source_ids": [
         "src-iorg-101",
@@ -5588,7 +5569,8 @@ window.NETWEAVER_DB = {
         "src-factlink-japan",
         "src-factlink-takaichi",
         "src-iorg-11",
-        "src-jamestown-isolate-japan"
+        "src-jamestown-isolate-japan",
+        "src-nsb-2025"
       ],
       "confidence": "medium",
       "claims": [
@@ -5681,6 +5663,11 @@ window.NETWEAVER_DB = {
           "text": "The PRC Ministry of Foreign Affairs (MFA) said on September 29 that Takaichi had “gravely undermined” the political foundation of bilateral relations with a “blatant challenge to China’s national sovereignty”",
           "source_id": "src-jamestown-isolate-japan",
           "about": "PRC Ministry of Foreign Affairs"
+        },
+        {
+          "text": "如中共外交部、\n《環球時報》設立「朝陽少俠」\n、\n「補壹刀」等分\n身帳號，大量散播打擊臺美關係爭訊",
+          "source_id": "src-nsb-2025",
+          "about": "中共外交部"
         }
       ]
     },
@@ -7996,11 +7983,7 @@ window.NETWEAVER_DB = {
         "ufwd",
         "mps",
         "womin",
-        "wangwang-china-times-group",
-        "kuo-cheng-liang",
-        "jaw-shaw-kong",
-        "cmg-cctv",
-        "china-taiwan-net"
+        "wangwang-china-times-group"
       ],
       "source_ids": [
         "src-dtl-multiverse",
@@ -8029,27 +8012,10 @@ window.NETWEAVER_DB = {
         "nar-deterrence-amplify"
       ],
       "participant_ids": [
-        "yuyuantantian",
         "tao",
         "pla-pwd",
         "spamouflage",
-        "haixia-daobao-accounts",
-        "wangwang-china-times-group",
-        "cti-tv",
-        "tvbs",
-        "asia-vision-tv",
-        "kuo-cheng-liang",
-        "tsai-cheng-yuan",
-        "lai-yueh-chien",
-        "li-cheng-chieh",
-        "shuai-hua-min",
-        "lu-li-shih",
-        "chieh-wen-chi",
-        "hsieh-han-ping",
-        "tang-hsiang-lung",
-        "chiu-yi",
-        "cmg-cctv",
-        "china-taiwan-net"
+        "cmg-cctv"
       ],
       "source_ids": [
         "src-nsb-2026",
@@ -8075,8 +8041,7 @@ window.NETWEAVER_DB = {
         "mss",
         "pla-pwd",
         "meiya-pico",
-        "iflytek",
-        "spamouflage"
+        "iflytek"
       ],
       "source_ids": [
         "src-vanderbilt-golaxy",
@@ -8216,8 +8181,7 @@ window.NETWEAVER_DB = {
       ],
       "participant_ids": [
         "wangwang-china-times-group",
-        "united-daily-news",
-        "global-times"
+        "united-daily-news"
       ],
       "source_ids": [
         "src-iorg-usskep1"
@@ -8249,8 +8213,15 @@ window.NETWEAVER_DB = {
         "shuai-hua-min",
         "lu-li-shih",
         "kuo-cheng-liang",
-        "haixia-daobao-accounts",
-        "cmg-cctv"
+        "cmg-cctv",
+        "yuyuantantian",
+        "wangwang-china-times-group",
+        "tsai-cheng-yuan",
+        "chieh-wen-chi",
+        "hsieh-han-ping",
+        "tang-hsiang-lung",
+        "chiu-yi",
+        "china-taiwan-net"
       ],
       "source_ids": [
         "src-iorg-101"
@@ -8311,7 +8282,6 @@ window.NETWEAVER_DB = {
         "yuan-chu-cheng",
         "lu-li-shih",
         "tang-hsiang-lung",
-        "cmg-cctv",
         "kankan-news"
       ],
       "source_ids": [
@@ -8333,10 +8303,7 @@ window.NETWEAVER_DB = {
         "defense-futility",
         "democracy-failure"
       ],
-      "participant_ids": [
-        "cmg-cctv",
-        "china-taiwan-net"
-      ],
+      "participant_ids": [],
       "source_ids": [
         "src-iorg-tw-defeatism"
       ],
@@ -8351,9 +8318,7 @@ window.NETWEAVER_DB = {
       "type": "platform-takedown",
       "summary_zh": "Meta 下架兩個源自中國的網絡：一個鎖定美國（移除 4,789 個 Facebook 帳號，複製貼上美國政治人物貼文），另一個鎖定印度與西藏地區（移除 13 個 Facebook 帳號與 7 個社團，假冒記者、律師與人權人士）。台灣非此兩叢集主要目標。",
       "narratives": [],
-      "participant_ids": [
-        "spamouflage"
-      ],
+      "participant_ids": [],
       "source_ids": [
         "src-meta-q3-2023"
       ],
@@ -8445,8 +8410,7 @@ window.NETWEAVER_DB = {
       "summary_zh": "美國司法部於 2023/04/17 起訴 34 名中國國家警察（公安部）官員，指其隸屬『912 專項工作組』菁英任務小組、於北京一處公安部設施運作，在 Twitter 等社群創建『數千個』假人物以攻擊海外異議人士、塑造對 PRC／中共的公眾觀感。司法部稱其為『troll farm』；司法部文件未使用 Spamouflage 或 Taiwan 字眼（與 Spamouflage／台灣的連結為 Meta、CNN 與研究者所做）。",
       "narratives": [],
       "participant_ids": [
-        "mps",
-        "spamouflage"
+        "mps"
       ],
       "source_ids": [
         "src-doj-912"
@@ -8464,9 +8428,7 @@ window.NETWEAVER_DB = {
       "narratives": [
         "nar-lai-corruption"
       ],
-      "participant_ids": [
-        "spamouflage"
-      ],
+      "participant_ids": [],
       "source_ids": [
         "src-meta-q1-2025"
       ],
@@ -8590,8 +8552,7 @@ window.NETWEAVER_DB = {
         "cmg-cctv",
         "guancha",
         "global-times",
-        "voice-of-strait",
-        "yuyuantantian"
+        "voice-of-strait"
       ],
       "source_ids": [
         "src-factlink-satellite"

@@ -4,6 +4,7 @@
 · html_to_text：readability 級（html.parser＋標籤堆疊，容錯錯配/未閉合）——跳過 script/style/nav/header/footer/
   aside/form 等 boilerplate；有 <article>/<main> 就只取其內；main 外再丟連結密度高的塊（nav/related）；
   另有一張小的 class 黑名單（_SKIP_CLASSES）處理「包在 main 裡面、標籤又是普通 div」的側欄（例：Jamestown popular_posts）。
+  例外：沒有 <main>、而 <article> 只拿來包「延伸閱讀」卡片的版型（例：Global Taiwan Institute），改取 article 以外的正文。
 · pdf_to_text：shell out `pdftotext`（poppler CLI，非 Python 依賴）；return code 非零/掃描版/失敗→空（fail-closed）。
 · extract_text：依副檔名分派 .txt/.pdf/.html。charset 偵測 BOM／meta／utf-8→big5/cp950/gb18030。
 不追 lxml 級完美；決定性。掃描 PDF 不 OCR。
@@ -20,6 +21,8 @@ _VOID = {"br", "img", "hr", "input", "meta", "link", "source", "track", "wbr", "
 #   popular_posts＝Jamestown 每頁的「Top Stories」熱門文章側欄（標題會是別篇文章的，混進正文會讓過濾器誤判相關）
 _SKIP_CLASSES = {"popular_posts"}
 _MIN_TEXT = 200                                            # 品質閘：低於此視為抽不到有效正文
+_TEASER_MAX = 1500                                         # <article> 內的字少於此，才懷疑它們只是「延伸閱讀」卡片
+_BODY_MIN = 2500                                           # …而且 article 以外要有這麼多字（並且 ≥3 倍），才改取外面
 _MAX_PDF_OUT = 8_000_000                                   # pdftotext 輸出上限（防 DoS）
 
 class _Reader(HTMLParser):
@@ -29,6 +32,7 @@ class _Reader(HTMLParser):
         self.blocks = []                                   # [(text, link_chars, in_main)]
         self._buf, self._link = [], 0
         self._skip_depth = None                            # 以 class 判定的跳過區塊：其根元素開啟前的堆疊深度（None＝不在區塊內）
+        self.n_article, self.saw_main = 0, False           # 版型訊號：<article> 個數、是否出現過 <main>
 
     def _skipping(self): return self._skip_depth is not None or any(t in _SKIP_TAGS for t in self.stack)
     def _in_main(self): return any(t in ("article", "main") for t in self.stack)
@@ -45,6 +49,9 @@ class _Reader(HTMLParser):
         if not self._skipping() and tag in _BLOCK_TAGS: self._flush()
         if self._skip_depth is None and _SKIP_CLASSES & set((dict(attrs).get("class") or "").split()):
             self._skip_depth = len(self.stack)             # 此元素（含其子孫）整塊不收；上面已 flush，前文不受影響
+        if not self._skipping():
+            if tag == "article": self.n_article += 1
+            elif tag == "main": self.saw_main = True
         self.stack.append(tag)
 
     def handle_startendtag(self, tag, attrs):
@@ -65,18 +72,28 @@ class _Reader(HTMLParser):
         self._buf.append(data)
         if "a" in self.stack: self._link += len(data.strip())
 
-    def text(self):
-        self._flush()
-        has_main = any(m for _, _, m in self.blocks)
+    def _join(self, use):
         out = []
         for t, link, in_main in self.blocks:
-            if has_main and not in_main: continue          # 有 main → 只取 main 內
+            if not use(in_main): continue
             plain = re.sub(r"[ \t]+", " ", t).strip()
             if len(plain) < 2: continue
             if not in_main and len(plain) >= 20 and link / max(1, len(t)) > 0.5:
                 continue                                   # main 外才套連結密度閘（nav/related）
             out.append(plain)
         return "\n".join(out).strip()
+
+    def text(self):
+        self._flush()
+        if not any(m for _, _, m in self.blocks): return self._join(lambda m: True)
+        inside = self._join(lambda m: m)                   # 有 article/main → 只取其內
+        # 例外：正文放在一般 div，<article> 只包側欄的「延伸閱讀」卡片（實測 Global Taiwan Institute：34 篇全部
+        # 只抽到約 300 字的側欄，還過了品質閘）。只認結構訊號——沒有 <main>、兩個以上的 <article>、它們加起來很短、
+        # 外面的字多出數倍。這時改取 article 以外的區塊；卡片不收（那是別篇文章的標題，混進來會讓過濾器誤判相關）。
+        if not self.saw_main and self.n_article >= 2 and len(inside) < _TEASER_MAX:
+            outside = self._join(lambda m: not m)
+            if len(outside) >= _BODY_MIN and len(outside) >= 3 * max(1, len(inside)): return outside
+        return inside
 
 def _decode(raw):
     if isinstance(raw, str): return raw

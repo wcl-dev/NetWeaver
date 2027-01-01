@@ -126,6 +126,35 @@ def test_pdf_shells_out_and_failclosed():
     finally:
         tx.shutil.which, tx.subprocess.run, tx._MAX_PDF_OUT = orig_which, orig_run, orig_max
 
+@case
+def test_html_teaser_articles_fall_back_to_body():
+    # 實測：Global Taiwan Institute（Elementor）。正文在一般 div，<article> 只包側欄的「延伸閱讀」卡片；
+    # 舊規則只取 article，結果 34 篇全部只抽到約 300 字的側欄，而且過了品質閘。
+    para = "<p>" + "The base employs the three warfares against Taiwan in peacetime. " * 12 + "</p>"
+    cards = "".join(f"<article><h3>Other story number {i} about something else</h3><p>By: Someone</p>"
+                    f"<a href=/x>Continue Reading</a></article>" for i in range(3))
+    doc = "<body><div class='post-content'>" + para * 5 + "</div><div class='related'>" + cards + "</div></body>"
+    t = tx.html_to_text(doc)
+    assert "three warfares" in t and len(t) > 2500, "正文在 article 之外時須取得到正文"
+    assert "Other story number" not in t, "延伸閱讀卡片是別篇文章的標題，不可混進正文"
+
+@case
+def test_html_single_short_article_is_not_overridden():
+    # 反向：只有一個 <article> 的短新聞，外面再多字（推薦、留言）也不可蓋過它
+    junk = "<div><p>" + "Unrelated recommended content from around the site. " * 20 + "</p></div>"
+    doc = "<body><article><h1>Short news</h1><p>A short but real article body of modest length.</p></article>" + junk * 4 + "</body>"
+    t = tx.html_to_text(doc)
+    assert "real article body" in t and "Unrelated recommended" not in t, "單一 article 的頁面照舊只取 article"
+
+@case
+def test_html_main_with_cards_keeps_main():
+    # 反向：有 <main> 就照舊只取 main；main 裡有多個 article（清單頁、正文分段）不觸發例外
+    body = "<p>" + "Main body sentence that matters. " * 10 + "</p>"
+    doc = ("<body><main>" + body + "<article><p>card a</p></article><article><p>card b</p></article></main>"
+           "<div><p>" + "Outside noise text. " * 200 + "</p></div></body>")
+    t = tx.html_to_text(doc)
+    assert "Main body sentence" in t and "Outside noise" not in t, "有 main 時不可改取外面"
+
 def main():
     for fn in CASES:
         try:

@@ -15,7 +15,7 @@ window.NETWEAVER_DB = {
       "events": 44,
       "sources": 95,
       "narratives": 35,
-      "claims": 895
+      "claims": 930
     }
   },
   "entities": [
@@ -78,6 +78,11 @@ window.NETWEAVER_DB = {
           "text": "此外，中共網信辦、統戰部及解放軍網路空間部隊等單\n位，指導「中科點擊」\n、\n「北京星光」及「一網互通」等科技\n公司，建立網民資料庫，並運用生成式 AI 技術，以自動化\n程式群控逾萬組假帳號，協同性投放爭訊，並針對目標受眾\n塑造輿論。",
           "source_id": "src-nsb-2026",
           "about": "網信辦"
+        },
+        {
+          "text": "The piece ends by saying that this is only the first step of a “Long March” (万里长征) and admitting the team still needs to overcome some difficulties. They hope to strengthen their cooperation with the Cyberspace Administration of China, the Central Propaganda Department, the Science and Technology Commission of the Central Military Commission, and the Ministry of State Security.",
+          "source_id": "src-dtl-golaxy",
+          "about": "Cyberspace Administration of China"
         }
       ]
     },
@@ -116,6 +121,11 @@ window.NETWEAVER_DB = {
           "text": "中共網信辦、國安部及解放軍政治工作部等單位，指導\n「中科天璣」\n、\n「美亞柏科」等科技公司，利用「爬蟲技術」\n（web crawler）及自動化擷取程式，大量蒐集網路資料，針\n\n對我國政治人物、民意代表與意見領袖，建立基本個資、人\n際網絡，以及對中共立場等資料庫，以利「精準」對臺宣傳\n及攻擊特定人士。",
           "source_id": "src-nsb-2026",
           "about": "國安部"
+        },
+        {
+          "text": "The piece ends by saying that this is only the first step of a “Long March” (万里长征) and admitting the team still needs to overcome some difficulties. They hope to strengthen their cooperation with the Cyberspace Administration of China, the Central Propaganda Department, the Science and Technology Commission of the Central Military Commission, and the Ministry of State Security.",
+          "source_id": "src-dtl-golaxy",
+          "about": "Ministry of State Security"
         }
       ]
     },
@@ -298,6 +308,11 @@ window.NETWEAVER_DB = {
           "text": "中共公安部運用「龍橋」網路水軍集團，透過逾 20 種\n語言，在全球超過 180 種網路社群平臺（ 如：Reddit、\nBlogSpot）進行影響力活動，並與其他公關公司建立協作關\n\n係。",
           "source_id": "src-nsb-2026",
           "about": "公安部"
+        },
+        {
+          "text": "According to the DOJ, the officers working with the Ministry of Public Security “were assigned to an elite task force called the ‘912 Special Project Working Group’ … a troll farm that attacks persons in our country for exercising free speech in a manner that the PRC government finds disagreeable, and also spreads propaganda whose sole purpose is to sow divisions within the United States.”",
+          "source_id": "src-record-spamouflage",
+          "about": "Ministry of Public Security"
         }
       ]
     },
@@ -679,6 +694,11 @@ window.NETWEAVER_DB = {
           "text": "中共網信辦、國安部及解放軍政治工作部等單位，指導\n「中科天璣」\n、\n「美亞柏科」等科技公司，利用「爬蟲技術」\n（web crawler）及自動化擷取程式，大量蒐集網路資料，針\n\n對我國政治人物、民意代表與意見領袖，建立基本個資、人\n際網絡，以及對中共立場等資料庫，以利「精準」對臺宣傳\n及攻擊特定人士。",
           "source_id": "src-nsb-2026",
           "about": "美亞柏科"
+        },
+        {
+          "text": "Just like GoLaxy, some of these partner companies are either state-owned, or have long standing collaborations with the CCP government. They provide crucial assistance for the CCP’s digital propaganda and oppression both domestically and abroad.\nXiamen Meiya Pico Information Security is a state-owned cybersecurity company controlled by the State Development and Investment Corporation (SDIC).",
+          "source_id": "src-dtl-golaxy",
+          "about": "Meiya Pico"
         }
       ]
     },
@@ -731,6 +751,11 @@ window.NETWEAVER_DB = {
           "text": "中共另委託「晴數智慧科技」\n、\n「科大訊飛」等科技公司，\n開發智能語音系統，並於我國徵才網站刊登廣告，誘吸不知\n情臺灣民眾，以國、臺、客語進行線上錄音，建立臺灣口音\n資料庫，不排除中共擬利用該系統，合成偽冒國人聲線語\n調，提升後續 AI 生成影音爭訊之真實度。",
           "source_id": "src-nsb-2026",
           "about": "科大訊飛"
+        },
+        {
+          "text": "Hefei IFLY Digital Technology（also known as IFflytek Digital）is a subsidiary of the partially state-owned IFlytek.",
+          "source_id": "src-dtl-golaxy",
+          "about": "IFlytek"
         }
       ]
     },
@@ -2087,6 +2112,11 @@ window.NETWEAVER_DB = {
           "text": "不過，在官媒「中國新聞出版廣電報」18日的文章裡，中央廣播電視總台副台長孫玉勝首次證實，「玉淵譚天」是該台打造的自媒體品牌。",
           "source_id": "src-cna-yuyuan",
           "about": "玉淵譚天"
+        },
+        {
+          "text": "香格里拉對話\n美方助台谋独、搅乱台海，台独等于战争，解放军决不允许台湾从中国分裂出去 DA 79\n6.1 玉渊谭天",
+          "source_id": "src-iorg-101",
+          "about": "玉渊谭天"
         }
       ]
     },
@@ -3184,7 +3214,8 @@ window.NETWEAVER_DB = {
         "中時",
         "中時新聞網",
         "中時電子報",
-        "China Times"
+        "China Times",
+        "旺中"
       ],
       "category": "domestic-amplifier",
       "role": "amplifier",
@@ -3367,6 +3398,16 @@ window.NETWEAVER_DB = {
           "text": "另外，中天新聞網引用蔡正元的報導（12:43），也獲得旺中集團旗下節目「大新聞大爆卦」「無色覺醒」「頭條開講」「正常發揮」 的群聚分享（17:30）。",
           "source_id": "src-iorg-38",
           "about": "旺中集團"
+        },
+        {
+          "text": "23 項論述主要由 YouTube 平台上 旺中 TVBS 亞洲衛視 媒體集團頻道、名嘴個人頻道發起，部分論述亦由在野黨政治人物頻道、網紅發起。這些頻道在談論涉及台灣國防及軍事議題時，以對中共持續擴張中的軍事影響力持正面看法，並對民進黨政府、政治人物及支持者的國防、軍事、外交政策及立場普遍採取批判態度為共通點。",
+          "source_id": "src-iorg-101",
+          "about": "旺中"
+        },
+        {
+          "text": "在台發起的共謀論（E）反映台灣社會的黨性極化。11 項共謀論之中，7 項由反對黨派的政治人物或匿名粉專發起，2 項由旺旺中時集團旗下媒體及網路節目發起。",
+          "source_id": "src-iorg-usskep1",
+          "about": "中時集團"
         }
       ]
     },
@@ -3472,6 +3513,11 @@ window.NETWEAVER_DB = {
           "text": "Not only did it go viral on several platforms, three of its episodes were also reuploaded by the pan-blue media outlet CTi News 中天.",
           "source_id": "src-dtl-local-elections-2026",
           "about": "CTi News"
+        },
+        {
+          "text": "2024.5.23\n旺中 中天新聞\n陸圍台軍演! 年輕人喊:放棄台灣快逃｜辮子妹街訪\n「辮子妹街訪」採訪民眾對中國 2024-A 聯合利劍軍演看法，使用聳動說法作為新聞畫面標題",
+          "source_id": "src-iorg-101",
+          "about": "中天新聞"
         }
       ]
     },
@@ -3531,6 +3577,11 @@ window.NETWEAVER_DB = {
           "text": "最新民調嚇壞人〉發布報導，提及 TVBS 新聞網於 1 月 31 日至 2 月 5 日間舉行的網路投票，宣稱台灣「有將近 8 成 5 的網友，對於麥卡錫來台相當不支持」「更是有 9 成的網友，憂慮台灣成為兩國之間的棋子」，無視 TVBS 報導原文的聲明：「投票結果並不能夠直接推論全台灣民眾意見」。",
           "source_id": "src-iorg-38",
           "about": "TVBS 新聞網"
+        },
+        {
+          "text": "23 項論述主要由 YouTube 平台上 旺中 TVBS 亞洲衛視 媒體集團頻道、名嘴個人頻道發起，部分論述亦由在野黨政治人物頻道、網紅發起。這些頻道在談論涉及台灣國防及軍事議題時，以對中共持續擴張中的軍事影響力持正面看法，並對民進黨政府、政治人物及支持者的國防、軍事、外交政策及立場普遍採取批判態度為共通點。",
+          "source_id": "src-iorg-101",
+          "about": "TVBS"
         }
       ]
     },
@@ -3665,7 +3716,14 @@ window.NETWEAVER_DB = {
       "source_ids": [
         "src-iorg-101"
       ],
-      "confidence": "medium"
+      "confidence": "medium",
+      "claims": [
+        {
+          "text": "23 項論述主要由 YouTube 平台上 旺中 TVBS 亞洲衛視 媒體集團頻道、名嘴個人頻道發起，部分論述亦由在野黨政治人物頻道、網紅發起。這些頻道在談論涉及台灣國防及軍事議題時，以對中共持續擴張中的軍事影響力持正面看法，並對民進黨政府、政治人物及支持者的國防、軍事、外交政策及立場普遍採取批判態度為共通點。",
+          "source_id": "src-iorg-101",
+          "about": "亞洲衛視"
+        }
+      ]
     },
     {
       "id": "kuo-cheng-liang",
@@ -3732,6 +3790,16 @@ window.NETWEAVER_DB = {
         {
           "text": "2023 年 1 月 10 日 0:01 中時新聞網報導引用 9 日「新聞大白話」節目中郭正亮的意見，認為共和黨下屆總統候選人「也有機率同行」、「幫共和黨造勢」。",
           "source_id": "src-iorg-38",
+          "about": "郭正亮"
+        },
+        {
+          "text": "郭正亮發言\n國防部這次因應中共軍演的動作通通都是擺拍性質，例如高雄愛河出現眼鏡蛇直升機、國安會議、龍潭基地導彈車都是擺拍（8:55）",
+          "source_id": "src-iorg-101",
+          "about": "郭正亮"
+        },
+        {
+          "text": "12 月 8 日 🇨🇳 北京广播电视台「北京时间」引用郭正亮發言，稱民進黨就是怕年輕人知道太多中國的優點，因而封禁小紅書。",
+          "source_id": "src-iorg-136",
           "about": "郭正亮"
         }
       ]
@@ -3825,7 +3893,8 @@ window.NETWEAVER_DB = {
         "src-iorg-131",
         "src-iorg-136",
         "src-iorg-38",
-        "src-iorg-41"
+        "src-iorg-41",
+        "src-iorg-118"
       ],
       "confidence": "high",
       "claims": [
@@ -3898,6 +3967,21 @@ window.NETWEAVER_DB = {
           "text": "1 月 24 日蔡正元的粉專貼文及 26 日「港人講地」的貼文，都連結了麥卡錫訪台及俄烏戰爭，認為是美國挑釁，犧牲台灣及烏克蘭人民。",
           "source_id": "src-iorg-38",
           "about": "蔡正元"
+        },
+        {
+          "text": "蔡正元發言\n賴清德擺拍、擺爛，國家安全會議坐在那邊擺拍、導彈系統擺在那邊擺拍、解放軍機我拍得到擺拍（6:07）",
+          "source_id": "src-iorg-101",
+          "about": "蔡正元"
+        },
+        {
+          "text": "11 月 30 日 🇨🇳 上海文化广播影视集团「看看新闻Knews」影片剪輯蔡正元於政論節目發言，認為中國用圍島軍演告訴「賴清德們」（指支持台獨者）台獨沒有意義，只要「解放軍發動的話，你們擋不住的！」。",
+          "source_id": "src-iorg-136",
+          "about": "蔡正元"
+        },
+        {
+          "text": "🇹🇼-🇨🇳 2025 年 6 月 25 日 🇨🇳 人民日报「环球网」報導台灣移除蔣介石銅像，引用 國民黨 羅智強稱「赖清德的权力越大，就越往独裁迈进」；區桂之稱「民进党推动拆除所谓“威权”象征物，实则是企图建立自身的“威权”」；蔡正元稱民進黨為「打着“消除威权象征”的幌子，实则是为了打击反对力量」。",
+          "source_id": "src-iorg-118",
+          "about": "蔡正元"
         }
       ]
     },
@@ -3928,7 +4012,19 @@ window.NETWEAVER_DB = {
         "src-iorg-101",
         "src-iorg-136"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "賴岳謙發言\n殲-20 飛得高、飛得遠、飛得快，雷達系統是全新的，載彈量更大，已經碾壓 F-22（51:53）",
+          "source_id": "src-iorg-101",
+          "about": "賴岳謙"
+        },
+        {
+          "text": "11 月 5 日 🇨🇳 福建日报「海峡导报」引用郭正亮及賴岳謙政論節目發言，郭稱台灣新戰車已經在俄烏戰爭被證明無用，賴則稱「它（指戰車）是落伍的舊的款式」。",
+          "source_id": "src-iorg-136",
+          "about": "賴岳謙"
+        }
+      ]
     },
     {
       "id": "li-cheng-chieh",
@@ -3957,7 +4053,19 @@ window.NETWEAVER_DB = {
         "src-iorg-101",
         "src-iorg-136"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "栗正傑發言\n裴洛西來台灣的時候，中共打過來的就是東風-15，它不會去對付美軍，但是應付台灣綽綽有餘（10:00）",
+          "source_id": "src-iorg-101",
+          "about": "栗正傑"
+        },
+        {
+          "text": "12 月 29 日 🇨🇳 福建日报「海峡导报」發布影片，內容為栗正傑於政論節目上分析中共圍台軍演，稱解放軍這次是「奇襲作戰」，使台灣國軍來不及反應。",
+          "source_id": "src-iorg-136",
+          "about": "栗正傑"
+        }
+      ]
     },
     {
       "id": "shuai-hua-min",
@@ -3986,7 +4094,19 @@ window.NETWEAVER_DB = {
         "src-iorg-101",
         "src-iorg-136"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "帥化民發言\n利劍演習給台灣的啟示，中國海警船封鎖，台灣的天然氣只有 2 個禮拜的維持量，他的海警船把外面來的油氣船攔阻中斷，如果你的石油存量是 1 個月，他給你封鎖 2 個月，台灣就沒有任何能源可用，這個封鎖得長，就變成窮台（8:11）",
+          "source_id": "src-iorg-101",
+          "about": "帥化民"
+        },
+        {
+          "text": "12 月 22 日 🇨🇳 福建日报「台海网」引用帥化民於旺中政論節目「前進戰略高地」的發言，認為美國在作戰上對中國沒有勝算，加上美國採「務實主義」，因此不可能協防台灣。",
+          "source_id": "src-iorg-136",
+          "about": "帥化民"
+        }
+      ]
     },
     {
       "id": "lu-li-shih",
@@ -4020,6 +4140,16 @@ window.NETWEAVER_DB = {
         {
           "text": "🇹🇼-🇨🇳 2025 年 2 月 18 日 🇨🇳 福建广播影视 TikTok 帳號「大咖開麥」及 🇨🇳 福建日报 抖音帳號「海峡导报」都發布影片，內容為呂禮詩於政論節目上稱中國電影「哪吒 2」在台灣可惜沒有排上上映抽籤（即無法在台灣上映），認為「台灣的言論自由，台灣的各種自由，會不會慢慢的讓大家覺得越來越只是一場笑話」。",
           "source_id": "src-iorg-118",
+          "about": "呂禮詩"
+        },
+        {
+          "text": "呂禮詩發言\n解放軍光演習出動的船艦 29 艘，我們的主戰艦艇全部加一加也不過 26 艘，還是比人家少 [⋯] 成功級用了 30 年了、康定級用的設備連戰備抽測都打不到，你說要打來襲的飛彈、戰機，七個字「一點機會都沒有」（2:22）",
+          "source_id": "src-iorg-101",
+          "about": "呂禮詩"
+        },
+        {
+          "text": "11 月 10 日 🇨🇳 福建日报「台海网」引用呂禮詩發言，稱讚「福建艦已經成為了全球航空母艦的範本」，且其所搭載的電磁彈射系統是到現在美國尚未能做到。",
+          "source_id": "src-iorg-136",
           "about": "呂禮詩"
         }
       ]
@@ -4084,6 +4214,16 @@ window.NETWEAVER_DB = {
           "text": "2022 年 11 月 18 日 1:18 中共官媒「台灣中評網」發布報導，引用介文汲受訪時的意見，認為「把台灣烏克蘭化從各種角度來看，非常符合美國利益」。",
           "source_id": "src-iorg-38",
           "about": "介文汲"
+        },
+        {
+          "text": "介文汲發言\n台灣跟中國大陸彼此實力不成對比，我們空軍天天在等美國的 F-16，中國大陸的殲-16、殲-20 第五代隱形戰機，與 F-16 不在一個等級（30:30）",
+          "source_id": "src-iorg-101",
+          "about": "介文汲"
+        },
+        {
+          "text": "國民黨 蔡正元、郭正亮、謝寒冰、賴岳謙、 國民黨 介文汲、 國民黨 帥化民 6 人 3 年期間皆名列前 10，排名變化也相對穩固，是長期獲中共官媒引用的「台灣代表」。",
+          "source_id": "src-iorg-136",
+          "about": "介文汲"
         }
       ]
     },
@@ -4114,7 +4254,19 @@ window.NETWEAVER_DB = {
         "src-iorg-101",
         "src-iorg-136"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "謝寒冰發言\n賴清德去擺拍，是他當總統的特權，代表不了什麼，蔡英文過去也常幹這些事（5:50）",
+          "source_id": "src-iorg-101",
+          "about": "謝寒冰"
+        },
+        {
+          "text": "12 月 15 日 🇨🇳 福建日报「海峡导报」發布影片，內容為謝寒冰稱美軍軍力已經不及解放軍，一旦台海開戰，美國一定會把航母開離台灣，呼籲「不要去做這整無謂的幻想（美國協防）」。",
+          "source_id": "src-iorg-136",
+          "about": "謝寒冰"
+        }
+      ]
     },
     {
       "id": "tang-hsiang-lung",
@@ -4154,6 +4306,11 @@ window.NETWEAVER_DB = {
         {
           "text": "1 月份共有 293 則文本提及蔡正元，主要內容為借蔡正元介入「三中案」批評民進黨政府「编织罪名」（中国新闻社）、「政治追杀异己」（中国东南卫视官方频道）、讓唐湘龍「当场抹泪」（中国东南卫视官方频道），並放大蔡正元對此事件觀點「哪怕深陷狱中，反“台独” 立场永不改变」（中国新闻社）、「我们要在每一个角落作战，推翻民进党」（中国东南卫视官方频道）。",
           "source_id": "src-iorg-131",
+          "about": "唐湘龍"
+        },
+        {
+          "text": "10 月 31 日 🇨🇳 福建日报 「海峡导报」發布影片，開頭先是台灣坦克車在道路上冒黑煙的畫面搭配嘲諷罐頭音效，後引用唐湘龍在政論節目稱讚解放軍坦克在閱兵時「幾乎沒有煙」，稱台灣的裝備是有問題的。",
+          "source_id": "src-iorg-136",
           "about": "唐湘龍"
         }
       ]
@@ -4203,6 +4360,16 @@ window.NETWEAVER_DB = {
           "text": "1 月 20 日，🇨🇳 福建广播影视「中国东南卫视官方频道」發布 YouTube，標題為「台湾中天记者林宸佑遭民进党当局羁押，邱毅：杀鸡儆猴，赖清德要对台湾媒体动屠刀了」。",
           "source_id": "src-iorg-131",
           "about": "邱毅"
+        },
+        {
+          "text": "邱毅發言\n就兩邊的兵力來比，台灣的軍力差大陸太多了，例如海巡署的艦艇，要跟大陸的海警船艦對抗，那叫做螳臂擋車（30:50）",
+          "source_id": "src-iorg-101",
+          "about": "邱毅"
+        },
+        {
+          "text": "12 月 4 日 🇨🇳 中共中央统战部「中国新闻网」發布影片，內容為邱毅稱日本「一旦跟中國大陸軍事對決，那就是雞蛋碰石頭，日本就會遭遇亡國的風險」。",
+          "source_id": "src-iorg-136",
+          "about": "邱毅"
         }
       ]
     },
@@ -4232,7 +4399,14 @@ window.NETWEAVER_DB = {
         "src-iorg-136",
         "src-iorg-139"
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "claims": [
+        {
+          "text": "10 月 28 日 🇨🇳 福建日报「台海网」發布影片，內容為苑舉正稱美國航母老舊，又常在維修，說明「美國在南海部署的兵力力不從心」。",
+          "source_id": "src-iorg-136",
+          "about": "苑舉正"
+        }
+      ]
     },
     {
       "id": "cmg-cctv",
@@ -4573,6 +4747,11 @@ window.NETWEAVER_DB = {
           "text": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
           "source_id": "src-gti-provincial",
           "about": "CCTV"
+        },
+        {
+          "text": "香格里拉對話\n我们对待“台独”武装就像瓮中捉鳖，不足挂齿 DA 79\n6.2 CCTV 国际时讯",
+          "source_id": "src-iorg-101",
+          "about": "CCTV"
         }
       ]
     },
@@ -4628,6 +4807,11 @@ window.NETWEAVER_DB = {
           "text": "中共官媒上海廣播電視台旗下有名稱和帳號大頭照相同的節目「看看新闻」，同時，YouTube 頻道「看看新闻」的頻道介紹之中亦連結至中共陝西省委及陜西省政府官媒「西部決策」，由於身分衝突，IORG 暫時無法確認「看看新闻」的分類。",
           "source_id": "src-iorg-41",
           "about": "看看新闻"
+        },
+        {
+          "text": "中共「以台批台」戰略下的「台灣代表」戰術執行者有往直轄市主要媒體集團主要抖音帳號集中的趨勢，🇨🇳 上海文化广播影视集团 「看看新闻 Knews」、🇨🇳 福建日报 「福建日报」、🇨🇳 北京广播电视台 「北京时间」為本期影片數排名上升幅度最多的帳號。",
+          "source_id": "src-iorg-136",
+          "about": "看看新闻 Knews"
         }
       ]
     },
@@ -4766,6 +4950,11 @@ window.NETWEAVER_DB = {
           "text": "隔日，中共官媒「中國台灣網」「鳳凰網」「台海網」「海峽飛虹」及「海峽之聲」以「根据岛内公布的一份最新民调」協力傳播相同內容，以網路投票結果代表台灣民眾全體意見。",
           "source_id": "src-iorg-38",
           "about": "中國台灣網"
+        },
+        {
+          "text": "2024-A 聯合利劍環台軍演\n赖清德的讲话，是要将 2300 万台湾民众绑上「台独」战车，引向灾难 DA 79\n5.22 中国台湾网",
+          "source_id": "src-iorg-101",
+          "about": "中国台湾网"
         }
       ]
     },

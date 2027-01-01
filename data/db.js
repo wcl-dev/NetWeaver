@@ -13,9 +13,9 @@ window.NETWEAVER_DB = {
     "counts": {
       "entities": 117,
       "events": 44,
-      "sources": 94,
+      "sources": 95,
       "narratives": 35,
-      "claims": 892
+      "claims": 895
     }
   },
   "entities": [
@@ -337,7 +337,8 @@ window.NETWEAVER_DB = {
         "src-iorg-131",
         "src-jamestown-js2024b",
         "src-nsb-2026",
-        "src-aspi-taipei-mayoral-2026"
+        "src-aspi-taipei-mayoral-2026",
+        "src-gti-taiwan-is-taiwan"
       ],
       "confidence": "high",
       "claims": [
@@ -484,6 +485,11 @@ window.NETWEAVER_DB = {
         {
           "text": "The next day, the Taiwan Affairs Office repeated the allegation and sanctioned the firm.",
           "source_id": "src-aspi-taipei-mayoral-2026",
+          "about": "Taiwan Affairs Office"
+        },
+        {
+          "text": "In less colorful language, the PRC State Council Taiwan Affairs Office (國務院台辦, TAO) seized upon Trump’s comments as indications of an aligning US position on Taiwan—and in particular, asserted that this represented US acceptance of the PRC’s “One China Principle” (一個中國原則).",
+          "source_id": "src-gti-taiwan-is-taiwan",
           "about": "Taiwan Affairs Office"
         }
       ]
@@ -2288,7 +2294,8 @@ window.NETWEAVER_DB = {
         "src-lowy-globaltimes",
         "src-nsb-2025",
         "src-wiki-globaltimes",
-        "src-gti-provincial"
+        "src-gti-provincial",
+        "src-gti-taiwan-is-taiwan"
       ],
       "confidence": "high",
       "claims": [
@@ -2605,6 +2612,11 @@ window.NETWEAVER_DB = {
         {
           "text": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
           "source_id": "src-gti-provincial",
+          "about": "Global Times"
+        },
+        {
+          "text": "PRC state media eagerly seized upon Trump’s comments as evidence of US abandonment of Taiwan: for example, the nationalist state media outlet, Global Times, called them a “major warning strike” (重大衝擊預警) for Taiwan independence forces, and that “Trump’s remarks on Taiwan leave the DPP ‘falling off the edge of a cliff’” (特朗普涉台表態讓民進黨“跌落懸崖”).",
+          "source_id": "src-gti-taiwan-is-taiwan",
           "about": "Global Times"
         }
       ]
@@ -5580,7 +5592,8 @@ window.NETWEAVER_DB = {
       "aliases": [
         "中华人民共和国外交部",
         "中國外交部",
-        "Chinese Ministry of Foreign Affairs"
+        "Chinese Ministry of Foreign Affairs",
+        "PRC foreign ministry"
       ],
       "category": "state-organ",
       "role": "amplifier",
@@ -5593,7 +5606,8 @@ window.NETWEAVER_DB = {
         "src-factlink-takaichi",
         "src-iorg-11",
         "src-jamestown-isolate-japan",
-        "src-nsb-2025"
+        "src-nsb-2025",
+        "src-gti-taiwan-is-taiwan"
       ],
       "confidence": "medium",
       "claims": [
@@ -5691,6 +5705,11 @@ window.NETWEAVER_DB = {
           "text": "如中共外交部、\n《環球時報》設立「朝陽少俠」\n、\n「補壹刀」等分\n身帳號，大量散播打擊臺美關係爭訊",
           "source_id": "src-nsb-2025",
           "about": "中共外交部"
+        },
+        {
+          "text": "The PRC foreign ministry statement on the summit attributed to Trump comments that Xi was a “great leader” (偉大的領導人); and that the United States “did not support the views and actions of Taiwan’s regional leader” (不支持台灣地區領導人的想法和舉動). This version of the conversations was disputed as “inaccurate” by a US State Department official, who further declared that “We continue standing with friends and allies across the Indo-Pacific [and] that includes Taiwan.”",
+          "source_id": "src-gti-taiwan-is-taiwan",
+          "about": "PRC foreign ministry"
         }
       ]
     },
@@ -9723,6 +9742,15 @@ window.NETWEAVER_DB = {
       "org": "Global Taiwan Institute",
       "url": "https://globaltaiwan.org/2026/07/the-prc-launches-diplomatic-campaign-japan-the-philippines/",
       "date": "2026-07-30",
+      "type": "ngo-report",
+      "license": "cite-with-attribution"
+    },
+    {
+      "id": "src-gti-taiwan-is-taiwan",
+      "title": "“Taiwan Is Taiwan”: 2026 Closes with Uncertainty Over US Taiwan Policy",
+      "org": "Global Taiwan Institute",
+      "url": "https://globaltaiwan.org/2026/12/taiwan-is-taiwan-2026-closes-with-uncertainty-over-us-taiwan-policy/",
+      "date": "2026-12-31",
       "type": "ngo-report",
       "license": "cite-with-attribution"
     }

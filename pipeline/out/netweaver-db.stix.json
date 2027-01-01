@@ -309,6 +309,10 @@
         {
           "quote": "The next day, the Taiwan Affairs Office repeated the allegation and sanctioned the firm.",
           "source_url": "https://www.aspistrategist.org.au/china-targets-a-candidate-for-taipeis-mayoral-election/"
+        },
+        {
+          "quote": "In less colorful language, the PRC State Council Taiwan Affairs Office (國務院台辦, TAO) seized upon Trump’s comments as indications of an aligning US position on Taiwan—and in particular, asserted that this represented US acceptance of the PRC’s “One China Principle” (一個中國原則).",
+          "source_url": "https://globaltaiwan.org/2026/12/taiwan-is-taiwan-2026-closes-with-uncertainty-over-us-taiwan-policy/"
         }
       ]
     },
@@ -1827,6 +1831,10 @@
         {
           "quote": "The attacks argued that the ruling Democratic Progressive Party’s (DPP, 民主進步黨) COVID-19 policy had failed and that it was selling out TSMC to the United States. These narratives were reportedly being promoted by the Communist Youth League (中國共產主義青年團), the United Front Work Department (中共中央統一戰線工作部), CCTV (中國中央電視台), the Global Times newspaper (環球時報), and Weibo writers.",
           "source_url": "https://globaltaiwan.org/2023/01/political-warfare-alert-the-prcs-evolving-information-operations-provincial-media/"
+        },
+        {
+          "quote": "PRC state media eagerly seized upon Trump’s comments as evidence of US abandonment of Taiwan: for example, the nationalist state media outlet, Global Times, called them a “major warning strike” (重大衝擊預警) for Taiwan independence forces, and that “Trump’s remarks on Taiwan leave the DPP ‘falling off the edge of a cliff’” (特朗普涉台表態讓民進黨“跌落懸崖”).",
+          "source_url": "https://globaltaiwan.org/2026/12/taiwan-is-taiwan-2026-closes-with-uncertainty-over-us-taiwan-policy/"
         }
       ],
       "extensions": {
@@ -4143,7 +4151,8 @@
         "PRC Ministry of Foreign Affairs",
         "中华人民共和国外交部",
         "中國外交部",
-        "Chinese Ministry of Foreign Affairs"
+        "Chinese Ministry of Foreign Affairs",
+        "PRC foreign ministry"
       ],
       "description": "中華人民共和國外交部。FactLink 對 2025「正義使命」軍演的宣傳網絡分析中，將其列為官媒評論所引述的官方消息來源。",
       "confidence": 60,
@@ -4224,6 +4233,10 @@
         {
           "quote": "如中共外交部、\n《環球時報》設立「朝陽少俠」\n、\n「補壹刀」等分\n身帳號，大量散播打擊臺美關係爭訊",
           "source_url": "https://www.nsb.gov.tw/zh/assets/documents/%E6%96%B0%E8%81%9E%E7%A8%BF/2024%E5%B9%B4%E4%B8%AD%E5%85%B1%E7%88%AD%E8%A8%8A%E5%82%B3%E6%95%A3%E6%85%8B%E6%A8%A3%E5%88%86%E6%9E%90(%E5%A0%B1%E5%91%8A%E5%85%A8%E6%96%87)-%E4%B8%AD%E6%96%87.pdf"
+        },
+        {
+          "quote": "The PRC foreign ministry statement on the summit attributed to Trump comments that Xi was a “great leader” (偉大的領導人); and that the United States “did not support the views and actions of Taiwan’s regional leader” (不支持台灣地區領導人的想法和舉動). This version of the conversations was disputed as “inaccurate” by a US State Department official, who further declared that “We continue standing with friends and allies across the Indo-Pacific [and] that includes Taiwan.”",
+          "source_url": "https://globaltaiwan.org/2026/12/taiwan-is-taiwan-2026-closes-with-uncertainty-over-us-taiwan-policy/"
         }
       ]
     },
@@ -13189,6 +13202,30 @@
         {
           "source_name": "Global Taiwan Institute",
           "url": "https://globaltaiwan.org/2026/07/the-prc-launches-diplomatic-campaign-japan-the-philippines/"
+        }
+      ],
+      "object_marking_refs": [
+        "marking-definition--30837352-4bcb-536d-ab32-86f489a09985"
+      ],
+      "x_netweaver_license": "cite-with-attribution"
+    },
+    {
+      "type": "report",
+      "spec_version": "2.1",
+      "id": "report--1cefe6f6-e8ea-573a-9ef5-b15adc8574f1",
+      "created": "2026-01-01T00:00:00.000Z",
+      "modified": "2026-01-01T00:00:00.000Z",
+      "name": "“Taiwan Is Taiwan”: 2026 Closes with Uncertainty Over US Taiwan Policy",
+      "published": "2026-12-31T00:00:00.000Z",
+      "object_refs": [
+        "identity--5c4ab834-f222-5b1b-b57b-49611c8df6ae",
+        "identity--ccc946b9-5f01-5e3f-8fbf-70d80199bb1b",
+        "x-dad-channel--daa27372-69ac-5f49-be6c-b0071011ae8b"
+      ],
+      "external_references": [
+        {
+          "source_name": "Global Taiwan Institute",
+          "url": "https://globaltaiwan.org/2026/12/taiwan-is-taiwan-2026-closes-with-uncertainty-over-us-taiwan-policy/"
         }
       ],
       "object_marking_refs": [

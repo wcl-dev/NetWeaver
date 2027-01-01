@@ -37,7 +37,7 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&am
 
 // ---- 極簡假 DOM ----
 function makeCtx(opts = {}) {
-  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [], nsEls = [], ros = [];
+  const els = {}, handlers = {}, missing = new Set(), rafQ = [], queried = {}, appended = [], nsEls = [], ros = [], mqs = [];
   const stats = { focus: 0, scroll: 0, transform: 0, tvals: new Set(), scrolled: [], behaviors: [], blocks: [], focused: [], back: 0, cardFocus: null, lastFocus: null, focusOpts: null };   // 實際發生的動作——只驗「沒出錯」會放過被停用的功能
   const selCache = {};
   let lastScript = null;
@@ -109,7 +109,9 @@ function makeCtx(opts = {}) {
     scrollTo() {}, addEventListener(t, fn) { handlers[t] = fn; },
     history: { length: 2, back() { stats.back++; } },
     // opts.narrow＝手機寬度；opts.reduced＝系統設定「減少動態效果」；opts.hover＝有滑鼠（可以滑過）
-    matchMedia(q) { return { matches: (!!opts.narrow && /max-width/.test(q)) || (!!opts.reduced && /reduced-motion/.test(q)) || (!!opts.hover && /hover: hover/.test(q)) }; },
+    // 媒體查詢會記住誰在監聽：X.media(on) 模擬視窗變窄或變寬（手機轉向、拉動視窗）
+    matchMedia(q) { const m = { get matches() { return (!!opts.narrow && /max-width/.test(q)) || (!!opts.reduced && /reduced-motion/.test(q)) || (!!opts.hover && /hover: hover/.test(q)); },
+      addEventListener(t, fn) { if (t === "change") mqs.push({ q, fn, m }); } }; return m; },
   };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -130,6 +132,7 @@ function makeCtx(opts = {}) {
       for (const id in els) if (!staticIds.has(id)) { els[id].isConnected = false; delete els[id]; }
       for (const k in selCache) { selCache[k].list.forEach(e => { e.isConnected = false; }); delete selCache[k]; }
       ctx.location.hash = hash; handlers.hashchange(); },
+    media(on) { opts.narrow = !!on; mqs.slice().forEach(x => { if (/max-width/.test(x.q)) x.fn({ matches: x.m.matches }); }); },
     ns: () => nsEls.slice(), pending: () => rafQ.length,
     isErr: () => app.innerHTML.includes('role="alert"'),
     last(id, t) { return els[id]._l[t][els[id]._l[t].length - 1]; },
@@ -291,14 +294,15 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
   ok(DB.entities.every(e => { const s = segOf[e.id], n = evsOf(e.id).length; return s && s.iso === !nbOf(e.id).size && s.html.includes(">" + esc(e.name_zh) + "</span>")
        && s.html.includes('class="nm-rm ' + e.role + '"') && (n ? s.html.includes('<span class="nm-n" aria-label="' + n + ' 個事件">' + n + "</span>") : !s.html.includes('class="nm-n"')); }),
      "每個名稱標籤應有名稱與角色記號；沒有登錄關係的標成 iso；有現身事件才顯示事件數");
-  const secs = h.split('<section class="nm-grp').slice(1).map(s => s.slice(0, s.indexOf("</section>")));
+  const secs = h.split('<details class="nm-grp').slice(1).map(s => s.slice(0, s.indexOf("</details>")));
   const cats = [...new Set(DB.entities.map(e => e.category))];
   ok(secs.length === cats.length && secs.every(s => { const ids = [...s.matchAll(/class="nm-pill[^"]*" data-ent="([^"]+)"/g)].map(m => m[1]);
        const cs = new Set(ids.map(id => ENT[id].category)), linked = ids.filter(id => nbOf(id).size).length;
        const lab = CATL[[...cs][0]];
-       return cs.size === 1 && !!lab && s.includes('aria-label="' + lab + '"') && s.includes('<h2><span class="t">' + lab + "</span>")
+       return cs.size === 1 && !!lab && s.includes(' id="nm-g-' + [...cs][0] + '"') && s.includes('<h2><span class="t">' + lab + "</span>")
          && ids.length === DB.entities.filter(e => e.category === [...cs][0]).length && s.includes(">" + ids.length + " 個｜" + linked + " 個有登錄關係<"); }),
      "每個類別一個區塊：標題是該類別的名稱、只放該類別的行為者、一個不少，並寫出總數與有登錄關係的數量");
+  ok(secs.every(x => /^[^>]*\sopen>/.test(x) && x.includes('<summary class="nm-gh" tabindex="-1">')), "寬螢幕時每個類別都應展開，類別標題不佔鍵盤的停留點");
   const nLinked = DB.entities.filter(e => nbOf(e.id).size).length, nEvOnly = DB.entities.filter(e => !nbOf(e.id).size && evsOf(e.id).length).length;
   const nNone = DB.entities.filter(e => !nbOf(e.id).size && !evsOf(e.id).length).length;        // 直接數，不拿前兩個數去減
   ok(h.includes("虛線＝沒有名冊內的行為者") && !h.includes("來源未指認</div>") && !h.includes("只有來源宣稱") && DB.entities.some(e => !nbOf(e.id).size && !evsOf(e.id).length && !(e.claims || []).length),
@@ -366,6 +370,10 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
     && panel.innerHTML.includes("點一個行為者或事件") && pills.every(el => el.getAttribute("aria-pressed") === "false");
   hitOn(P, "nm-map", PICK, { ent: T.id }); ok(cleared(), "再點一次同一個名稱應取消選取");
   hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-map", "(空白處)"); ok(cleared(), "點圖上的空白處應取消選取");
+  { let prevented = false; hitOn(P, "nm-map", PICK, { ent: T.id });
+    P.last("nm-map", "click")({ target: { closest: x => (x === "summary.nm-gh" ? {} : null) }, preventDefault() { prevented = true; } });
+    ok(prevented && same(having(pills, "ent", "is-sel"), [T.id]), "寬螢幕點類別標題：不應收合區塊，也不算點空白處（選取不變）");
+    hitOn(P, "nm-map", PICK, { ent: T.id }); ok(cleared(), "（收尾）再點一次取消選取"); }
   hitOn(P, "nm-map", PICK, { ent: T.id }); P.handlers.keydown({ key: "Enter" }); ok(!cleared(), "按其他鍵不應取消選取");
   P.handlers.keydown({ key: "Escape" }); ok(cleared(), "按 Esc 應取消選取（按鍵掛在 window：焦點不在圖上時也有效）");
   hitOn(P, "nm-map", PICK, { ent: T.id }); hitOn(P, "nm-panel", "[data-clear]"); ok(cleared(), "按「清除選取」應取消選取");
@@ -463,6 +471,7 @@ const sortedIds = list => list.map(x => (typeof x === "string" ? x : x.id)).sort
 }
 P.go("#/about");
 ok(!P.isErr() && app.innerHTML.includes("關於 NetWeaver") && app.innerHTML.includes("如何閱讀本站"), "關於頁出錯或缺圖例");
+ok(/<a href="#\/network" data-tab="network">關聯<\/a>/.test(html) && !html.includes("關聯全貌圖（實驗）"), "導覽列應有關聯全貌圖的分頁；頁尾不再另放一個入口");
 ok(/<link rel="icon" href="data:image\/svg\+xml,/.test(html) && /<meta name="description" content="[^"]{30,}"/.test(html) && /<meta property="og:title" content="[^"]+"/.test(html),
    "頁面應有網站圖示、描述與分享標題");
 ok(P.ctx.document.title.startsWith("關於｜"), "關於頁分頁標題不對");
@@ -603,7 +612,43 @@ ok(P.missing.size === 0, "程式取用了頁面上不存在的元素 id：" + [.
   // 窄螢幕：時間軸與圖例預設收合（先把畫面讓給圖），內容一樣完整
   N.go("#/network");
   ok(!N.isErr() && /<details class="nm-tl" id="nm-tl">/.test(N.app.innerHTML) && /<details class="nm-opts" id="nm-opts">/.test(N.app.innerHTML), "窄螢幕時，時間軸與圖例應預設收合");
-  ok(count(N.app.innerHTML, /<button type="button" class="nm-pill/g) === total && edgesOf(N).length === PAIRS.size, "窄螢幕的關聯全貌圖同樣應有每個行為者與每條線"); }
+  // 手機寬度改用清單式：每個行為者都在，但不畫線；類別預設收合，選取或搜尋到時才展開
+  const nh = N.app.innerHTML, grpsN = [...nh.matchAll(/<details class="nm-grp[^"]*" id="nm-g-([^"]+)"[^>]*>/g)];
+  ok(/<div class="nm-page list" id="nm-page">/.test(nh) && count(nh, /<button type="button" class="nm-pill/g) === total
+     && edgesOf(N).length === 0 && N.els["nm-labels"].innerHTML === "", "手機寬度應改用清單式：每個行為者都在，但不畫線、不放線上的字");
+  ok(grpsN.length === new Set(DB.entities.map(e => e.category)).size && grpsN.every(m => !/\sopen\b/.test(m[0])) && !nh.includes('<summary class="nm-gh" tabindex'),
+     "清單式的類別應預設收合，標題留在鍵盤的停留點上（要靠它展開）");
+  ok(nh.includes('<span class="only-list">') && nh.includes('<label class="only-wide"><input type="checkbox" id="nm-lines"') && /\.nm-page\.list \.only-wide \{ display: none; \}/.test(html)
+     && /\.nm-page:not\(\.list\) \.only-list \{ display: none; \}/.test(html) && /\.nm-page\.list \.nm-map svg\.nm-edges \{ display: none; \}/.test(html),
+     "清單式不該出現講「線」的說明與選項（改顯示清單式的說明）；樣式要把線收起來");
+  const isOpen = c => !!(N.els["nm-g-" + c] && N.els["nm-g-" + c].open);
+  const TN = DB.entities.find(e => nbOf(e.id).size >= 2), others = grpsN.map(m => m[1]).filter(c => c !== TN.category);
+  hitOn(N, "nm-map", PICK, { ent: TN.id });
+  ok(isOpen(TN.category) && !others.some(isOpen), "清單式選取行為者時，應展開它所在的類別（其他類別不動）");
+  ok(N.els["nm-panel"].innerHTML.includes("<b>" + esc(TN.name_zh) + "</b>") && count(N.els["nm-panel"].innerHTML, /<li class="nm-nb">/g) === nbOf(TN.id).size
+     && having(pillsOf(N), "ent", "is-sel").join() === TN.id && edgesOf(N).length === 0, "清單式選取後，面板應列出它的每個關係對象；名稱標成選取中；仍不畫線");
+  { let prevented = false; N.last("nm-map", "click")({ target: { closest: x => (x === "summary.nm-gh" ? {} : null) }, preventDefault() { prevented = true; } });
+    ok(!prevented && having(pillsOf(N), "ent", "is-sel").join() === TN.id, "清單式點類別標題：交給瀏覽器展開或收合（不攔下），也不算點空白處"); }
+  hitOn(N, "nm-map", PICK, { ent: TN.id });
+  const OT = DB.entities.find(e => e.category !== TN.category && !isOpen(e.category));
+  N.last("nm-q", "input")({ target: { value: OT.name_zh } });
+  ok(isOpen(OT.category) && having(pillsOf(N), "ent", "is-on").includes(OT.id), "清單式搜尋時，應展開命中名稱所在的類別並標出它");
+  N.go("#/network?focus=" + encodeURIComponent(TN.id));
+  ok(new RegExp('<details class="nm-grp[^"]*" id="nm-g-' + TN.category + '"[^>]* open>').test(N.app.innerHTML) && having(pillsOf(N), "ent", "is-sel").join() === TN.id
+     && count(N.app.innerHTML, /<details class="nm-grp[^>]* open>/g) === 1, "清單式從檔案頁連過來：被選取的行為者所在的類別一開始就展開（只有那一類）"); }
+// ================= A2b. 寬窄切換（手機轉向、拉動視窗）：清單式與圖之間即時切換 =================
+{ const W = makeCtx(); W.boot(); W.go("#/network");
+  const cs = [...W.app.innerHTML.matchAll(/<details class="nm-grp[^"]*" id="nm-g-([^"]+)"/g)].map(m => m[1]);
+  const TW = DB.entities.find(e => nbOf(e.id).size >= 2); hitOn(W, "nm-map", PICK, { ent: TW.id });
+  ok(!W.isErr() && cs.length > 1 && !W.els["nm-page"].classList.contains("list") && edgesOf(W).length === PAIRS.size, "（前提）寬螢幕是圖：有每一條線");
+  W.media(true);
+  ok(!W.isErr() && W.els["nm-page"].classList.contains("list") && edgesOf(W).length === 0 && cs.every(c => W.els["nm-g-" + c].open === (c === TW.category))
+     && having(pillsOf(W), "ent", "is-sel").join() === TW.id, "視窗變窄應切到清單式：不畫線、類別收合，只留選取中行為者所在的那一類；選取不變");
+  W.media(false);
+  ok(!W.isErr() && !W.els["nm-page"].classList.contains("list") && edgesOf(W).length === PAIRS.size && cs.every(c => W.els["nm-g-" + c].open === true)
+     && edgesOf(W).filter(e => e.on).length === nbOf(TW.id).size, "視窗變寬應回到圖：類別全部展開、線重新畫出，選取中的線照樣亮著");
+  W.go("#/gallery"); const kept = W.app.innerHTML; W.media(true);
+  ok(!W.isErr() && W.app.innerHTML === kept && ![...W.missing].some(id => id.indexOf("nm-") === 0), "離開關聯全貌圖後，視窗寬窄改變不應再動到它（不可去找已經不在的元素）"); }
 // ================= A3. 關聯全貌圖的幾何：每個名稱標籤有自己的位置時，線接在對的地方、線上的字不壓到名稱 =================
 { const order = new Map(), W = 900, PW = 70; let shift = 0, firstHd = null;
   // 十欄的密格子：相鄰名稱只隔 80px，比一個「操作／隸屬」的字還窄——線上的字不互相避讓就一定會撞在一起。
@@ -744,7 +789,7 @@ ok(!B.isErr() && B.els["nm-panel"].innerHTML.includes("數字日期二") && B.el
     db.events[0].participant_ids = [db.entities[2].id, db.entities[0].id]; db.events[0].type = "valueOf";
     db.events[1].date = ""; } });
   U.boot(); U.go("#/network");
-  const sec = U.app.innerHTML.split('<section class="nm-grp').slice(1).find(s => s.includes('aria-label="其他"')) || "";
+  const sec = U.app.innerHTML.split('<details class="nm-grp').slice(1).find(s => s.includes(' id="nm-g-other"')) || "";
   ok(!U.isErr() && sec.includes('data-ent="' + U.DB.entities[0].id + '"') && count(U.app.innerHTML, /<button type="button" class="nm-pill/g) === U.DB.entities.length,
      "類別不在已知清單裡的行為者應歸到「其他」區，不可從圖上消失");
   hitOn(U, "nm-map", PICK, { ent: U.DB.entities[1].id }); const ph = U.els["nm-panel"].innerHTML;

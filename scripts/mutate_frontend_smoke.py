@@ -34,6 +34,12 @@ MUT = {
  "目錄全部跳到同一節": ('document.getElementById(b.dataset.goto)', 'document.getElementById("sec-summary")'),
  "檔案頁不列事件": ('const events = (e.event_ids || [])', 'const events = ([])'),
  "檔案頁少一條宣稱": ('const rows = b.cs.map(c =>', 'const rows = b.cs.slice(1).map(c =>'),
+ # --- 宣稱文字的換行呈現（PDF 來源接合中文跨行；網頁來源折成空格）---
+ "網頁來源的換行也被接起來": ('return hardWrapped(src) ? t.replace(_CJK_NL, "$1") : t.replace(/\\s*\\n\\s*/g, " ");', 'return t.replace(_CJK_NL, "$1");'),
+ "PDF 來源的中文跨行不接": ('return hardWrapped(src) ? t.replace(_CJK_NL, "$1") : t.replace(/\\s*\\n\\s*/g, " ");', 'return t.replace(/\\s*\\n\\s*/g, " ");'),
+ "宣稱卡沒照來源決定換行": ('${esc(cjkJoin(r.c.text, s))}', '${esc(cjkJoin(r.c.text))}'),
+ "引文共現沒照來源決定換行": ('${esc(cjkJoin(h.q, SRC[h.s]))}', '${esc(cjkJoin(h.q))}'),
+ "命中片段沒照來源決定換行": ('const src = h.srcs[h.claims.indexOf(c)];', 'const src = undefined;'),
  # --- 搜尋 ---
  "片段比對改回舊寫法": ('re.lastIndex = m.index + 1; }', 'if (!m[0].length) re.lastIndex++; }'),
  "片段不檢查大小寫等價": ('if (m[0].toLowerCase() === t) break;', 'break;'),

@@ -681,10 +681,17 @@ function bootNetWeaver() {
     desc:   { label: "描述其行為",   hint: "報告直接描述此行為者的作為" },
   };
   const KIND_ORDER = ["desc", "member", "cite", "method"];
-  // 顯示層：PDF 原文的換行會被瀏覽器折成一個空格，把中文字拆開（「協作關 係」「混淆 視聽」）。
-  // 只移除「兩個中日韓字元（含全形標點）之間」的換行；拉丁字之間的換行仍折成空格。資料本身維持逐字，這裡只改呈現。
+  // 顯示層：宣稱文字裡的換行怎麼呈現，要看原文是哪一種。資料本身維持逐字，這裡只改呈現。
+  // · PDF 原文按版面硬換行，句子會被切開。瀏覽器把換行折成空格就會把中文字拆開（「協作關 係」「混淆 視聽」），
+  //   所以移除「兩個中日韓字元（含全形標點）之間」的換行；拉丁字之間的換行仍折成空格。
+  // · 網頁原文的換行是區塊或表格欄位的界線（一行「邱毅發言」、下一行是發言內容）。接起來會變成
+  //   「邱毅發言就兩邊的兵力來比…」，讀不出界線，所以一律折成一個空格。
   const _CJK_NL = /([　-〿㐀-䶿一-鿿豈-﫿＀-￯])\s*\n\s*(?=[　-〿㐀-䶿一-鿿豈-﫿＀-￯])/g;
-  function cjkJoin(s) { return String(s == null ? "" : s).replace(_CJK_NL, "$1"); }
+  function hardWrapped(src) { return /\.pdf(?:[?#]|$)/i.test(String((src && src.url) || "")); }
+  function cjkJoin(s, src) {
+    const t = String(s == null ? "" : s);
+    return hardWrapped(src) ? t.replace(_CJK_NL, "$1") : t.replace(/\s*\n\s*/g, " ");
+  }
   function reEsc(s) { return (s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
   // 以拉丁字母為主的句子：英文逗號是文法停頓，不是清單分隔。「Noxparable, almost certainly run from
   // the PRC, ridiculed…」曾因名字後接逗號被標成「列為網絡成員」，重要證據反而被排到後面。
@@ -766,7 +773,7 @@ function bootNetWeaver() {
     const s = b.s, n = b.cs.length;
     const rows = b.cs.map(c => ({ c, k: claimKind(c.text, c.about) }))
                      .sort((x, y) => KIND_ORDER.indexOf(x.k) - KIND_ORDER.indexOf(y.k));
-    const card = r => `<div class="claim k-${r.k}"><span class="claim-kind" title="${esc(CLAIM_KIND[r.k].hint)}">${esc(CLAIM_KIND[r.k].label)}</span>${esc(cjkJoin(r.c.text))}</div>`;
+    const card = r => `<div class="claim k-${r.k}"><span class="claim-kind" title="${esc(CLAIM_KIND[r.k].hint)}">${esc(CLAIM_KIND[r.k].label)}</span>${esc(cjkJoin(r.c.text, s))}</div>`;
     const u = safeUrl(s.url);
     const link = u ? `<div class="src-link"><a href="${esc(u)}" target="_blank" rel="noopener">看原始報告 \u2197</a></div>` : "";
     return `<details class="src-block"${(n && open !== false)?" open":""}>
@@ -1041,7 +1048,7 @@ function bootNetWeaver() {
           <summary><span class="qco-name">${esc(E[oid].name_zh)}</span>
             <span class="qco-n">${hits.length} 段原文</span></summary>
           <div class="qco-body">
-            ${hits.map(h=>`<div class="qco-quote">\u300c${esc(cjkJoin(h.q))}\u300d<div class="qco-src">${SRC[h.s]?esc(shortOrg(SRC[h.s].org))+" \u00b7 "+esc(String(SRC[h.s].title).slice(0,40)):esc(h.s)}</div></div>`).join("")}
+            ${hits.map(h=>`<div class="qco-quote">\u300c${esc(cjkJoin(h.q, SRC[h.s]))}\u300d<div class="qco-src">${SRC[h.s]?esc(shortOrg(SRC[h.s].org))+" \u00b7 "+esc(String(SRC[h.s].title).slice(0,40)):esc(h.s)}</div></div>`).join("")}
             <div class="src-link"><a href="#/entity/${esc(oid)}">前往 ${esc(E[oid].name_zh)} 的檔案 \u2192</a></div>
           </div></details>`).join("")}
       </div>`:""}
@@ -1496,7 +1503,8 @@ function bootNetWeaver() {
       const base = [e.name_zh, e.name_en, ...asArr(e.aliases), e.summary_zh, e.description_zh,
         ...asArr(e.indicators), CAT[e.category], ROLE[e.role], ORIGIN[e.origin]].join(" ").toLowerCase();
       const claims = asArr(e.claims).map(c => String((c && c.text) || ""));
-      h = { base, claims, all: base + " " + claims.join(" ").toLowerCase() };
+      const srcs = asArr(e.claims).map(c => SRC[c && c.source_id]);   // 與 claims 同序：片段要照來源決定換行怎麼呈現
+      h = { base, claims, srcs, all: base + " " + claims.join(" ").toLowerCase() };
       _HAY.set(e.id, h);
     }
     return h;
@@ -1517,8 +1525,9 @@ function bootNetWeaver() {
         while ((m = re.exec(c))) { if (m[0].toLowerCase() === t) break; re.lastIndex = m.index + 1; }   // 只前進一個字：下一處可能與被拒絕的這處重疊
         if (!m) continue;
         const i = m.index, n = m[0].length, a = Math.max(0, i - 36), b = Math.min(c.length, i + n + 64);
-        return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i))) + "<mark>" + esc(c.slice(i, i + n)) + "</mark>"
-          + esc(cjkJoin(c.slice(i + n, b))) + (b < c.length ? "\u2026" : "");
+        const src = h.srcs[h.claims.indexOf(c)];
+        return (a > 0 ? "\u2026" : "") + esc(cjkJoin(c.slice(a, i), src)) + "<mark>" + esc(c.slice(i, i + n)) + "</mark>"
+          + esc(cjkJoin(c.slice(i + n, b), src)) + (b < c.length ? "\u2026" : "");
       }
     }
     return "";

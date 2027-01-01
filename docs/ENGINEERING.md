@@ -39,7 +39,7 @@ ingest → filter → ex.extract() → pipe.stix_from_extraction() → pipe.vali
 | `pipeline/curate.py` | 527 | 策展狀態機：approve/reject/defer/compile/auto/judge；upsert 進 db.js | 否 |
 | `pipeline/register.py` | 539 | 名冊那一側：roster、忽略清單、簡繁對應、add-actor/alias/relation | 否 |
 | `pipeline/dbmeta.py` | 29 | 寫入 db.js 時自動更新 `meta.updated`（寫入當日）與 `meta.counts`；兩個寫入點（register／curate 的 `save_db`）都呼叫 | 否 |
-| `scripts/mutate_frontend_smoke.py` | 254 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（約 200 種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
+| `scripts/mutate_frontend_smoke.py` | 260 | 檢查前端冒煙測試本身有沒有效：把 index.html 的暫存副本逐一改壞（約 200 種），每一種都必須讓冒煙測試失敗；不動 repo 檔案；手動執行、CI 不跑 | 否 |
 | `pipeline/export_stix.py` | 186 | 整本 db.js → 單一 STIX bundle | 否 |
 | `pipeline/urlnorm.py` | 52 | URL 正規化比對鍵（去追蹤參數）——來源去重的權威 | 否 |
 | `index.html` | 單檔 | 前端 app（渲染、名稱比對、關聯全貌圖）；讀 db.js | 否 |
@@ -152,6 +152,7 @@ review 丟給 `claim_judge.judge()`（`claim_judge.py:83`）——**第二個、
 - 動態載入 `data/db.js?t=<timestamp>` **破快取**——`http.server` 只送 Last-Modified，瀏覽器啟發式快取會顯示舊資料（發布後畫面對不上，最難查）。載不到就顯示錯誤，不靜靜渲染空記錄簿。
 - `nameIndex()/nameHits()` — CJK 子字串、純 ASCII 詞界（`TAO` 不誤中 `TAOYUAN`）、`strict_match` 前後非 CJK。結果快取。
 - `claimKind()` — regex 分類 claim 的敘述角色（引為消息來源/列為網絡成員/描述其行為/研究說明）。以拉丁字母為主、且不含頓號的句子（`isLatinText()`）不套「名字後接逗號＝清單列名」——英文逗號是文法停頓。英文只認例示詞（such as／including／e.g.／namely）帶出的列舉中的一項，名字須為完整的詞，且必須在列舉裡收尾（後面只能是逗號／分號／句號／右括號或 and／or）；名字後接動作、夾在逗號間的同位語、跨子句、無例示詞的並列一律視為描述（標成列名會被排後、變淡，寧可不降級）。頓號緊鄰名字時照中文式列舉。2026-12-30 以全庫 370 條英文 claim 實測：367 描述／2 引述／1 列名。中文句另有一條例外：名字所在的並列清單後面接一小組「對別人做事」的動詞（指導、透由、運用、設立、委託、扶植…）時標描述——國安局報告的句型是「甲、乙等單位，指導…」，標成列名會把對機關最關鍵的一句排到後面（2027-01-01 實測全庫只有 8 條因此改標，都是這種句子）；「亦跟進報導」「共同轉分享」這類擴散清單照舊是列名。
+- `cjkJoin(text, src)` — 宣稱文字裡的換行怎麼呈現，要看來源（資料本身維持逐字，只改呈現）。來源網址是 PDF 的（`hardWrapped()`，目前是國安局兩份報告）按版面硬換行、句子會被切開，所以把兩個中日韓字元之間的換行直接接起來；其餘來源的換行是網頁的區塊／表格欄位界線（例：IORG 週報附錄裡「某某發言」與發言內容分在兩行），一律折成一個空格——接起來會變成「邱毅發言就兩邊的兵力來比…」，讀不出界線。宣稱卡、引文共現、搜尋命中片段三處都要把來源傳進去；冒煙測試對每一條含換行的宣稱驗「該出現的那一種有出現、另一種沒出現」。已知限制：命中詞緊接在 PDF 換行之後時，片段在換行處被切開，那一處仍會顯示成空格。之後若有 PDF 來源登記的是登陸頁網址（非 .pdf 結尾）而原文是中文，需要另外標記。
 - **卡片、事件列、參與者 chip 都是 `<a href>`**（不是掛 click 的 div）：鍵盤可達、可開新分頁、可複製連結。新增可點項目時照做，不要再用 `data-href`。
 - **三態**：`#app` 內建「載入資料中…」；db.js 載不到 → `showFatal()`（給讀者的訊息＋重新載入鈕）；任何一頁渲染丟例外 → `route()` 的 try/catch 呼叫 `renderError()` **清空舊內容**（否則網址已換、畫面停在上一個行為者）。`nameHits()`／`claimKind()` 對缺欄位取空字串。
 - **事件頁的參與者只依本站角色分類分組**（攻擊者／協力者／放大者＋「本站分類」小標與說明），不推論誰是該事件的主導者；檔案頁對攻擊者用「被記錄涉入的事件與行動」。

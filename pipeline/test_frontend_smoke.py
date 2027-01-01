@@ -153,6 +153,14 @@ const count = (s, re) => (s.match(re) || []).length;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const SRCS = Object.create(null); DB.sources.forEach(s => { SRCS[s.id] = s; });
 const httpUrl = u => /^https?:\/\//i.test(String(u || "").trim());
+// 宣稱文字裡的換行怎麼呈現，要看來源：PDF 按版面硬換行（句子被切開）→ 兩個中日韓字元之間直接接起來；
+// 網頁的換行是區塊／表格欄位的界線 → 折成一個空格。兩種樣本資料裡都要有，否則這組檢查等於沒驗。
+const CJK_NL = /([\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef])\s*\n\s*(?=[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef])/g;
+const isPdfSrc = id => /\.pdf(?:[?#]|$)/i.test(String((SRCS[id] || {}).url || ""));
+const nlJoined = t => t.replace(CJK_NL, "$1"), nlSpaced = t => t.replace(/\s*\n\s*/g, " ");
+const nlClaims = DB.entities.flatMap(e => (e.claims || []).filter(c => /\n/.test(c.text || "")));
+ok(nlClaims.some(c => isPdfSrc(c.source_id) && nlJoined(c.text) !== c.text) && nlClaims.some(c => !isPdfSrc(c.source_id) && nlJoined(c.text) !== nlSpaced(c.text)),
+   "測試前提不成立：資料裡要同時有「PDF 來源、中文跨行」與「網頁來源、含換行」的宣稱");
 // 期望值一律由資料推得：頁面該列出的連結，一個都不能少
 for (const e of DB.entities) { P.go("#/entity/" + e.id); const h = app.innerHTML;
   ok(!P.isErr() && h.includes("<h1>" + esc(e.name_zh) + "</h1>"), "行為者頁出錯或標題不對：" + e.id);
@@ -160,6 +168,11 @@ for (const e of DB.entities) { P.go("#/entity/" + e.id); const h = app.innerHTML
   ok((e.event_ids || []).every(id => h.includes('href="#/event/' + id + '"')), "行為者頁應列出它的每個事件：" + e.id);
   ok((e.related || []).every(r => h.includes('href="#/entity/' + r.target_id + '"')), "行為者頁應列出每個關聯實體：" + e.id);
   ok(count(h, /<div class="claim k-/g) === (e.claims || []).length, "行為者頁的宣稱數應等於資料（" + (e.claims || []).length + "）：" + e.id);
+  for (const c of (e.claims || []).filter(c => /\n/.test(c.text || ""))) {
+    const pdf = isPdfSrc(c.source_id), want = esc(pdf ? nlJoined(c.text) : nlSpaced(c.text)), bad = esc(pdf ? nlSpaced(c.text) : nlJoined(c.text));
+    ok(h.includes("</span>" + want + "</div>"), "宣稱卡的換行呈現不對（" + (pdf ? "PDF 來源應把中文跨行接起來" : "網頁來源應把換行折成空格") + "）：" + e.id + "｜" + c.source_id);
+    if (want !== bad) ok(!h.includes(bad), "頁面上不該出現另一種換行呈現（宣稱卡與引文共現都照來源決定）：" + e.id + "｜" + c.source_id);
+  }
   if (!(e.claims || []).length) ok(count(h, /class="src-chip"/g) === (e.source_ids || []).length, "沒有宣稱的行為者頁應以來源標籤列出每份來源：" + e.id);
   const secs = [...h.matchAll(/class="section" id="(sec-[a-z]+)"/g)].map(m => m[1]), toc = [...h.matchAll(/data-goto="([^"]+)"/g)].map(m => m[1]);
   ok(same(secs, toc), "頁內目錄的項目應與頁面上的各節一一對應：" + e.id + "｜節 " + secs + "｜目錄 " + toc);
@@ -492,6 +505,18 @@ if (withClaim) {
   ok(els.grid.innerHTML.includes('href="#/entity/' + withClaim.id + '"') && !els.grid.innerHTML.includes("<mark>"),
      "名稱本身符合時不應顯示宣稱片段（OR 的另一組未成立）");
 }
+// 命中片段也照來源決定換行：找一條 PDF 來源、中文跨行的宣稱，查詢詞取換行後第二個字起的四個字——
+// 讓換行完整落在「命中詞之前的片段」裡（換行若緊貼命中詞，會被切在片段尾端，接合規則看不到下一個字）。
+let nlSnip = null;
+for (const e of DB.entities) for (const c of (e.claims || [])) {
+  if (nlSnip || !isPdfSrc(c.source_id)) continue;
+  const m = /([\u4e00-\u9fff])\s*\n\s*([\u4e00-\u9fff])([\u4e00-\u9fff]{4})/.exec(c.text || ""); if (!m) continue;
+  P.last("f-q", "input")({ target: { value: m[3] } });
+  const g = els.grid.innerHTML;
+  if (g.includes('href="#/entity/' + e.id + '"') && new RegExp(m[1] + "\\s*" + m[2] + "<mark>" + m[3] + "</mark>").test(g)) nlSnip = { g, want: m[1] + m[2] + "<mark>" + m[3] + "</mark>", term: m[3], id: e.id };
+}
+ok(!!nlSnip, "測試前提不成立：找不到可用來驗證命中片段換行呈現的宣稱（PDF 來源、中文跨行、且查詢詞只在宣稱裡命中）");
+if (nlSnip) ok(nlSnip.g.includes(nlSnip.want), "命中片段裡 PDF 來源的中文跨行應接起來：" + nlSnip.id + "｜" + nlSnip.term);
 P.last("f-q", "input")({ target: { value: "zzz-no-such-term" } });
 ok(els.grid.innerHTML.includes("沒有符合條件的行為者") && els["f-count"].textContent.startsWith("0 /"), "查無結果應顯示空狀態");
 const evHit = DB.events.find(ev => /Taiwan Gossip Net/.test(ev.summary_zh || ""));
